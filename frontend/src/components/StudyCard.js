@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardFooter } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
-import { BookOpen, Headphones, Lock, CheckCircle } from 'lucide-react';
+import { BookOpen, Headphones, Lock, CheckCircle, Clock } from 'lucide-react';
 
-export const StudyCard = ({ study, hasAccess = false, isPurchased = false }) => {
+export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendingPayment = null }) => {
   const { id, title, description, price, is_free, audio_url, cover_image } = study;
 
   const formatPrice = (value) => {
@@ -16,8 +16,17 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false }) => 
 
   // Build full cover URL
   const fullCoverUrl = cover_image?.startsWith('/uploads') 
-    ? `${process.env.REACT_APP_BACKEND_URL}${cover_image}` 
+    ? cover_image
     : cover_image;
+
+  // Check if payment is pending approval
+  const isAwaitingApproval = pendingPayment && 
+    ['AGUARDANDO_LIBERACAO', 'pending'].includes(pendingPayment.status) && 
+    pendingPayment.receipt_image;
+
+  const isPendingPayment = pendingPayment && 
+    ['PENDENTE', 'pending'].includes(pendingPayment.status) && 
+    !pendingPayment.receipt_image;
 
   return (
     <Card 
