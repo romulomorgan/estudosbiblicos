@@ -933,20 +933,90 @@ async def create_payment(payment_data: PaymentCreate, user: dict = Depends(get_c
         # Add default fields if missing
         if "approved_at" not in existing:
             existing["approved_at"] = None
+        if "original_amount" not in existing:
+            existing["original_amount"] = None
+        if "discount_amount" not in existing:
+            existing["discount_amount"] = None
+        if "coupon_code" not in existing:
+            existing["coupon_code"] = None
         return {k: v for k, v in existing.items() if k != "_id"}
     
     payment_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
+    
+    original_price = study["price"]
+    final_price = original_price
+    discount_amount = 0
+    coupon_code = None
+    coupon_id = None
+    
+    # Apply coupon if provided
+    if payment_data.coupon_id:
+        coupon = await db.coupons.find_one({"id": payment_data.coupon_id}, {"_id": 0})
+        if coupon and coupon.get("is_active", True):
+            # Validate coupon again
+            valid = True
+            
+            # Check validity date
+            if coupon.get("valid_until"):
+                valid_until = datetime.fromisoformat(coupon["valid_until"].replace("Z", "+00:00"))
+                if datetime.now(timezone.utc) > valid_until:
+                    valid = False
+            
+            # Check max uses
+            if valid and coupon.get("max_uses") is not None:
+                if coupon.get("times_used", 0) >= coupon["max_uses"]:
+                    valid = False
+            
+            # Check max uses per user
+            if valid and coupon.get("max_uses_per_user") is not None:
+                user_uses = await db.coupon_uses.count_documents({
+                    "coupon_id": coupon["id"],
+                    "user_id": user["id"]
+                })
+                if user_uses >= coupon["max_uses_per_user"]:
+                    valid = False
+            
+            if valid:
+                # Calculate discount
+                if coupon["discount_type"] == "percentage":
+                    discount_amount = original_price * (coupon["discount_value"] / 100)
+                else:  # fixed
+                    discount_amount = coupon["discount_value"]
+                
+                discount_amount = min(discount_amount, original_price)
+                final_price = original_price - discount_amount
+                coupon_code = coupon["code"]
+                coupon_id = coupon["id"]
+                
+                # Register coupon use
+                await db.coupon_uses.insert_one({
+                    "id": str(uuid.uuid4()),
+                    "coupon_id": coupon["id"],
+                    "user_id": user["id"],
+                    "payment_id": payment_id,
+                    "created_at": now
+                })
+                
+                # Increment times_used
+                await db.coupons.update_one(
+                    {"id": coupon["id"]},
+                    {"$inc": {"times_used": 1}}
+                )
     
     payment_doc = {
         "id": payment_id,
         "user_id": user["id"],
         "study_id": payment_data.study_id,
         "study_title": study["title"],
-        "amount": study["price"],
+        "amount": round(final_price, 2),
+        "original_amount": original_price if discount_amount > 0 else None,
+        "discount_amount": round(discount_amount, 2) if discount_amount > 0 else None,
+        "coupon_code": coupon_code,
+        "coupon_id": coupon_id,
         "status": "PENDENTE",  # PENDENTE -> AGUARDANDO_LIBERACAO -> LIBERADO
         "receipt_image": None,
-        "pix_code": generate_pix_code(study["price"], study["title"]),
+        "pix_code": generate_pix_code(final_price, study["title"]),
         "created_at": now,
         "updated_at": now,
         "approved_at": None
