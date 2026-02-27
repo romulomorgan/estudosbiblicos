@@ -113,7 +113,17 @@ const AdminPage = () => {
     fetchData();
     fetchPixSettings();
     fetchWhatsappSettings();
+    fetchCoupons();
   }, []);
+
+  const fetchCoupons = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/coupons`);
+      setCoupons(response.data);
+    } catch (error) {
+      console.error('Error fetching coupons:', error);
+    }
+  };
 
   const fetchWhatsappSettings = async () => {
     try {
