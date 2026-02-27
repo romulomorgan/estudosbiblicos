@@ -130,11 +130,12 @@ class PaymentResponse(BaseModel):
     study_id: str
     study_title: str
     amount: float
-    status: str  # pending, approved, rejected
+    status: str  # PENDENTE | AGUARDANDO_LIBERACAO | LIBERADO | REJEITADO
     receipt_image: Optional[str] = None
     pix_code: str
     created_at: str
     updated_at: str
+    approved_at: Optional[str] = None
 
 # ========== AUTH HELPERS ==========
 
