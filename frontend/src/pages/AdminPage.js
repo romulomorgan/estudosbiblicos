@@ -92,7 +92,17 @@ const AdminPage = () => {
   useEffect(() => {
     fetchData();
     fetchPixSettings();
+    fetchWhatsappSettings();
   }, []);
+
+  const fetchWhatsappSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/whatsapp-settings`);
+      setWhatsappSettings(response.data);
+    } catch (error) {
+      console.error('Error fetching WhatsApp settings:', error);
+    }
+  };
 
   const fetchPixSettings = async () => {
     try {
