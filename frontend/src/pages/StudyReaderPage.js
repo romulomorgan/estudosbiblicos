@@ -149,20 +149,172 @@ const StudyReaderPage = () => {
     }
   };
 
-  const handleDownload = () => {
-    if (!study) return;
+  // Download Study as HTML
+  const handleDownloadStudy = () => {
+    if (!study || !hasAccess) {
+      toast.error('Você não tem acesso para baixar este estudo');
+      return;
+    }
     
-    const content = `${study.title}\n\n${study.content.replace(/#{1,3}\s/g, '').replace(/\*\*/g, '').replace(/>/g, '')}`;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    // Convert markdown to HTML
+    const convertToHtml = (content) => {
+      if (!content) return '';
+      
+      return content
+        .split('\n')
+        .map(line => {
+          // H1
+          if (line.startsWith('# ')) {
+            return `<h1 style="font-size: 28px; font-weight: bold; margin: 30px 0 15px 0; color: #1a1a1a; border-bottom: 2px solid #d97706; padding-bottom: 10px;">${line.slice(2)}</h1>`;
+          }
+          // H2
+          if (line.startsWith('## ')) {
+            return `<h2 style="font-size: 22px; font-weight: bold; margin: 25px 0 12px 0; color: #292524;">${line.slice(3)}</h2>`;
+          }
+          // H3
+          if (line.startsWith('### ')) {
+            return `<h3 style="font-size: 18px; font-weight: bold; margin: 20px 0 10px 0; color: #44403c;">${line.slice(4)}</h3>`;
+          }
+          // Blockquote
+          if (line.startsWith('> ')) {
+            return `<blockquote style="border-left: 4px solid #d97706; padding: 15px 20px; margin: 20px 0; background: #fffbeb; font-style: italic; color: #78716c;">${line.slice(2)}</blockquote>`;
+          }
+          // List item
+          if (line.startsWith('- ')) {
+            return `<li style="margin: 8px 0; padding-left: 10px;">${line.slice(2)}</li>`;
+          }
+          // Empty line
+          if (line.trim() === '') {
+            return '<br/>';
+          }
+          // Bold text
+          const boldLine = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+          return `<p style="margin: 12px 0; line-height: 1.8; color: #44403c;">${boldLine}</p>`;
+        })
+        .join('\n');
+    };
+
+    const htmlContent = `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${study.title} - Portal de Estudo Bíblico</title>
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      background: #fafaf9;
+      color: #292524;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #d97706;
+    }
+    .header h1 {
+      font-size: 32px;
+      color: #1a1a1a;
+      margin-bottom: 10px;
+    }
+    .header p {
+      color: #78716c;
+      font-size: 14px;
+    }
+    .content {
+      font-size: 16px;
+      line-height: 1.8;
+    }
+    .footer {
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 1px solid #e7e5e4;
+      text-align: center;
+      font-size: 12px;
+      color: #a8a29e;
+    }
+    @media print {
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>${study.title}</h1>
+    ${study.subtitle ? `<p>${study.subtitle}</p>` : ''}
+    <p>Portal de Estudo Bíblico Interativo</p>
+  </div>
+  <div class="content">
+    ${convertToHtml(study.content)}
+  </div>
+  <div class="footer">
+    <p>Baixado em ${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
+    <p>Portal de Estudo Bíblico Interativo - Todos os direitos reservados</p>
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${study.title}.txt`;
+    a.download = `${study.title.replace(/[^a-zA-Z0-9\s]/g, '')}.html`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast.success('Download iniciado!');
+    toast.success('Estudo baixado com sucesso!');
+  };
+
+  // Download Notes as TXT
+  const handleDownloadNotes = () => {
+    if (!study || !hasAccess || notes.length === 0) {
+      toast.error('Nenhuma anotação para baixar');
+      return;
+    }
+
+    const formatDate = (dateStr) => {
+      return new Date(dateStr).toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
+    let content = `MINHAS ANOTAÇÕES\n`;
+    content += `${'='.repeat(50)}\n\n`;
+    content += `Estudo: ${study.title}\n`;
+    content += `Data de exportação: ${new Date().toLocaleDateString('pt-BR')}\n`;
+    content += `Total de anotações: ${notes.length}\n\n`;
+    content += `${'='.repeat(50)}\n\n`;
+
+    notes.forEach((note, index) => {
+      content += `ANOTAÇÃO ${index + 1}\n`;
+      content += `${'-'.repeat(30)}\n`;
+      content += `Data: ${formatDate(note.created_at)}\n\n`;
+      content += `${note.content}\n\n`;
+      content += `\n`;
+    });
+
+    content += `${'='.repeat(50)}\n`;
+    content += `Portal de Estudo Bíblico Interativo\n`;
+
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Anotações - ${study.title.replace(/[^a-zA-Z0-9\s]/g, '')}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success('Anotações baixadas com sucesso!');
   };
 
   const handleBuyClick = () => {
