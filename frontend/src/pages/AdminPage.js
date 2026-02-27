@@ -33,7 +33,10 @@ import {
   Upload,
   Music,
   X,
-  Image
+  Image,
+  Settings,
+  QrCode,
+  Copy
 } from 'lucide-react';
 import axios from 'axios';
 
