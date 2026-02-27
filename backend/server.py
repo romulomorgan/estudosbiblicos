@@ -589,8 +589,7 @@ async def upload_pix_qrcode(
 @api_router.delete("/admin/pix-settings/qrcode")
 async def delete_pix_qrcode(user: dict = Depends(get_admin_user)):
     # Delete file
-    pix_dir = ROOT_DIR / "uploads" / "pix"
-    for old_file in pix_dir.glob("qrcode_*"):
+    for old_file in PIX_DIR.glob("qrcode_*"):
         old_file.unlink()
     
     # Update settings
