@@ -115,10 +115,14 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
             <CheckCircle className="h-4 w-4" />
             Acesso livre
           </span>
-        ) : hasAccess ? (
+        ) : realAccess ? (
           <span className="text-green-600 font-medium text-sm flex items-center gap-1">
             <CheckCircle className="h-4 w-4" />
             Acesso liberado
+          </span>
+        ) : adminOnlyAccess ? (
+          <span className="text-gray-500 font-medium text-sm">
+            {formatPrice(price)} (Admin)
           </span>
         ) : isAwaitingApproval ? (
           <span className="text-blue-600 font-medium text-sm flex items-center gap-1">
@@ -132,16 +136,21 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
         )}
         
         {/* Action Button */}
-        <Link to={hasAccess || is_free ? `/estudo/${id}` : `/pagamento/${id}`}>
+        <Link to={realAccess || is_free || adminOnlyAccess ? `/estudo/${id}` : `/pagamento/${id}`}>
           <Button 
             className="rounded-full px-5 btn-hover-lift"
-            variant={hasAccess || is_free ? "default" : isAwaitingApproval ? "outline" : "outline"}
+            variant={realAccess || is_free ? "default" : "outline"}
             data-testid={`study-btn-${id}`}
           >
-            {hasAccess || is_free ? (
+            {is_free || realAccess ? (
               <>
                 <BookOpen className="h-4 w-4 mr-2" />
                 Estudar
+              </>
+            ) : adminOnlyAccess ? (
+              <>
+                <BookOpen className="h-4 w-4 mr-2" />
+                Visualizar
               </>
             ) : isAwaitingApproval ? (
               <>
