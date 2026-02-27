@@ -55,6 +55,13 @@ const LibraryPage = () => {
     return user.purchased_studies?.includes(studyId) || user.is_admin;
   };
 
+  const getPendingPayment = (studyId) => {
+    return payments.find(p => 
+      p.study_id === studyId && 
+      ['PENDENTE', 'AGUARDANDO_LIBERACAO', 'pending'].includes(p.status)
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
