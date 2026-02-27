@@ -279,6 +279,62 @@ async def delete_study(study_id: str, user: dict = Depends(get_admin_user)):
         raise HTTPException(status_code=404, detail="Estudo não encontrado")
     return {"message": "Estudo deletado com sucesso"}
 
+# ========== AUDIO UPLOAD ==========
+
+@api_router.post("/admin/studies/{study_id}/upload-audio")
+async def upload_audio(
+    study_id: str,
+    audio: UploadFile = File(...),
+    user: dict = Depends(get_admin_user)
+):
+    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    # Validate file type
+    allowed_types = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg", "audio/m4a", "audio/x-m4a"]
+    if audio.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Formato de áudio não suportado. Use MP3, WAV, OGG ou M4A.")
+    
+    # Generate unique filename
+    ext = audio.filename.split('.')[-1] if '.' in audio.filename else 'mp3'
+    filename = f"{study_id}_{uuid.uuid4().hex[:8]}.{ext}"
+    filepath = UPLOAD_DIR / filename
+    
+    # Save file
+    with open(filepath, "wb") as buffer:
+        shutil.copyfileobj(audio.file, buffer)
+    
+    # Update study with audio URL
+    audio_url = f"/uploads/audio/{filename}"
+    await db.studies.update_one(
+        {"id": study_id},
+        {"$set": {"audio_url": audio_url}}
+    )
+    
+    return {"message": "Áudio enviado com sucesso", "audio_url": audio_url}
+
+@api_router.delete("/admin/studies/{study_id}/audio")
+async def delete_audio(study_id: str, user: dict = Depends(get_admin_user)):
+    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    # Delete file if exists
+    if study.get("audio_url"):
+        filename = study["audio_url"].split("/")[-1]
+        filepath = UPLOAD_DIR / filename
+        if filepath.exists():
+            filepath.unlink()
+    
+    # Remove audio URL from study
+    await db.studies.update_one(
+        {"id": study_id},
+        {"$set": {"audio_url": None}}
+    )
+    
+    return {"message": "Áudio removido com sucesso"}
+
 # ========== NOTES ROUTES ==========
 
 @api_router.get("/notes", response_model=List[NoteResponse])
