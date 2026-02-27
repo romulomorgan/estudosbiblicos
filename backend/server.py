@@ -490,6 +490,116 @@ async def delete_cover(study_id: str, user: dict = Depends(get_admin_user)):
     
     return {"message": "Capa removida com sucesso"}
 
+# ========== PIX SETTINGS ==========
+
+class PixSettingsUpdate(BaseModel):
+    pix_key: str
+    pix_key_type: str  # email, cpf, cnpj, telefone, aleatoria
+    beneficiary_name: str
+
+@api_router.get("/admin/pix-settings")
+async def get_pix_settings(user: dict = Depends(get_admin_user)):
+    settings = await db.settings.find_one({"type": "pix"}, {"_id": 0})
+    if not settings:
+        # Return default settings
+        return {
+            "pix_key": "",
+            "pix_key_type": "email",
+            "beneficiary_name": "",
+            "qr_code_image": None
+        }
+    return settings
+
+@api_router.put("/admin/pix-settings")
+async def update_pix_settings(settings: PixSettingsUpdate, user: dict = Depends(get_admin_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    
+    await db.settings.update_one(
+        {"type": "pix"},
+        {"$set": {
+            "type": "pix",
+            "pix_key": settings.pix_key,
+            "pix_key_type": settings.pix_key_type,
+            "beneficiary_name": settings.beneficiary_name,
+            "updated_at": now
+        }},
+        upsert=True
+    )
+    
+    return {"message": "Configurações PIX atualizadas com sucesso"}
+
+@api_router.post("/admin/pix-settings/upload-qrcode")
+async def upload_pix_qrcode(
+    qrcode: UploadFile = File(...),
+    user: dict = Depends(get_admin_user)
+):
+    # Validate file type
+    allowed_types = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
+    if qrcode.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Formato de imagem não suportado. Use JPG, PNG ou WebP.")
+    
+    # Delete old QR code if exists
+    pix_dir = ROOT_DIR / "uploads" / "pix"
+    pix_dir.mkdir(parents=True, exist_ok=True)
+    for old_file in pix_dir.glob("qrcode_*"):
+        old_file.unlink()
+    
+    # Generate filename
+    ext = qrcode.filename.split('.')[-1] if '.' in qrcode.filename else 'png'
+    filename = f"qrcode_{uuid.uuid4().hex[:8]}.{ext}"
+    filepath = pix_dir / filename
+    
+    # Save file
+    with open(filepath, "wb") as buffer:
+        shutil.copyfileobj(qrcode.file, buffer)
+    
+    # Update settings
+    qr_url = f"/uploads/pix/{filename}"
+    now = datetime.now(timezone.utc).isoformat()
+    
+    await db.settings.update_one(
+        {"type": "pix"},
+        {"$set": {"qr_code_image": qr_url, "updated_at": now}},
+        upsert=True
+    )
+    
+    return {"message": "QR Code enviado com sucesso", "qr_code_image": qr_url}
+
+@api_router.delete("/admin/pix-settings/qrcode")
+async def delete_pix_qrcode(user: dict = Depends(get_admin_user)):
+    # Delete file
+    pix_dir = ROOT_DIR / "uploads" / "pix"
+    for old_file in pix_dir.glob("qrcode_*"):
+        old_file.unlink()
+    
+    # Update settings
+    await db.settings.update_one(
+        {"type": "pix"},
+        {"$set": {"qr_code_image": None}}
+    )
+    
+    return {"message": "QR Code removido"}
+
+# Public endpoint to get PIX info for payment
+@api_router.get("/pix-info")
+async def get_pix_info():
+    settings = await db.settings.find_one({"type": "pix"}, {"_id": 0})
+    if not settings or not settings.get("pix_key"):
+        return {
+            "configured": False,
+            "pix_key": None,
+            "pix_key_type": None,
+            "beneficiary_name": None,
+            "qr_code_image": None
+        }
+    return {
+        "configured": True,
+        "pix_key": settings.get("pix_key"),
+        "pix_key_type": settings.get("pix_key_type"),
+        "beneficiary_name": settings.get("beneficiary_name"),
+        "qr_code_image": settings.get("qr_code_image")
+    }
+
 # ========== NOTES ROUTES ==========
 
 @api_router.get("/notes", response_model=List[NoteResponse])
