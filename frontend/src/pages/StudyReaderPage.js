@@ -713,6 +713,15 @@ const StudyReaderPage = () => {
                       Esperamos que este estudo tenha abençoado sua vida.
                     </p>
                     <div className="flex flex-wrap justify-center gap-3">
+                      <Button 
+                        onClick={handleDownloadStudy}
+                        variant="outline"
+                        className="rounded-2xl"
+                        data-testid="download-study-end-btn"
+                      >
+                        <FileDown className="h-4 w-4 mr-2" />
+                        Baixar Estudo
+                      </Button>
                       <Link to="/biblioteca">
                         <Button variant="outline" className="rounded-2xl">
                           Ver Mais Estudos
