@@ -109,6 +109,14 @@ function App() {
             } 
           />
           <Route 
+            path="/comprar/:studyId" 
+            element={
+              <ProtectedRoute>
+                <BuyPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
             path="/meus-estudos" 
             element={
               <ProtectedRoute>
