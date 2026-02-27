@@ -82,7 +82,17 @@ const AdminPage = () => {
 
   useEffect(() => {
     fetchData();
+    fetchPixSettings();
   }, []);
+
+  const fetchPixSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/pix-settings`);
+      setPixSettings(response.data);
+    } catch (error) {
+      console.error('Error fetching PIX settings:', error);
+    }
+  };
 
   const fetchData = async () => {
     try {
