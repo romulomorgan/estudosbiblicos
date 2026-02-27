@@ -15,6 +15,22 @@ import jwt
 import bcrypt
 import base64
 import shutil
+import re
+import unicodedata
+
+def generate_slug(title: str) -> str:
+    """Generate URL-friendly slug from title"""
+    # Normalize unicode characters
+    slug = unicodedata.normalize('NFKD', title)
+    # Remove accents
+    slug = slug.encode('ascii', 'ignore').decode('ascii')
+    # Convert to lowercase
+    slug = slug.lower()
+    # Replace spaces and special chars with hyphens
+    slug = re.sub(r'[^a-z0-9]+', '-', slug)
+    # Remove leading/trailing hyphens
+    slug = slug.strip('-')
+    return slug
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
