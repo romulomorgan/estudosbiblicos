@@ -96,28 +96,44 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
       </CardContent>
 
       <CardFooter className="px-5 pb-5 pt-0 flex items-center justify-between">
-        {!is_free && !hasAccess && (
-          <span className="font-bold text-primary text-lg">
-            {formatPrice(price)}
+        {/* Price or Status */}
+        {is_free ? (
+          <span className="text-green-600 font-medium text-sm flex items-center gap-1">
+            <CheckCircle className="h-4 w-4" />
+            Acesso livre
           </span>
-        )}
-        {(is_free || hasAccess) && (
+        ) : hasAccess ? (
           <span className="text-green-600 font-medium text-sm flex items-center gap-1">
             <CheckCircle className="h-4 w-4" />
             Acesso liberado
           </span>
+        ) : isAwaitingApproval ? (
+          <span className="text-blue-600 font-medium text-sm flex items-center gap-1">
+            <Clock className="h-4 w-4" />
+            Aguardando liberação
+          </span>
+        ) : (
+          <span className="font-bold text-primary text-lg">
+            {formatPrice(price)}
+          </span>
         )}
         
+        {/* Action Button */}
         <Link to={hasAccess || is_free ? `/estudo/${id}` : `/pagamento/${id}`}>
           <Button 
             className="rounded-full px-5 btn-hover-lift"
-            variant={hasAccess || is_free ? "default" : "outline"}
+            variant={hasAccess || is_free ? "default" : isAwaitingApproval ? "outline" : "outline"}
             data-testid={`study-btn-${id}`}
           >
             {hasAccess || is_free ? (
               <>
                 <BookOpen className="h-4 w-4 mr-2" />
                 Estudar
+              </>
+            ) : isAwaitingApproval ? (
+              <>
+                <Clock className="h-4 w-4 mr-2" />
+                Ver Status
               </>
             ) : (
               <>
