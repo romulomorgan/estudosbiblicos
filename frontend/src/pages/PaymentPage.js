@@ -237,6 +237,7 @@ const PaymentPage = () => {
 
   // Normalize status
   const getStatus = () => {
+    // If no payment exists yet, show as PENDENTE (waiting to start)
     if (!payment) return 'PENDENTE';
     const status = payment.status;
     if (status === 'pending') return 'PENDENTE';
