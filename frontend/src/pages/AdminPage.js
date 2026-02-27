@@ -38,7 +38,11 @@ import {
   QrCode,
   Copy,
   MessageCircle,
-  Phone
+  Phone,
+  Ticket,
+  Percent,
+  DollarSign,
+  Calendar
 } from 'lucide-react';
 import axios from 'axios';
 
