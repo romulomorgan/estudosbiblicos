@@ -64,6 +64,15 @@ const PaymentPage = () => {
     }
   };
 
+  const fetchPixInfo = async () => {
+    try {
+      const response = await axios.get(`${API}/pix-info`);
+      setPixInfo(response.data);
+    } catch (error) {
+      console.error('Error fetching PIX info:', error);
+    }
+  };
+
   const checkOrCreatePayment = async () => {
     try {
       // First check for existing payment
