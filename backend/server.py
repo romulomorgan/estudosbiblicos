@@ -323,7 +323,7 @@ async def delete_audio(study_id: str, user: dict = Depends(get_admin_user)):
         raise HTTPException(status_code=404, detail="Estudo não encontrado")
     
     # Delete file if exists
-    if study.get("audio_url"):
+    if study.get("audio_url") and study["audio_url"].startswith("/uploads/"):
         filename = study["audio_url"].split("/")[-1]
         filepath = UPLOAD_DIR / filename
         if filepath.exists():
@@ -336,6 +336,69 @@ async def delete_audio(study_id: str, user: dict = Depends(get_admin_user)):
     )
     
     return {"message": "Áudio removido com sucesso"}
+
+# ========== COVER IMAGE UPLOAD ==========
+
+@api_router.post("/admin/studies/{study_id}/upload-cover")
+async def upload_cover(
+    study_id: str,
+    cover: UploadFile = File(...),
+    user: dict = Depends(get_admin_user)
+):
+    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    # Validate file type
+    allowed_types = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"]
+    if cover.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Formato de imagem não suportado. Use JPG, PNG, WebP ou GIF.")
+    
+    # Delete old cover if it was uploaded
+    if study.get("cover_image") and study["cover_image"].startswith("/uploads/"):
+        old_filename = study["cover_image"].split("/")[-1]
+        old_filepath = COVERS_DIR / old_filename
+        if old_filepath.exists():
+            old_filepath.unlink()
+    
+    # Generate unique filename
+    ext = cover.filename.split('.')[-1] if '.' in cover.filename else 'jpg'
+    filename = f"{study_id}_{uuid.uuid4().hex[:8]}.{ext}"
+    filepath = COVERS_DIR / filename
+    
+    # Save file
+    with open(filepath, "wb") as buffer:
+        shutil.copyfileobj(cover.file, buffer)
+    
+    # Update study with cover URL
+    cover_url = f"/uploads/covers/{filename}"
+    await db.studies.update_one(
+        {"id": study_id},
+        {"$set": {"cover_image": cover_url}}
+    )
+    
+    return {"message": "Capa enviada com sucesso", "cover_url": cover_url}
+
+@api_router.delete("/admin/studies/{study_id}/cover")
+async def delete_cover(study_id: str, user: dict = Depends(get_admin_user)):
+    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    # Delete file if exists and was uploaded
+    if study.get("cover_image") and study["cover_image"].startswith("/uploads/"):
+        filename = study["cover_image"].split("/")[-1]
+        filepath = COVERS_DIR / filename
+        if filepath.exists():
+            filepath.unlink()
+    
+    # Remove cover URL from study
+    await db.studies.update_one(
+        {"id": study_id},
+        {"$set": {"cover_image": None}}
+    )
+    
+    return {"message": "Capa removida com sucesso"}
 
 # ========== NOTES ROUTES ==========
 
