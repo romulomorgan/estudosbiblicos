@@ -206,6 +206,7 @@ const AdminPage = () => {
         ...studyForm,
         price: Number(studyForm.price),
         order: Number(studyForm.order),
+        preview_text: studyForm.preview_text || null,
         audio_url: studyForm.audio_url || null,
         cover_image: studyForm.cover_image || null
       };
