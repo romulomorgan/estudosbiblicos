@@ -153,10 +153,8 @@ const PaymentPage = () => {
         setAppliedCoupon(response.data);
         toast.success(`Cupom aplicado! Desconto de R$ ${response.data.discount_amount.toFixed(2)}`);
         
-        // If no payment yet, create with coupon
-        if (!payment) {
-          await checkOrCreatePayment(response.data.coupon_id);
-        }
+        // Create payment with coupon
+        await createPaymentWithCoupon(response.data.coupon_id);
       }
     } catch (error) {
       const msg = error.response?.data?.detail || 'Cupom inválido';
@@ -170,6 +168,13 @@ const PaymentPage = () => {
   const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
     setCouponCode('');
+  };
+
+  // Function to initiate payment without coupon
+  const handleStartPayment = async () => {
+    if (!payment) {
+      await createPaymentWithCoupon(null);
+    }
   };
 
   const handleCopyPix = async () => {
