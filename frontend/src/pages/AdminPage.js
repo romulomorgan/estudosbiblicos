@@ -724,6 +724,181 @@ const AdminPage = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* PIX Settings Tab */}
+          <TabsContent value="pix">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <QrCode className="h-5 w-5" />
+                  Configurações do PIX
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-sm text-muted-foreground">
+                  Configure aqui os dados do PIX que aparecerão para os usuários no momento do pagamento.
+                </p>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Left Column - Form */}
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Tipo da Chave PIX</Label>
+                      <select
+                        value={pixSettings.pix_key_type}
+                        onChange={(e) => setPixSettings(prev => ({ ...prev, pix_key_type: e.target.value }))}
+                        className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                        data-testid="pix-key-type-select"
+                      >
+                        <option value="email">E-mail</option>
+                        <option value="cpf">CPF</option>
+                        <option value="cnpj">CNPJ</option>
+                        <option value="telefone">Telefone</option>
+                        <option value="aleatoria">Chave Aleatória</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Chave PIX *</Label>
+                      <Input
+                        value={pixSettings.pix_key}
+                        onChange={(e) => setPixSettings(prev => ({ ...prev, pix_key: e.target.value }))}
+                        placeholder="Digite a chave PIX"
+                        data-testid="pix-key-input"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Nome do Beneficiário *</Label>
+                      <Input
+                        value={pixSettings.beneficiary_name}
+                        onChange={(e) => setPixSettings(prev => ({ ...prev, beneficiary_name: e.target.value }))}
+                        placeholder="Nome que aparece no PIX"
+                        data-testid="pix-beneficiary-input"
+                      />
+                    </div>
+
+                    <Button
+                      onClick={handleSavePixSettings}
+                      disabled={savingPix}
+                      className="w-full"
+                      data-testid="save-pix-settings-btn"
+                    >
+                      {savingPix ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Salvando...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="h-4 w-4 mr-2" />
+                          Salvar Configurações
+                        </>
+                      )}
+                    </Button>
+                  </div>
+
+                  {/* Right Column - QR Code */}
+                  <div className="space-y-4">
+                    <Label>QR Code do PIX</Label>
+                    {pixSettings.qr_code_image ? (
+                      <div className="space-y-3">
+                        <div className="relative aspect-square max-w-[250px] mx-auto rounded-xl overflow-hidden border-2 border-dashed border-primary/30 bg-white p-4">
+                          <img 
+                            src={`${process.env.REACT_APP_BACKEND_URL}${pixSettings.qr_code_image}`}
+                            alt="QR Code PIX"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={handleDeleteQrCode}
+                          className="w-full text-destructive"
+                          data-testid="delete-qrcode-btn"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Remover QR Code
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="relative">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleUploadQrCode(e.target.files?.[0])}
+                          className="hidden"
+                          id="qrcode-upload"
+                          disabled={uploadingQrCode}
+                        />
+                        <label htmlFor="qrcode-upload">
+                          <div className={`flex flex-col items-center justify-center gap-3 aspect-square max-w-[250px] mx-auto border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
+                            uploadingQrCode 
+                              ? 'bg-muted cursor-not-allowed' 
+                              : 'hover:bg-muted/50 hover:border-primary'
+                          }`}>
+                            {uploadingQrCode ? (
+                              <>
+                                <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground">Enviando...</span>
+                              </>
+                            ) : (
+                              <>
+                                <QrCode className="h-12 w-12 text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground text-center px-4">
+                                  Clique para enviar a imagem do QR Code
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </label>
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground text-center">
+                      Envie uma imagem clara do QR Code gerado pelo seu banco
+                    </p>
+                  </div>
+                </div>
+
+                {/* Preview */}
+                {pixSettings.pix_key && (
+                  <div className="mt-6 p-4 bg-muted/50 rounded-xl">
+                    <h4 className="font-medium mb-3 flex items-center gap-2">
+                      <Eye className="h-4 w-4" />
+                      Prévia (como aparecerá para o usuário)
+                    </h4>
+                    <div className="flex flex-col sm:flex-row gap-4 items-center">
+                      {pixSettings.qr_code_image && (
+                        <img 
+                          src={`${process.env.REACT_APP_BACKEND_URL}${pixSettings.qr_code_image}`}
+                          alt="QR Code"
+                          className="w-32 h-32 object-contain bg-white rounded-lg p-2"
+                        />
+                      )}
+                      <div className="flex-1 space-y-2">
+                        <p className="text-sm"><strong>Beneficiário:</strong> {pixSettings.beneficiary_name}</p>
+                        <p className="text-sm"><strong>Chave PIX ({pixSettings.pix_key_type}):</strong></p>
+                        <div className="flex items-center gap-2">
+                          <code className="flex-1 p-2 bg-background rounded border text-sm break-all">
+                            {pixSettings.pix_key}
+                          </code>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              navigator.clipboard.writeText(pixSettings.pix_key);
+                              toast.success('Chave copiada!');
+                            }}
+                          >
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </main>
 
