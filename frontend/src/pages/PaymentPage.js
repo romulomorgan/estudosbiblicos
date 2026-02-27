@@ -639,6 +639,7 @@ const PaymentPage = () => {
                         </Label>
                       </div>
                     </div>
+                    )}
                   </>
                 )}
               </>
