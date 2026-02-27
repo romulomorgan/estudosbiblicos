@@ -292,13 +292,13 @@ const PaymentPage = () => {
                       </p>
                       
                       {payment.receipt_image ? (
-                        <div className="p-4 bg-green-50 rounded-lg">
-                          <div className="flex items-center gap-2 text-green-700">
-                            <CheckCircle className="h-5 w-5" />
+                        <div className="p-4 bg-blue-50 rounded-lg">
+                          <div className="flex items-center gap-2 text-blue-700">
+                            <Clock className="h-5 w-5" />
                             <span className="font-medium">Comprovante enviado</span>
                           </div>
-                          <p className="text-sm text-green-600 mt-1">
-                            Aguardando análise do administrador.
+                          <p className="text-sm text-blue-600 mt-1">
+                            Aguardando análise do administrador para liberação.
                           </p>
                         </div>
                       ) : (
