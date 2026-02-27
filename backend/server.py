@@ -658,6 +658,17 @@ async def upload_receipt(
 @api_router.get("/admin/payments", response_model=List[PaymentResponse])
 async def get_all_payments(user: dict = Depends(get_admin_user)):
     payments = await db.payments.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    # Add default fields and normalize status
+    for p in payments:
+        if "approved_at" not in p:
+            p["approved_at"] = None
+        # Normalize old status values
+        if p.get("status") == "pending":
+            p["status"] = "PENDENTE"
+        elif p.get("status") == "approved":
+            p["status"] = "LIBERADO"
+        elif p.get("status") == "rejected":
+            p["status"] = "REJEITADO"
     return payments
 
 @api_router.post("/admin/payments/{payment_id}/approve")
@@ -671,7 +682,7 @@ async def approve_payment(payment_id: str, user: dict = Depends(get_admin_user))
     # Update payment status
     await db.payments.update_one(
         {"id": payment_id},
-        {"$set": {"status": "approved", "updated_at": now}}
+        {"$set": {"status": "LIBERADO", "updated_at": now, "approved_at": now}}
     )
     
     # Add study to user's purchased list
@@ -692,7 +703,7 @@ async def reject_payment(payment_id: str, user: dict = Depends(get_admin_user)):
     
     await db.payments.update_one(
         {"id": payment_id},
-        {"$set": {"status": "rejected", "updated_at": now}}
+        {"$set": {"status": "REJEITADO", "updated_at": now}}
     )
     
     return {"message": "Pagamento rejeitado"}
