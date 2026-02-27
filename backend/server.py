@@ -1032,6 +1032,12 @@ async def get_user_payments(user: dict = Depends(get_current_user)):
     for p in payments:
         if "approved_at" not in p:
             p["approved_at"] = None
+        if "original_amount" not in p:
+            p["original_amount"] = None
+        if "discount_amount" not in p:
+            p["discount_amount"] = None
+        if "coupon_code" not in p:
+            p["coupon_code"] = None
         # Normalize old status values
         if p.get("status") == "pending":
             p["status"] = "PENDENTE"
