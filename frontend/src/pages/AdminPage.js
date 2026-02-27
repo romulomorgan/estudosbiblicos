@@ -935,7 +935,7 @@ const AdminPage = () => {
             >
               Fechar
             </Button>
-            {selectedPayment?.status === 'pending' && (
+            {(selectedPayment?.status === 'PENDENTE' || selectedPayment?.status === 'AGUARDANDO_LIBERACAO' || selectedPayment?.status === 'pending') && (
               <>
                 <Button
                   onClick={() => {
