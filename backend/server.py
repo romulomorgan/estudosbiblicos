@@ -551,9 +551,7 @@ async def upload_pix_qrcode(
         raise HTTPException(status_code=400, detail=f"Formato de imagem não suportado ({qrcode.content_type}). Use JPG, PNG ou WebP.")
     
     # Delete old QR code if exists
-    pix_dir = ROOT_DIR / "uploads" / "pix"
-    pix_dir.mkdir(parents=True, exist_ok=True)
-    for old_file in pix_dir.glob("qrcode_*"):
+    for old_file in PIX_DIR.glob("qrcode_*"):
         old_file.unlink()
     
     # Generate filename - use original extension or default to png
