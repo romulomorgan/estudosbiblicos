@@ -82,6 +82,13 @@ const AdminPage = () => {
   const [savingPix, setSavingPix] = useState(false);
   const [uploadingQrCode, setUploadingQrCode] = useState(false);
 
+  // WhatsApp Settings state
+  const [whatsappSettings, setWhatsappSettings] = useState({
+    whatsapp_number: '',
+    whatsapp_message: 'Olá! Gostaria de saber mais sobre os estudos bíblicos.'
+  });
+  const [savingWhatsapp, setSavingWhatsapp] = useState(false);
+
   useEffect(() => {
     fetchData();
     fetchPixSettings();
