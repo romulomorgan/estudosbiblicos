@@ -94,12 +94,13 @@ const PaymentPage = () => {
   };
 
   const handleCopyPix = async () => {
-    if (!payment?.pix_code) return;
+    const pixKey = pixInfo?.pix_key || payment?.pix_code;
+    if (!pixKey) return;
     
     try {
-      await navigator.clipboard.writeText(payment.pix_code);
+      await navigator.clipboard.writeText(pixKey);
       setCopied(true);
-      toast.success('Código PIX copiado!');
+      toast.success('Chave PIX copiada!');
       setTimeout(() => setCopied(false), 3000);
     } catch (error) {
       toast.error('Erro ao copiar');
