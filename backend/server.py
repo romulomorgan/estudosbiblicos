@@ -57,6 +57,13 @@ COVERS_DIR = UPLOAD_BASE / "covers"
 COVERS_DIR.mkdir(parents=True, exist_ok=True)
 PIX_DIR = UPLOAD_BASE / "pix"
 PIX_DIR.mkdir(parents=True, exist_ok=True)
+AUDIO_DIR = UPLOAD_BASE / "audio"
+AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+
+# Admin credentials from ENV
+ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@estudobiblico.com')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')
+ADMIN_NAME = os.environ.get('ADMIN_NAME', 'Administrador')
 
 # ========== MODELS ==========
 
