@@ -628,7 +628,12 @@ async def upload_receipt(
     if not payment:
         raise HTTPException(status_code=404, detail="Pagamento não encontrado")
     
-    if payment["status"] != "pending":
+    # Normalize status
+    status = payment["status"]
+    if status == "pending":
+        status = "PENDENTE"
+    
+    if status not in ["PENDENTE", "AGUARDANDO_LIBERACAO"]:
         raise HTTPException(status_code=400, detail="Este pagamento já foi processado")
     
     # Read and encode image to base64
@@ -639,10 +644,14 @@ async def upload_receipt(
     now = datetime.now(timezone.utc).isoformat()
     await db.payments.update_one(
         {"id": payment_id},
-        {"$set": {"receipt_image": image_data, "updated_at": now}}
+        {"$set": {
+            "receipt_image": image_data, 
+            "status": "AGUARDANDO_LIBERACAO",
+            "updated_at": now
+        }}
     )
     
-    return {"message": "Comprovante enviado com sucesso"}
+    return {"message": "Comprovante enviado com sucesso. Aguardando liberação."}
 
 # ========== ADMIN PAYMENTS ROUTES ==========
 
