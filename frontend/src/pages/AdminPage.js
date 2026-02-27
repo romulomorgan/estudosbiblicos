@@ -970,6 +970,109 @@ const AdminPage = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* WhatsApp Settings Tab */}
+          <TabsContent value="whatsapp">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageCircle className="h-5 w-5 text-green-600" />
+                  Configurações do WhatsApp
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-sm text-muted-foreground">
+                  Configure o número de WhatsApp que aparecerá no botão de contato em todo o site.
+                </p>
+
+                <div className="max-w-md space-y-4">
+                  <div className="space-y-2">
+                    <Label>Número do WhatsApp *</Label>
+                    <div className="flex gap-2">
+                      <div className="flex items-center px-3 bg-muted rounded-l-md border border-r-0">
+                        <Phone className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <Input
+                        value={whatsappSettings.whatsapp_number}
+                        onChange={(e) => setWhatsappSettings(prev => ({ ...prev, whatsapp_number: e.target.value }))}
+                        placeholder="5511999999999"
+                        className="rounded-l-none"
+                        data-testid="whatsapp-number-input"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Inclua o código do país (55 para Brasil) e DDD. Exemplo: 5511999999999
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Mensagem Padrão</Label>
+                    <Textarea
+                      value={whatsappSettings.whatsapp_message}
+                      onChange={(e) => setWhatsappSettings(prev => ({ ...prev, whatsapp_message: e.target.value }))}
+                      placeholder="Olá! Gostaria de saber mais sobre os estudos bíblicos."
+                      className="min-h-20"
+                      data-testid="whatsapp-message-input"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Mensagem que será pré-preenchida quando o usuário clicar no botão
+                    </p>
+                  </div>
+
+                  <Button
+                    onClick={handleSaveWhatsappSettings}
+                    disabled={savingWhatsapp}
+                    className="w-full bg-green-600 hover:bg-green-700"
+                    data-testid="save-whatsapp-settings-btn"
+                  >
+                    {savingWhatsapp ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Salvando...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Salvar Configurações
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                {/* Preview */}
+                {whatsappSettings.whatsapp_number && (
+                  <div className="mt-6 p-4 bg-green-50 rounded-xl border border-green-200">
+                    <h4 className="font-medium mb-3 flex items-center gap-2 text-green-800">
+                      <Eye className="h-4 w-4" />
+                      Prévia do Botão WhatsApp
+                    </h4>
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 rounded-full bg-green-500 flex items-center justify-center shadow-lg">
+                        <MessageCircle className="h-7 w-7 text-white" fill="white" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-green-800">
+                          Número: +{whatsappSettings.whatsapp_number}
+                        </p>
+                        <p className="text-xs text-green-600 mt-1">
+                          O botão aparecerá no canto inferior direito de todas as páginas
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {!whatsappSettings.whatsapp_number && (
+                  <div className="p-4 bg-amber-50 rounded-xl border border-amber-200">
+                    <p className="text-sm text-amber-800 flex items-center gap-2">
+                      <MessageCircle className="h-4 w-4" />
+                      Configure o número do WhatsApp para ativar o botão de contato no site
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </main>
 
