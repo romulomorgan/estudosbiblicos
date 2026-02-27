@@ -36,7 +36,9 @@ import {
   Image,
   Settings,
   QrCode,
-  Copy
+  Copy,
+  MessageCircle,
+  Phone
 } from 'lucide-react';
 import axios from 'axios';
 
