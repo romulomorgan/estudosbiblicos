@@ -169,7 +169,7 @@ const StudyReaderPage = () => {
     if (!user) {
       navigate('/login');
     } else {
-      navigate(`/pagamento/${studyId}`);
+      navigate(`/comprar/${studyId}`);
     }
   };
 
