@@ -1376,20 +1376,29 @@ const AdminPage = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Preço (R$)</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  value={studyForm.price}
-                  onChange={(e) => setStudyForm({ ...studyForm, price: e.target.value })}
-                  disabled={studyForm.is_free}
-                  data-testid="study-form-price"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Estudo Gratuito</Label>
-                <div className="flex items-center gap-2 h-10">
+              {/* Price field - hidden when is_free */}
+              {!studyForm.is_free && (
+                <div className="space-y-2">
+                  <Label>Preço (R$)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={studyForm.price}
+                    onChange={(e) => setStudyForm({ ...studyForm, price: e.target.value })}
+                    placeholder="0.00"
+                    data-testid="study-form-price"
+                  />
+                </div>
+              )}
+              <div className={`space-y-2 ${studyForm.is_free ? 'col-span-2' : ''}`}>
+                <Label className="flex items-center gap-2">
+                  Estudo Gratuito
+                  {studyForm.is_free && (
+                    <Badge className="bg-emerald-100 text-emerald-700">GRATUITO</Badge>
+                  )}
+                </Label>
+                <div className="flex items-center gap-3 h-10">
                   <Switch
                     checked={studyForm.is_free}
                     onCheckedChange={(checked) => setStudyForm({ 
@@ -1400,7 +1409,7 @@ const AdminPage = () => {
                     data-testid="study-form-is-free"
                   />
                   <span className="text-sm text-muted-foreground">
-                    {studyForm.is_free ? 'Sim' : 'Não'}
+                    {studyForm.is_free ? 'Sim - Acesso livre para todos' : 'Não - Requer pagamento'}
                   </span>
                 </div>
               </div>
