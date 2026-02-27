@@ -181,8 +181,19 @@ const HomePage = () => {
 
       {/* Footer */}
       <footer className="py-8 border-t bg-muted/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-muted-foreground">
-          <p>© 2024 Estudo Bíblico Interativo. Todos os direitos reservados.</p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <p className="text-muted-foreground text-sm">
+              © 2024 Estudo Bíblico Interativo. Todos os direitos reservados.
+            </p>
+            <Link 
+              to="/admin" 
+              className="text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+              data-testid="admin-link"
+            >
+              Administrador
+            </Link>
+          </div>
         </div>
       </footer>
 
