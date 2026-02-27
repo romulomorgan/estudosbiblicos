@@ -69,6 +69,16 @@ const AdminPage = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
+  
+  // PIX Settings state
+  const [pixSettings, setPixSettings] = useState({
+    pix_key: '',
+    pix_key_type: 'email',
+    beneficiary_name: '',
+    qr_code_image: null
+  });
+  const [savingPix, setSavingPix] = useState(false);
+  const [uploadingQrCode, setUploadingQrCode] = useState(false);
 
   useEffect(() => {
     fetchData();
