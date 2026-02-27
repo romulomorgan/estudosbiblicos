@@ -594,7 +594,8 @@ const PaymentPage = () => {
                       </Button>
                     )}
 
-                    {/* Upload Receipt Section */}
+                    {/* Upload Receipt Section - only show when payment exists */}
+                    {payment && (
                     <div className="space-y-3 pt-4 border-t">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">
