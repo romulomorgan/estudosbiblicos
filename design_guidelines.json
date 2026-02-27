@@ -1,0 +1,139 @@
+{
+  "identity": {
+    "persona": "E1: The Anti-AI Designer",
+    "mission": "Create a serene, accessible, and sophisticated digital sanctuary for Bible study that feels like a physical library, not a startup dashboard.",
+    "principles": [
+      "Fusion: Theology meets Swiss Typography.",
+      "Emotion: Every pixel must convey peace and clarity.",
+      "Accessibility: Design for the 70-year-old eyes first, then the 20-year-old.",
+      "Content is King: The Scripture is the hero; UI is the humble servant."
+    ]
+  },
+  "typography": {
+    "strategy": "The 'Accessible Editorial' Archetype",
+    "fonts": {
+      "headings": {
+        "family": "\"Plus Jakarta Sans\", \"Merriweather\", serif",
+        "usage": "Headings, Hero Titles, Section Markers",
+        "weights": ["600", "700"],
+        "tracking": "-0.02em"
+      },
+      "body": {
+        "family": "\"Inter\", \"Lato\", sans-serif",
+        "usage": "Scripture Text, Study Content, UI Labels",
+        "weights": ["400", "500"],
+        "base_size": "18px",
+        "line_height": "1.8"
+      }
+    },
+    "scale": {
+      "h1": "text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight",
+      "h2": "text-3xl md:text-4xl font-semibold tracking-tight",
+      "h3": "text-2xl md:text-3xl font-semibold",
+      "body_large": "text-xl leading-relaxed",
+      "body_default": "text-lg leading-relaxed",
+      "caption": "text-base text-muted-foreground"
+    }
+  },
+  "colors": {
+    "palette_name": "Serene Sanctuary",
+    "mode": "light",
+    "light": {
+      "background": "#FDFCF8",
+      "surface": "#FFFFFF",
+      "surface_highlight": "#F7F5F0",
+      "primary": "#2E5C55",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#D4A373",
+      "secondary_foreground": "#1A1A1A",
+      "text_main": "#1A1A1A",
+      "text_muted": "#525252",
+      "border": "#E5E5E5",
+      "success": "#15803d",
+      "error": "#b91c1c"
+    },
+    "dark": {
+      "background": "#121212",
+      "surface": "#1E1E1E",
+      "surface_highlight": "#2A2A2A",
+      "primary": "#4A8B7F",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#D4A373",
+      "secondary_foreground": "#000000",
+      "text_main": "#E0E0E0",
+      "text_muted": "#A3A3A3",
+      "border": "#333333"
+    }
+  },
+  "visual_enhancers": {
+    "texture": "Subtle paper grain overlay (opacity 0.02) on backgrounds to reduce digital harshness.",
+    "shadows": {
+      "card": "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
+      "floating": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
+    },
+    "borders": "1px solid var(--border)",
+    "radius": "rounded-xl"
+  },
+  "layout_strategy": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "grid_bento": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
+    "reading_view": "max-w-3xl mx-auto py-8",
+    "spacing": {
+      "section_gap": "py-16 md:py-24",
+      "element_gap": "gap-4 md:gap-6"
+    }
+  },
+  "components": {
+    "buttons": {
+      "base": "h-12 px-8 rounded-full font-medium transition-all duration-200 active:scale-95",
+      "primary": "bg-primary text-white hover:bg-primary/90 shadow-md hover:shadow-lg",
+      "secondary": "bg-secondary/20 text-secondary-foreground hover:bg-secondary/30",
+      "ghost": "hover:bg-accent hover:text-accent-foreground"
+    },
+    "cards": {
+      "style": "bg-card text-card-foreground rounded-xl border border-border/50 shadow-sm hover:shadow-md transition-shadow duration-300",
+      "content_padding": "p-6 md:p-8"
+    },
+    "inputs": {
+      "style": "h-12 rounded-lg border-input bg-background px-4 py-2 text-lg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+    },
+    "audio_player": {
+      "position": "fixed bottom-0 left-0 right-0 z-50",
+      "style": "bg-white/95 backdrop-blur-md border-t border-border shadow-lg p-4"
+    }
+  },
+  "accessibility": {
+    "critical_rules": [
+      "Minimum touch target size: 44x44px for all interactive elements.",
+      "Text contrast ratio MUST be at least 4.5:1 against background.",
+      "Font size toggle MUST be present in reading view.",
+      "No relying on color alone for status (use icons + text).",
+      "Focus indicators must be clearly visible (2px ring)."
+    ]
+  },
+  "images": {
+    "hero_bg": "https://images.unsplash.com/photo-1550136259-8c6c634cb197?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "study_covers": [
+      "https://images.unsplash.com/photo-1598183273075-e45246881bee?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1739081711376-f52158938992?crop=entropy&cs=srgb&fm=jpg&q=85"
+    ],
+    "testimonials": [
+      "https://images.unsplash.com/photo-1746637192409-9a43a6e5b381?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "https://images.unsplash.com/photo-1511587477373-0e3e105ed675?crop=entropy&cs=srgb&fm=jpg&q=85"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Prioritize the 'Study Reader' experience. It must feel like a Kindle or high-end editorial site.",
+    "Implement the font-size adjuster as a Priority 1 feature.",
+    "For the Payment/PIX flow, make the 'Copy Code' button massive and green.",
+    "Use 'sonner' for all toast notifications (e.g., 'Verse saved', 'PIX code copied').",
+    "Do not use gradients for backgrounds; use solid serene colors or subtle paper textures.",
+    "Ensure the 'FREE' tag on study cards is distinct (e.g., Green pill with bold text)."
+  ],
+  "universal_guidelines": [
+    "Avoid 'AI Slop': No generic centered layouts without intention.",
+    "No 'Coming Soon' placeholders. If a feature is missing, hide it.",
+    "Micro-interactions: Add hover lift to cards, gentle scale on buttons.",
+    "Data-Test-IDs: Every button and input must have a data-testid attribute."
+  ]
+}
