@@ -251,40 +251,53 @@ const PaymentPage = () => {
 
                 {/* STATUS: AGUARDANDO_LIBERACAO */}
                 {status === 'AGUARDANDO_LIBERACAO' && (
-                  <div className="text-center py-8">
-                    <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
-                      <Hourglass className="h-10 w-10 text-blue-600" />
+                  <div className="text-center py-8" data-testid="payment-awaiting-approval">
+                    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-green-100 to-blue-100 flex items-center justify-center mx-auto mb-6 shadow-lg">
+                      <ShieldCheck className="h-12 w-12 text-green-600" />
                     </div>
-                    <h3 className="text-2xl font-bold text-blue-700 mb-2">
-                      Comprovante Recebido!
+                    <h3 className="text-2xl font-bold text-green-700 mb-3">
+                      Comprovante Recebido com Sucesso!
                     </h3>
-                    <p className="text-muted-foreground mb-4 max-w-md mx-auto">
-                      Recebemos seu comprovante de pagamento e ele está sendo analisado pela nossa equipe.
+                    <p className="text-muted-foreground mb-6 max-w-lg mx-auto text-base leading-relaxed">
+                      Agradecemos pela sua compra! Nossa equipe já está verificando o seu pagamento.
                     </p>
                     
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 max-w-md mx-auto mb-6">
-                      <div className="flex items-start gap-3">
-                        <ShieldCheck className="h-6 w-6 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-2xl p-6 max-w-lg mx-auto mb-8 shadow-sm">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                          <Hourglass className="h-6 w-6 text-blue-600" />
+                        </div>
                         <div className="text-left">
-                          <h4 className="font-semibold text-blue-800 mb-1">
-                            Em análise
+                          <h4 className="font-bold text-blue-800 mb-2 text-lg">
+                            Processando sua Compra
                           </h4>
-                          <p className="text-sm text-blue-700">
-                            Seu acesso será liberado em até <strong>24 horas úteis</strong> após a confirmação do pagamento. Você receberá uma notificação assim que liberarmos.
+                          <p className="text-sm text-blue-700 leading-relaxed">
+                            Estamos analisando seu comprovante e o acesso ao estudo 
+                            <strong> "{study.title}"</strong> será liberado em breve.
+                          </p>
+                          <p className="text-sm text-blue-600 mt-3 font-medium">
+                            Prazo estimado: até <strong>24 horas úteis</strong>
                           </p>
                         </div>
                       </div>
                     </div>
 
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 max-w-lg mx-auto mb-6">
+                      <p className="text-sm text-amber-800 flex items-center justify-center gap-2">
+                        <Mail className="h-4 w-4" />
+                        Você será notificado assim que seu acesso for liberado
+                      </p>
+                    </div>
+
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
                       <Link to="/meus-estudos">
-                        <Button variant="outline" className="rounded-full">
+                        <Button className="rounded-full px-6" data-testid="track-status-btn">
                           <FileCheck className="h-4 w-4 mr-2" />
                           Acompanhar Status
                         </Button>
                       </Link>
                       <Link to="/biblioteca">
-                        <Button variant="ghost" className="rounded-full">
+                        <Button variant="outline" className="rounded-full px-6">
                           Ver Outros Estudos
                         </Button>
                       </Link>

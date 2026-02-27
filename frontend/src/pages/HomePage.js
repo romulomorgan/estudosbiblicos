@@ -184,7 +184,7 @@ const HomePage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <p className="text-muted-foreground text-sm">
-              © 2024 Estudo Bíblico Interativo. Todos os direitos reservados.
+              © 2024 Portal de Estudo Bíblico Interativo. Todos os direitos reservados.
             </p>
             <Link 
               to="/admin" 

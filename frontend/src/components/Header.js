@@ -40,7 +40,7 @@ export const Header = () => {
             data-testid="header-logo"
           >
             <BookOpen className="h-8 w-8" />
-            <span className="font-bold text-xl hidden sm:block">Estudo Bíblico</span>
+            <span className="font-bold text-xl hidden sm:block">Portal de Estudo Bíblico Interativo</span>
           </Link>
 
           {/* Desktop Navigation */}
