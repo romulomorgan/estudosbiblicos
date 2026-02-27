@@ -605,6 +605,51 @@ async def delete_pix_qrcode(user: dict = Depends(get_admin_user)):
     
     return {"message": "QR Code removido"}
 
+# ========== WHATSAPP SETTINGS ==========
+
+@api_router.get("/admin/whatsapp-settings")
+async def get_whatsapp_settings(user: dict = Depends(get_admin_user)):
+    settings = await db.settings.find_one({"type": "whatsapp"}, {"_id": 0})
+    if not settings:
+        return {
+            "whatsapp_number": "",
+            "whatsapp_message": "Olá! Gostaria de saber mais sobre os estudos bíblicos."
+        }
+    return settings
+
+@api_router.put("/admin/whatsapp-settings")
+async def update_whatsapp_settings(settings: WhatsAppSettingsUpdate, user: dict = Depends(get_admin_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    
+    await db.settings.update_one(
+        {"type": "whatsapp"},
+        {"$set": {
+            "type": "whatsapp",
+            "whatsapp_number": settings.whatsapp_number,
+            "whatsapp_message": settings.whatsapp_message or "Olá! Gostaria de saber mais sobre os estudos bíblicos.",
+            "updated_at": now
+        }},
+        upsert=True
+    )
+    
+    return {"message": "Configurações WhatsApp atualizadas com sucesso"}
+
+# Public endpoint to get WhatsApp info
+@api_router.get("/whatsapp-info")
+async def get_whatsapp_info():
+    settings = await db.settings.find_one({"type": "whatsapp"}, {"_id": 0})
+    if not settings or not settings.get("whatsapp_number"):
+        return {
+            "configured": False,
+            "whatsapp_number": None,
+            "whatsapp_message": None
+        }
+    return {
+        "configured": True,
+        "whatsapp_number": settings.get("whatsapp_number"),
+        "whatsapp_message": settings.get("whatsapp_message", "Olá! Gostaria de saber mais sobre os estudos bíblicos.")
+    }
+
 # Public endpoint to get PIX info for payment
 @api_router.get("/pix-info")
 async def get_pix_info():
