@@ -307,10 +307,20 @@ async def create_study(study_data: StudyCreate, user: dict = Depends(get_admin_u
     study_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
     
+    # Generate unique slug
+    base_slug = generate_slug(study_data.title)
+    slug = base_slug
+    counter = 1
+    while await db.studies.find_one({"slug": slug}):
+        slug = f"{base_slug}-{counter}"
+        counter += 1
+    
     study_doc = {
         "id": study_id,
+        "slug": slug,
         **study_data.model_dump(),
-        "created_at": now
+        "created_at": now,
+        "updated_at": now
     }
     
     await db.studies.insert_one(study_doc)
