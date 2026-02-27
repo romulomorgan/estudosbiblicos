@@ -333,6 +333,21 @@ async def update_study(study_id: str, study_data: StudyUpdate, user: dict = Depe
     if not update_fields:
         raise HTTPException(status_code=400, detail="Nenhum campo para atualizar")
     
+    # Update slug if title changed
+    if "title" in update_fields:
+        base_slug = generate_slug(update_fields["title"])
+        slug = base_slug
+        counter = 1
+        while True:
+            existing = await db.studies.find_one({"slug": slug, "id": {"$ne": study_id}})
+            if not existing:
+                break
+            slug = f"{base_slug}-{counter}"
+            counter += 1
+        update_fields["slug"] = slug
+    
+    update_fields["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
     result = await db.studies.update_one(
         {"id": study_id},
         {"$set": update_fields}
@@ -342,6 +357,11 @@ async def update_study(study_id: str, study_data: StudyUpdate, user: dict = Depe
         raise HTTPException(status_code=404, detail="Estudo não encontrado")
     
     study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    # Add defaults
+    if "slug" not in study:
+        study["slug"] = generate_slug(study.get("title", ""))
+    if "is_published" not in study:
+        study["is_published"] = True
     return study
 
 @api_router.delete("/admin/studies/{study_id}")
