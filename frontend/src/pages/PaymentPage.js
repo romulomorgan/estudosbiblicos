@@ -17,7 +17,11 @@ import {
   Clock, 
   XCircle,
   Loader2,
-  QrCode
+  QrCode,
+  ShieldCheck,
+  Mail,
+  FileCheck,
+  Hourglass
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -78,7 +82,7 @@ const PaymentPage = () => {
       // First check for existing payment
       const paymentsResponse = await axios.get(`${API}/payments`);
       const existingPayment = paymentsResponse.data.find(
-        p => p.study_id === studyId && p.status === 'pending'
+        p => p.study_id === studyId && ['PENDENTE', 'AGUARDANDO_LIBERACAO', 'pending'].includes(p.status)
       );
       
       if (existingPayment) {
@@ -113,12 +117,12 @@ const PaymentPage = () => {
 
     // Validate file
     if (!file.type.startsWith('image/')) {
-      toast.error('Por favor, envie uma imagem');
+      toast.error('Por favor, envie uma imagem do comprovante');
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Arquivo muito grande (máximo 5MB)');
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Arquivo muito grande (máximo 10MB)');
       return;
     }
 
@@ -131,9 +135,9 @@ const PaymentPage = () => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
-      toast.success('Comprovante enviado! Aguarde a aprovação.');
+      toast.success('Comprovante enviado com sucesso!');
       
-      // Refresh payment
+      // Refresh payment status
       const paymentsResponse = await axios.get(`${API}/payments`);
       const updatedPayment = paymentsResponse.data.find(p => p.id === payment.id);
       if (updatedPayment) setPayment(updatedPayment);
@@ -151,26 +155,14 @@ const PaymentPage = () => {
     }).format(value);
   };
 
-  const getStatusBadge = (status) => {
-    const badges = {
-      'PENDENTE': { icon: Clock, text: 'Aguardando pagamento', color: 'text-yellow-600 bg-yellow-50' },
-      'AGUARDANDO_LIBERACAO': { icon: Clock, text: 'Aguardando liberação', color: 'text-blue-600 bg-blue-50' },
-      'LIBERADO': { icon: CheckCircle, text: 'Liberado', color: 'text-green-600 bg-green-50' },
-      'REJEITADO': { icon: XCircle, text: 'Rejeitado', color: 'text-red-600 bg-red-50' },
-      // Legacy support
-      'pending': { icon: Clock, text: 'Aguardando pagamento', color: 'text-yellow-600 bg-yellow-50' },
-      'approved': { icon: CheckCircle, text: 'Aprovado', color: 'text-green-600 bg-green-50' },
-      'rejected': { icon: XCircle, text: 'Rejeitado', color: 'text-red-600 bg-red-50' }
-    };
-    const badge = badges[status] || badges['PENDENTE'];
-    const Icon = badge.icon;
-    
-    return (
-      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${badge.color}`}>
-        <Icon className="h-4 w-4" />
-        {badge.text}
-      </div>
-    );
+  // Normalize status
+  const getStatus = () => {
+    if (!payment) return 'PENDENTE';
+    const status = payment.status;
+    if (status === 'pending') return 'PENDENTE';
+    if (status === 'approved') return 'LIBERADO';
+    if (status === 'rejected') return 'REJEITADO';
+    return status;
   };
 
   if (loading) {
@@ -186,6 +178,8 @@ const PaymentPage = () => {
   }
 
   if (!study) return null;
+
+  const status = getStatus();
 
   return (
     <div className="min-h-screen bg-background">
@@ -206,7 +200,7 @@ const PaymentPage = () => {
             <div className="flex gap-4">
               {study.cover_image && (
                 <img
-                  src={study.cover_image}
+                  src={study.cover_image.startsWith('/uploads') ? study.cover_image : study.cover_image}
                   alt={study.title}
                   className="w-24 h-24 object-cover rounded-lg shrink-0"
                 />
@@ -222,7 +216,7 @@ const PaymentPage = () => {
           </CardContent>
         </Card>
 
-        {/* Payment Card */}
+        {/* Payment Status Card */}
         <Card data-testid="pix-payment-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -233,31 +227,127 @@ const PaymentPage = () => {
           <CardContent className="space-y-6">
             {payment && (
               <>
-                {/* Status */}
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Status:</span>
-                  {getStatusBadge(payment.status)}
-                </div>
-
-                {payment.status === 'LIBERADO' || payment.status === 'approved' ? (
+                {/* STATUS: LIBERADO */}
+                {status === 'LIBERADO' && (
                   <div className="text-center py-8">
-                    <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold mb-2">Pagamento Aprovado!</h3>
-                    <p className="text-muted-foreground mb-4">
-                      Seu acesso ao estudo foi liberado.
+                    <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                      <CheckCircle className="h-10 w-10 text-green-600" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-green-700 mb-2">
+                      Pagamento Confirmado!
+                    </h3>
+                    <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                      Seu acesso ao estudo foi liberado com sucesso. 
+                      Aproveite o conteúdo!
                     </p>
                     <Link to={`/estudo/${studyId}`}>
-                      <Button className="rounded-full px-8" data-testid="access-study-btn">
-                        Acessar Estudo
+                      <Button size="lg" className="rounded-full px-8" data-testid="access-study-btn">
+                        <CheckCircle className="h-5 w-5 mr-2" />
+                        Acessar Estudo Agora
                       </Button>
                     </Link>
                   </div>
-                ) : (
+                )}
+
+                {/* STATUS: AGUARDANDO_LIBERACAO */}
+                {status === 'AGUARDANDO_LIBERACAO' && (
+                  <div className="text-center py-8">
+                    <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
+                      <Hourglass className="h-10 w-10 text-blue-600" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-blue-700 mb-2">
+                      Comprovante Recebido!
+                    </h3>
+                    <p className="text-muted-foreground mb-4 max-w-md mx-auto">
+                      Recebemos seu comprovante de pagamento e ele está sendo analisado pela nossa equipe.
+                    </p>
+                    
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 max-w-md mx-auto mb-6">
+                      <div className="flex items-start gap-3">
+                        <ShieldCheck className="h-6 w-6 text-blue-600 shrink-0 mt-0.5" />
+                        <div className="text-left">
+                          <h4 className="font-semibold text-blue-800 mb-1">
+                            Em análise
+                          </h4>
+                          <p className="text-sm text-blue-700">
+                            Seu acesso será liberado em até <strong>24 horas úteis</strong> após a confirmação do pagamento. Você receberá uma notificação assim que liberarmos.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                      <Link to="/meus-estudos">
+                        <Button variant="outline" className="rounded-full">
+                          <FileCheck className="h-4 w-4 mr-2" />
+                          Acompanhar Status
+                        </Button>
+                      </Link>
+                      <Link to="/biblioteca">
+                        <Button variant="ghost" className="rounded-full">
+                          Ver Outros Estudos
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {/* STATUS: REJEITADO */}
+                {status === 'REJEITADO' && (
+                  <div className="text-center py-8">
+                    <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+                      <XCircle className="h-10 w-10 text-red-600" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-red-700 mb-2">
+                      Pagamento Não Aprovado
+                    </h3>
+                    <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+                      Infelizmente não conseguimos validar seu comprovante. 
+                      Por favor, entre em contato conosco pelo WhatsApp para mais informações.
+                    </p>
+                    <Button 
+                      size="lg" 
+                      className="rounded-full px-8"
+                      onClick={() => {
+                        window.open('https://wa.me/5511999999999?text=Olá! Preciso de ajuda com meu pagamento.', '_blank');
+                      }}
+                    >
+                      Falar no WhatsApp
+                    </Button>
+                  </div>
+                )}
+
+                {/* STATUS: PENDENTE */}
+                {status === 'PENDENTE' && (
                   <>
+                    {/* Step indicator */}
+                    <div className="flex items-center justify-center gap-2 mb-6">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">
+                          1
+                        </div>
+                        <span className="text-sm font-medium">Pagar</span>
+                      </div>
+                      <div className="w-8 h-px bg-border"></div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-bold">
+                          2
+                        </div>
+                        <span className="text-sm text-muted-foreground">Enviar</span>
+                      </div>
+                      <div className="w-8 h-px bg-border"></div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-bold">
+                          3
+                        </div>
+                        <span className="text-sm text-muted-foreground">Acessar</span>
+                      </div>
+                    </div>
+
                     {/* QR Code */}
-                    <div className="flex flex-col items-center py-6">
+                    <div className="flex flex-col items-center py-4">
                       {pixInfo?.qr_code_image ? (
-                        <div className="w-56 h-56 bg-white rounded-xl border-2 p-3 mb-4">
+                        <div className="w-56 h-56 bg-white rounded-xl border-2 p-3 mb-4 shadow-sm">
                           <img 
                             src={pixInfo.qr_code_image}
                             alt="QR Code PIX"
@@ -270,13 +360,13 @@ const PaymentPage = () => {
                         </div>
                       )}
                       <p className="text-sm text-muted-foreground text-center">
-                        Escaneie o QR Code ou copie a chave abaixo
+                        Escaneie o QR Code com o app do seu banco
                       </p>
                     </div>
 
                     {/* Beneficiary Info */}
                     {pixInfo?.beneficiary_name && (
-                      <div className="p-3 bg-muted/50 rounded-lg mb-4">
+                      <div className="p-3 bg-muted/50 rounded-lg">
                         <p className="text-sm text-center">
                           <span className="text-muted-foreground">Beneficiário: </span>
                           <strong>{pixInfo.beneficiary_name}</strong>
@@ -286,18 +376,19 @@ const PaymentPage = () => {
 
                     {/* PIX Key */}
                     <div className="space-y-2">
-                      <Label>
+                      <Label className="text-base">
                         Chave PIX {pixInfo?.pix_key_type && `(${pixInfo.pix_key_type})`}
                       </Label>
                       <div className="flex gap-2">
                         <Input
                           value={pixInfo?.pix_key || payment?.pix_code || ''}
                           readOnly
-                          className="font-mono text-sm"
+                          className="font-mono text-sm h-12"
                           data-testid="pix-code-input"
                         />
                         <Button
                           onClick={handleCopyPix}
+                          size="lg"
                           className={`shrink-0 rounded-full px-6 ${
                             copied ? 'bg-green-600 hover:bg-green-700' : ''
                           }`}
@@ -319,63 +410,56 @@ const PaymentPage = () => {
                     </div>
 
                     {/* Payment Amount */}
-                    <div className="p-4 bg-primary/5 rounded-lg text-center mt-4">
+                    <div className="p-4 bg-primary/5 rounded-xl text-center">
                       <p className="text-sm text-muted-foreground mb-1">Valor a pagar:</p>
                       <p className="text-3xl font-bold text-primary">
                         {formatPrice(study.price)}
                       </p>
                     </div>
 
-                    {/* Upload Receipt */}
+                    {/* Upload Receipt Section */}
                     <div className="space-y-3 pt-4 border-t">
-                      <Label>Enviar Comprovante</Label>
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm font-bold">
+                          2
+                        </div>
+                        <Label className="text-base font-semibold">Enviar Comprovante</Label>
+                      </div>
                       <p className="text-sm text-muted-foreground">
-                        Após realizar o pagamento, envie o comprovante para liberação manual.
+                        Após realizar o pagamento, envie o comprovante para liberarmos seu acesso.
                       </p>
                       
-                      {payment.receipt_image ? (
-                        <div className="p-4 bg-blue-50 rounded-lg">
-                          <div className="flex items-center gap-2 text-blue-700">
-                            <Clock className="h-5 w-5" />
-                            <span className="font-medium">Comprovante enviado</span>
-                          </div>
-                          <p className="text-sm text-blue-600 mt-1">
-                            Aguardando análise do administrador para liberação.
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="relative">
-                          <Input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleUploadReceipt}
-                            disabled={uploading}
-                            className="hidden"
-                            id="receipt-upload"
-                            data-testid="receipt-upload-input"
-                          />
-                          <Label
-                            htmlFor="receipt-upload"
-                            className={`flex items-center justify-center gap-2 h-14 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
-                              uploading 
-                                ? 'bg-muted cursor-not-allowed' 
-                                : 'hover:bg-muted/50 hover:border-primary'
-                            }`}
-                          >
-                            {uploading ? (
-                              <>
-                                <Loader2 className="h-5 w-5 animate-spin" />
-                                Enviando...
-                              </>
-                            ) : (
-                              <>
-                                <Upload className="h-5 w-5" />
-                                Clique para enviar comprovante
-                              </>
-                            )}
-                          </Label>
-                        </div>
-                      )}
+                      <div className="relative">
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleUploadReceipt}
+                          disabled={uploading}
+                          className="hidden"
+                          id="receipt-upload"
+                          data-testid="receipt-upload-input"
+                        />
+                        <Label
+                          htmlFor="receipt-upload"
+                          className={`flex items-center justify-center gap-3 h-16 border-2 border-dashed rounded-xl cursor-pointer transition-all ${
+                            uploading 
+                              ? 'bg-muted cursor-not-allowed border-muted' 
+                              : 'hover:bg-primary/5 hover:border-primary border-primary/30'
+                          }`}
+                        >
+                          {uploading ? (
+                            <>
+                              <Loader2 className="h-5 w-5 animate-spin" />
+                              <span className="font-medium">Enviando comprovante...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="h-5 w-5 text-primary" />
+                              <span className="font-medium">Clique para enviar o comprovante</span>
+                            </>
+                          )}
+                        </Label>
+                      </div>
                     </div>
                   </>
                 )}
@@ -384,11 +468,20 @@ const PaymentPage = () => {
           </CardContent>
         </Card>
 
-        {/* Help Text */}
+        {/* Help Section */}
         <div className="mt-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            Dúvidas? Entre em contato pelo WhatsApp
+          <p className="text-sm text-muted-foreground mb-2">
+            Dúvidas sobre o pagamento?
           </p>
+          <Button 
+            variant="link" 
+            className="text-primary"
+            onClick={() => {
+              window.open('https://wa.me/5511999999999?text=Olá! Tenho uma dúvida sobre o pagamento.', '_blank');
+            }}
+          >
+            Fale conosco pelo WhatsApp
+          </Button>
         </div>
       </main>
 
