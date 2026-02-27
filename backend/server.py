@@ -46,6 +46,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str
     name: str
+    whatsapp: Optional[str] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -55,6 +56,7 @@ class UserResponse(BaseModel):
     id: str
     email: str
     name: str
+    whatsapp: Optional[str] = None
     is_admin: bool = False
     purchased_studies: List[str] = []
     created_at: str
