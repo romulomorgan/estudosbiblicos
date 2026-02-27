@@ -109,46 +109,30 @@ const PaymentPage = () => {
     }
   };
 
-  const checkOrCreatePayment = async (couponId = null) => {
+  const createPaymentWithCoupon = async (couponId = null) => {
     try {
-      // First check for existing payment
-      const paymentsResponse = await axios.get(`${API}/payments`);
-      const existingPayment = paymentsResponse.data.find(
-        p => p.study_id === studyId && ['PENDENTE', 'AGUARDANDO_LIBERACAO', 'pending'].includes(p.status)
-      );
-      
-      if (existingPayment) {
-        setPayment(existingPayment);
-        // If payment has coupon, show it
-        if (existingPayment.coupon_code) {
-          setAppliedCoupon({
-            code: existingPayment.coupon_code,
-            discount_amount: existingPayment.discount_amount,
-            original_price: existingPayment.original_amount,
-            final_price: existingPayment.amount
-          });
-        }
-      } else {
-        // Create new payment with optional coupon
-        const payload = { study_id: studyId };
-        if (couponId) {
-          payload.coupon_id = couponId;
-        }
-        const response = await axios.post(`${API}/payments`, payload);
-        setPayment(response.data);
-        
-        // If payment has coupon, show it
-        if (response.data.coupon_code) {
-          setAppliedCoupon({
-            code: response.data.coupon_code,
-            discount_amount: response.data.discount_amount,
-            original_price: response.data.original_amount,
-            final_price: response.data.amount
-          });
-        }
+      const payload = { study_id: studyId };
+      if (couponId) {
+        payload.coupon_id = couponId;
       }
+      const response = await axios.post(`${API}/payments`, payload);
+      setPayment(response.data);
+      
+      // If payment has coupon, show it
+      if (response.data.coupon_code) {
+        setAppliedCoupon({
+          code: response.data.coupon_code,
+          discount_amount: response.data.discount_amount,
+          original_price: response.data.original_amount,
+          final_price: response.data.amount
+        });
+      }
+      
+      return response.data;
     } catch (error) {
-      console.error('Error with payment:', error);
+      console.error('Error creating payment:', error);
+      toast.error('Erro ao criar pagamento');
+      return null;
     }
   };
 
