@@ -723,13 +723,93 @@ const AdminPage = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>URL da Imagem de Capa</Label>
-              <Input
-                value={studyForm.cover_image}
-                onChange={(e) => setStudyForm({ ...studyForm, cover_image: e.target.value })}
-                placeholder="https://exemplo.com/imagem.jpg"
-                data-testid="study-form-cover"
-              />
+              <Label>Imagem de Capa</Label>
+              {editingStudy ? (
+                <div className="space-y-3">
+                  {studyForm.cover_image ? (
+                    <div className="space-y-3">
+                      <div className="relative aspect-video rounded-lg overflow-hidden bg-muted">
+                        <img 
+                          src={studyForm.cover_image.startsWith('/uploads') 
+                            ? `${process.env.REACT_APP_BACKEND_URL}${studyForm.cover_image}` 
+                            : studyForm.cover_image
+                          } 
+                          alt="Capa do estudo"
+                          className="w-full h-full object-cover"
+                        />
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteCover(editingStudy.id)}
+                          className="absolute top-2 right-2"
+                        >
+                          <X className="h-4 w-4 mr-1" />
+                          Remover
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="relative">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleUploadCover(editingStudy.id, e.target.files?.[0])}
+                          className="hidden"
+                          id="cover-upload-form"
+                          disabled={uploadingCover}
+                        />
+                        <label htmlFor="cover-upload-form">
+                          <div className={`flex flex-col items-center justify-center gap-2 h-32 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
+                            uploadingCover 
+                              ? 'bg-muted cursor-not-allowed' 
+                              : 'hover:bg-muted/50 hover:border-primary'
+                          }`}>
+                            {uploadingCover ? (
+                              <>
+                                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground">Enviando...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Image className="h-8 w-8 text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground">Clique para enviar imagem</span>
+                                <span className="text-xs text-muted-foreground">(JPG, PNG, WebP ou GIF)</span>
+                              </>
+                            )}
+                          </div>
+                        </label>
+                      </div>
+                      <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                          <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                          <span className="bg-background px-2 text-muted-foreground">ou use URL</span>
+                        </div>
+                      </div>
+                      <Input
+                        value={studyForm.cover_image}
+                        onChange={(e) => setStudyForm({ ...studyForm, cover_image: e.target.value })}
+                        placeholder="https://exemplo.com/imagem.jpg"
+                        data-testid="study-form-cover-url"
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    Salve o estudo primeiro, depois adicione a capa por upload.
+                  </p>
+                  <Input
+                    value={studyForm.cover_image}
+                    onChange={(e) => setStudyForm({ ...studyForm, cover_image: e.target.value })}
+                    placeholder="https://exemplo.com/imagem.jpg (ou envie após criar)"
+                    data-testid="study-form-cover"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
