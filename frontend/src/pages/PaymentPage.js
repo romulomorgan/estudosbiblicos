@@ -30,12 +30,14 @@ const PaymentPage = () => {
   
   const [study, setStudy] = useState(null);
   const [payment, setPayment] = useState(null);
+  const [pixInfo, setPixInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     fetchStudy();
+    fetchPixInfo();
   }, [studyId]);
 
   useEffect(() => {
