@@ -259,7 +259,7 @@ const PaymentPage = () => {
                       {pixInfo?.qr_code_image ? (
                         <div className="w-56 h-56 bg-white rounded-xl border-2 p-3 mb-4">
                           <img 
-                            src={`${process.env.REACT_APP_BACKEND_URL}${pixInfo.qr_code_image}`}
+                            src={pixInfo.qr_code_image}
                             alt="QR Code PIX"
                             className="w-full h-full object-contain"
                           />
