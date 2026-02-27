@@ -383,6 +383,35 @@ const AdminPage = () => {
     }
   };
 
+  // WhatsApp Settings handlers
+  const handleSaveWhatsappSettings = async () => {
+    if (!whatsappSettings.whatsapp_number) {
+      toast.error('Preencha o número do WhatsApp');
+      return;
+    }
+
+    // Clean phone number - remove non-numeric characters
+    const cleanNumber = whatsappSettings.whatsapp_number.replace(/\D/g, '');
+    if (cleanNumber.length < 10) {
+      toast.error('Número de WhatsApp inválido. Use o formato com DDD: 5511999999999');
+      return;
+    }
+
+    setSavingWhatsapp(true);
+    try {
+      await axios.put(`${API}/admin/whatsapp-settings`, {
+        whatsapp_number: cleanNumber,
+        whatsapp_message: whatsappSettings.whatsapp_message
+      });
+      setWhatsappSettings(prev => ({ ...prev, whatsapp_number: cleanNumber }));
+      toast.success('Configurações WhatsApp salvas!');
+    } catch (error) {
+      toast.error('Erro ao salvar configurações WhatsApp');
+    } finally {
+      setSavingWhatsapp(false);
+    }
+  };
+
   const handleApprovePayment = async (paymentId) => {
     try {
       await axios.post(`${API}/admin/payments/${paymentId}/approve`);
