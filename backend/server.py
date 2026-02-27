@@ -63,35 +63,46 @@ class UserResponse(BaseModel):
 
 class StudyCreate(BaseModel):
     title: str
+    subtitle: Optional[str] = None
     description: str
+    preview_text: Optional[str] = None
     content: str
     price: float = 0.0
     is_free: bool = False
+    is_published: bool = True
     audio_url: Optional[str] = None
     cover_image: Optional[str] = None
     order: int = 0
 
 class StudyUpdate(BaseModel):
     title: Optional[str] = None
+    subtitle: Optional[str] = None
     description: Optional[str] = None
+    preview_text: Optional[str] = None
     content: Optional[str] = None
     price: Optional[float] = None
     is_free: Optional[bool] = None
+    is_published: Optional[bool] = None
     audio_url: Optional[str] = None
     cover_image: Optional[str] = None
     order: Optional[int] = None
 
 class StudyResponse(BaseModel):
     id: str
+    slug: str
     title: str
+    subtitle: Optional[str] = None
     description: str
+    preview_text: Optional[str] = None
     content: str
     price: float
     is_free: bool
+    is_published: bool = True
     audio_url: Optional[str] = None
     cover_image: Optional[str] = None
     order: int
     created_at: str
+    updated_at: Optional[str] = None
 
 class NoteCreate(BaseModel):
     study_id: str
