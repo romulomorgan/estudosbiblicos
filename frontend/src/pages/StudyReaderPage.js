@@ -128,6 +128,10 @@ const StudyReaderPage = () => {
       setNotes([response.data, ...notes]);
       setNewNote('');
       toast.success('Anotação salva!');
+      // Close floating panel after saving if open
+      if (showNotesPanel) {
+        setShowNotesPanel(false);
+      }
     } catch (error) {
       toast.error('Erro ao salvar anotação');
     } finally {
