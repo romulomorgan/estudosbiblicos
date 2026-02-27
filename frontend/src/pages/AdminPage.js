@@ -813,21 +813,110 @@ const AdminPage = () => {
           <TabsContent value="payments">
             <Card>
               <CardHeader>
-                <CardTitle>Pagamentos</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="h-5 w-5" />
+                  Pagamentos
+                  {pendingPayments.length > 0 && (
+                    <Badge className="bg-amber-500 text-white ml-2">
+                      {pendingPayments.length} pendente{pendingPayments.length > 1 ? 's' : ''}
+                    </Badge>
+                  )}
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 {payments.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-8">
-                    Nenhum pagamento registrado
-                  </p>
+                  <div className="text-center py-12">
+                    <CreditCard className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                    <p className="text-muted-foreground">Nenhum pagamento registrado</p>
+                  </div>
                 ) : (
-                  <div className="space-y-4">
-                    {payments.map((payment) => {
+                  <div className="space-y-6">
+                    {/* Pending Payments Section - Highlighted */}
+                    {pendingPayments.length > 0 && (
+                      <div className="space-y-4">
+                        <h3 className="font-semibold text-amber-700 flex items-center gap-2">
+                          <Clock className="h-5 w-5" />
+                          Aguardando Liberação ({pendingPayments.length})
+                        </h3>
+                        <div className="space-y-4">
+                          {pendingPayments.map((payment) => {
+                            const paymentUser = users.find(u => u.id === payment.user_id);
+                            return (
+                              <div 
+                                key={payment.id} 
+                                className="p-6 border-2 border-amber-200 bg-amber-50 rounded-2xl"
+                                data-testid={`pending-payment-${payment.id}`}
+                              >
+                                <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                                  <div className="flex-1">
+                                    <h4 className="font-bold text-lg text-stone-800">{payment.study_title}</h4>
+                                    <p className="text-stone-600">
+                                      {paymentUser?.name || paymentUser?.email || 'Usuário'} • {formatDate(payment.created_at)}
+                                    </p>
+                                    <p className="text-2xl font-bold text-amber-700 mt-2">
+                                      {formatPrice(payment.amount)}
+                                    </p>
+                                    {payment.coupon_code && (
+                                      <p className="text-sm text-amber-600 mt-1">
+                                        Cupom aplicado: {payment.coupon_code}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-col sm:flex-row gap-3">
+                                    {payment.receipt_image && (
+                                      <Button
+                                        variant="outline"
+                                        size="lg"
+                                        onClick={() => handleViewReceipt(payment)}
+                                        className="rounded-xl"
+                                        data-testid={`view-receipt-${payment.id}`}
+                                      >
+                                        <Eye className="h-5 w-5 mr-2" />
+                                        Ver Comprovante
+                                      </Button>
+                                    )}
+                                    <Button
+                                      size="lg"
+                                      onClick={() => handleApprovePayment(payment.id)}
+                                      className="bg-green-600 hover:bg-green-700 rounded-xl h-14 px-8 text-lg font-bold"
+                                      data-testid={`approve-payment-${payment.id}`}
+                                    >
+                                      <CheckCircle className="h-6 w-6 mr-2" />
+                                      LIBERAR
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="lg"
+                                      onClick={() => handleRejectPayment(payment.id)}
+                                      className="text-destructive hover:bg-destructive/10 rounded-xl"
+                                      data-testid={`reject-payment-${payment.id}`}
+                                    >
+                                      <XCircle className="h-5 w-5 mr-2" />
+                                      Rejeitar
+                                    </Button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Divider if both sections exist */}
+                    {pendingPayments.length > 0 && payments.filter(p => !['PENDENTE', 'AGUARDANDO_LIBERACAO', 'pending'].includes(p.status)).length > 0 && (
+                      <div className="border-t border-stone-200 pt-6">
+                        <h3 className="font-semibold text-stone-600 mb-4">Histórico de Pagamentos</h3>
+                      </div>
+                    )}
+
+                    {/* Completed/Rejected Payments */}
+                    {payments.filter(p => !['PENDENTE', 'AGUARDANDO_LIBERACAO', 'pending'].includes(p.status)).map((payment) => {
                       const paymentUser = users.find(u => u.id === payment.user_id);
                       return (
                         <div 
                           key={payment.id} 
-                          className="flex items-center gap-4 p-4 border rounded-xl"
+                          className="flex items-center gap-4 p-4 border rounded-xl bg-white"
                           data-testid={`admin-payment-${payment.id}`}
                         >
                           <div className="flex-1 min-w-0">
@@ -840,42 +929,16 @@ const AdminPage = () => {
                             <p className="font-bold">{formatPrice(payment.amount)}</p>
                             <div className="mt-1">{getStatusBadge(payment.status)}</div>
                           </div>
-                          <div className="flex gap-2">
-                            {payment.receipt_image && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleViewReceipt(payment)}
-                                data-testid={`view-receipt-${payment.id}`}
-                              >
-                                <Eye className="h-4 w-4 mr-1" />
-                                Ver
-                              </Button>
-                            )}
-                            {(payment.status === 'PENDENTE' || payment.status === 'AGUARDANDO_LIBERACAO' || payment.status === 'pending') && (
-                              <>
-                                <Button
-                                  size="sm"
-                                  onClick={() => handleApprovePayment(payment.id)}
-                                  className="bg-green-600 hover:bg-green-700"
-                                  data-testid={`approve-payment-${payment.id}`}
-                                >
-                                  <CheckCircle className="h-4 w-4 mr-1" />
-                                  Liberar
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => handleRejectPayment(payment.id)}
-                                  className="text-destructive"
-                                  data-testid={`reject-payment-${payment.id}`}
-                                >
-                                  <XCircle className="h-4 w-4 mr-1" />
-                                  Rejeitar
-                                </Button>
-                              </>
-                            )}
-                          </div>
+                          {payment.receipt_image && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleViewReceipt(payment)}
+                            >
+                              <Eye className="h-4 w-4 mr-1" />
+                              Ver
+                            </Button>
+                          )}
                         </div>
                       );
                     })}
