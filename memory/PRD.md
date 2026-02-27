@@ -1,7 +1,7 @@
 # Portal de Estudo Bíblico Interativo - PRD
 
 ## Problem Statement
-Plataforma de estudo bíblico interativo com estudos gratuitos e pagos, sistema de pagamento PIX manual, anotações pessoais, download e WhatsApp configurável.
+Plataforma de estudo bíblico interativo com estudos gratuitos e pagos, sistema de pagamento PIX manual, anotações pessoais, download, WhatsApp configurável e sistema de cupons de desconto.
 
 ## User Personas
 - Cristãos brasileiros de 18 a 70+ anos
@@ -23,6 +23,7 @@ Plataforma de estudo bíblico interativo com estudos gratuitos e pagos, sistema 
 - ✅ UX intuitiva (18 a 70+)
 - ✅ Mensagem profissional pós-pagamento
 - ✅ Admin compra estudos como usuário normal (sem acesso automático)
+- ✅ **Sistema de Cupons de Desconto**
 
 ## What's Been Implemented
 
@@ -36,12 +37,20 @@ Plataforma de estudo bíblico interativo com estudos gratuitos e pagos, sistema 
 - Painel administrativo completo
 - Design clean, elegante e acessível
 
-### Fevereiro 2026 (Atual)
+### Fevereiro 2026
 - ✅ Mensagem profissional após envio de comprovante de pagamento
 - ✅ WhatsApp configurável pelo admin (número + mensagem padrão)
 - ✅ Nome da plataforma atualizado para "Portal de Estudo Bíblico Interativo"
-- ✅ Admin não tem mais acesso automático a estudos pagos (deve comprar como usuário normal)
-- ✅ Testes automatizados: 13/13 backend tests passando
+- ✅ Admin não tem mais acesso automático a estudos pagos
+- ✅ **Sistema de Cupons de Desconto completo:**
+  - Cupons com desconto percentual OU valor fixo
+  - Limite máximo de usos totais (opcional)
+  - Limite máximo de usos por usuário (opcional)
+  - Data de validade (opcional)
+  - Toggle ativar/desativar cupom
+  - Aplicação na página de pagamento antes do checkout
+  - Exibição do valor original riscado e novo valor com desconto
+- ✅ Testes automatizados: 31 testes passando (13 anteriores + 18 de cupons)
 
 ## Prioritized Backlog
 
@@ -53,6 +62,7 @@ Plataforma de estudo bíblico interativo com estudos gratuitos e pagos, sistema 
 - ✅ Admin panel
 - ✅ Mensagem profissional pós-pagamento
 - ✅ WhatsApp configurável
+- ✅ Sistema de Cupons
 
 ### P1 (Próximo)
 - Integração PIX real (API bancária)
@@ -81,4 +91,6 @@ Plataforma de estudo bíblico interativo com estudos gratuitos e pagos, sistema 
 - `/api/admin/payments/{id}/approve`, `/api/admin/payments/{id}/reject`
 - `/api/admin/pix-settings`, `/api/pix-info`
 - `/api/admin/whatsapp-settings`, `/api/whatsapp-info`
+- `/api/admin/coupons` (CRUD)
+- `/api/coupons/apply` (validar e aplicar cupom)
 - `/api/notes`, `/api/notes/study/{study_id}`
