@@ -646,8 +646,6 @@ const PaymentPage = () => {
                     )}
                   </>
                 )}
-              </>
-            )}
           </CardContent>
         </Card>
 
