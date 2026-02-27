@@ -1468,3 +1468,41 @@ logger = logging.getLogger(__name__)
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+
+@app.on_event("startup")
+async def startup_create_admin():
+    """Create admin user from ENV on startup if not exists"""
+    existing_admin = await db.users.find_one({"email": ADMIN_EMAIL})
+    if not existing_admin:
+        admin_id = str(uuid.uuid4())
+        now = datetime.now(timezone.utc).isoformat()
+        
+        admin_doc = {
+            "id": admin_id,
+            "email": ADMIN_EMAIL,
+            "password": hash_password(ADMIN_PASSWORD),
+            "name": ADMIN_NAME,
+            "whatsapp": None,
+            "is_admin": True,
+            "purchased_studies": [],
+            "created_at": now
+        }
+        
+        await db.users.insert_one(admin_doc)
+        logger.info(f"Admin user created: {ADMIN_EMAIL}")
+    else:
+        # Update admin password if changed
+        if not verify_password(ADMIN_PASSWORD, existing_admin.get("password", "")):
+            await db.users.update_one(
+                {"email": ADMIN_EMAIL},
+                {"$set": {"password": hash_password(ADMIN_PASSWORD)}}
+            )
+            logger.info(f"Admin password updated for: {ADMIN_EMAIL}")
+        
+        # Ensure is_admin is True
+        if not existing_admin.get("is_admin"):
+            await db.users.update_one(
+                {"email": ADMIN_EMAIL},
+                {"$set": {"is_admin": True}}
+            )
+            logger.info(f"Admin flag set for: {ADMIN_EMAIL}")
