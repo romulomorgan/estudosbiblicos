@@ -1,96 +1,119 @@
 # Portal de Estudo Bíblico Interativo - PRD
 
-## Problem Statement
-Plataforma de estudo bíblico interativo com estudos gratuitos e pagos, sistema de pagamento PIX manual, anotações pessoais, download, WhatsApp configurável e sistema de cupons de desconto.
+## Visão Geral
+Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. Um estudo deve ser gratuito. Sistema de pagamento manual via PIX.
 
-## User Personas
-- Cristãos brasileiros de 18 a 70+ anos
-- Diversos níveis de familiaridade com tecnologia
-- Interesse em aprofundar conhecimento bíblico
+## Requisitos Funcionais
 
-## Core Requirements (Status)
-- ✅ Estudo 1 gratuito
-- ✅ Campo "Estudo gratuito" no admin
-- ✅ Etiqueta "GRATUITO" no card da biblioteca
-- ✅ Áudio opcional por estudo
-- ✅ Compra individual por estudo
-- ✅ PIX com QR + copia e cola
-- ✅ Upload comprovante
-- ✅ Liberação manual pelo admin
-- ✅ Anotações por estudo
-- ✅ Download de estudos
-- ✅ WhatsApp configurável pelo admin
-- ✅ UX intuitiva (18 a 70+)
-- ✅ Mensagem profissional pós-pagamento
-- ✅ Admin compra estudos como usuário normal (sem acesso automático)
-- ✅ **Sistema de Cupons de Desconto**
+### Core Platform
+- [x] Plataforma de estudos com gerenciamento admin
+- [x] Um estudo gratuito obrigatório
+- [x] Sistema de pagamento PIX manual
+- [x] UX intuitiva para ampla faixa etária
 
-## What's Been Implemented
+### Sistema de Pagamento
+- [x] Admin configura dados do PIX
+- [x] Usuário faz upload do comprovante
+- [x] Admin aprova manualmente o acesso
+- [x] Admins também precisam comprar estudos pagos
 
-### Janeiro 2026 (Base)
-- Backend FastAPI completo com autenticação JWT
-- Sistema de pagamento PIX manual com upload de comprovante
-- CRUD de estudos com campo is_free
-- Sistema de anotações por estudo
-- Download de estudos em TXT
-- Botão WhatsApp em todas as páginas
-- Painel administrativo completo
-- Design clean, elegante e acessível
+### Funcionalidades de Estudo
+- [x] Usuários podem fazer anotações
+- [x] Conteúdo e notas podem ser baixados/exportados
+- [x] Áudio opcional anexado aos estudos
+- [x] Preview de conteúdo para estudos bloqueados
 
-### Fevereiro 2026
-- ✅ Mensagem profissional após envio de comprovante de pagamento
-- ✅ WhatsApp configurável pelo admin (número + mensagem padrão)
-- ✅ Nome da plataforma atualizado para "Portal de Estudo Bíblico Interativo"
-- ✅ Admin não tem mais acesso automático a estudos pagos
-- ✅ **Sistema de Cupons de Desconto completo:**
-  - Cupons com desconto percentual OU valor fixo
-  - Limite máximo de usos totais (opcional)
-  - Limite máximo de usos por usuário (opcional)
-  - Data de validade (opcional)
-  - Toggle ativar/desativar cupom
-  - Aplicação na página de pagamento antes do checkout
-  - Exibição do valor original riscado e novo valor com desconto
-- ✅ Testes automatizados: 31 testes passando (13 anteriores + 18 de cupons)
+### Sistema de Cupons
+- [x] Sistema completo de cupons de desconto
+- [x] Tipos: fixo ou percentual
+- [x] Limites de uso e validade
 
-## Prioritized Backlog
+### Homepage e Auth
+- [x] Homepage pública com design limpo
+- [x] Sistema de autenticação (/login, /cadastro)
+- [x] Dashboard de usuário logado (/app)
+- [x] Perfil do usuário
 
-### P0 (Concluído)
-- ✅ Autenticação usuário
-- ✅ CRUD estudos
-- ✅ Pagamento PIX manual
-- ✅ Anotações
-- ✅ Admin panel
-- ✅ Mensagem profissional pós-pagamento
-- ✅ WhatsApp configurável
-- ✅ Sistema de Cupons
+### UI Redesenhada
+- [x] Biblioteca (/biblioteca) com cards grandes
+- [x] Leitor de estudo (/estudo/:slug)
+- [x] Página de compra simplificada (/comprar/:slug)
+- [x] Painel flutuante de notas
 
-### P1 (Próximo)
-- Integração PIX real (API bancária)
-- Player de áudio melhorado
-- Notificações por email quando pagamento for aprovado
+### Admin
+- [x] Login via variáveis de ambiente
+- [x] Gerenciamento de estudos (gratuito, áudio, preview)
+- [x] Aprovação de pagamentos com UI melhorada
+- [x] Configurações de PIX e WhatsApp
+- [x] Gerenciamento de cupons
 
-### P2 (Futuro)
-- App mobile
-- Grupos de estudo
-- Comentários comunitários
+## Arquitetura Técnica
 
-## Admin Access
-- Email: emgec.contato@gmail.com
-- Senha: admin123
+### Stack
+- Frontend: React + Tailwind CSS + Shadcn/UI
+- Backend: FastAPI (Python)
+- Database: MongoDB
+- Auth: JWT via Bearer Token
 
-## Technical Stack
-- **Frontend**: React + Tailwind CSS + Shadcn/UI
-- **Backend**: FastAPI (Python)
-- **Database**: MongoDB
-- **Auth**: JWT Tokens
+### Estrutura de Arquivos
+```
+/app/
+├── backend/
+│   ├── .env (ADMIN_EMAIL, ADMIN_PASSWORD, MONGO_URL, DB_NAME)
+│   ├── requirements.txt
+│   └── server.py
+└── frontend/
+    ├── .env (REACT_APP_BACKEND_URL)
+    ├── package.json
+    └── src/
+        ├── pages/ (HomePage, LoginPage, RegisterPage, AppPage, 
+        │          LibraryPage, StudyReaderPage, PurchasePage, 
+        │          ProfilePage, AdminPage)
+        └── components/ui/ (Shadcn components)
+```
 
-## Key API Endpoints
-- `/api/auth/register`, `/api/auth/login`, `/api/auth/me`
-- `/api/studies`, `/api/studies/{study_id}`
-- `/api/payments`, `/api/payments/{id}/upload-receipt`
-- `/api/admin/payments/{id}/approve`, `/api/admin/payments/{id}/reject`
-- `/api/admin/pix-settings`, `/api/pix-info`
-- `/api/admin/whatsapp-settings`, `/api/whatsapp-info`
-- `/api/admin/coupons` (CRUD)
-- `/api/coupons/apply` (validar e aplicar cupom)
-- `/api/notes`, `/api/notes/study/{study_id}`
+### API Endpoints
+- Auth: `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`
+- Studies: `/api/studies`, `/api/studies/{id}`, `/api/studies/{id}/access`
+- Payments: `/api/payments`, `/api/payments/{id}/approve`
+- Coupons: `/api/coupons`, `/api/coupons/{code}/apply`
+- Notes: `/api/notes`, `/api/notes/study/{id}`
+- Settings: `/api/settings/pix`, `/api/settings/whatsapp`
+
+### DB Schema
+- users: {id, name, email, password, whatsapp, is_admin, created_at}
+- studies: {id, title, subtitle, slug, content, preview_text, price, is_free, is_published, cover_image, audio_url}
+- payments: {id, user_id, study_id, status, proof_url, amount_paid, discount_amount, coupon_id}
+- notes: {id, user_id, study_id, content, created_at}
+- coupons: {id, code, discount_type, value, max_uses, is_active, expires_at}
+- settings: {id, key, value}
+
+## Histórico de Implementação
+
+### 2026-02-27
+- [x] Criado estudo gratuito "COMPORTAMENTO CRISTÃO BASEADO NA DOUTRINA EVANGÉLICA"
+- [x] Corrigido bug no endpoint /api/studies/{id}/access para aceitar slug
+- [x] Adicionado campo preview_text no formulário admin
+- [x] Removido arquivo antigo PaymentPage.js
+
+### Anteriormente
+- [x] Sistema completo de cupons
+- [x] Homepage pública e fluxo de auth
+- [x] Biblioteca e leitor redesenhados
+- [x] Painel flutuante de notas
+- [x] Página de compra simplificada
+- [x] Admin via ENV, aprovação de pagamentos melhorada
+
+## Próximas Tarefas (Backlog)
+
+### P1 - Refatoração
+- [ ] Dividir server.py em módulos (routes/, models/, services/)
+
+### P2 - Melhorias
+- [ ] Adicionar mais estudos de conteúdo
+- [ ] Melhorar SEO da homepage
+- [ ] Adicionar relatórios de vendas no admin
+
+## Credenciais de Teste
+- Admin: Configurado via ADMIN_EMAIL/ADMIN_PASSWORD no backend/.env
+- Usuário: maria@teste.com / senha123
