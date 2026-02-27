@@ -569,10 +569,13 @@ async def create_payment(payment_data: PaymentCreate, user: dict = Depends(get_c
     existing = await db.payments.find_one({
         "user_id": user["id"],
         "study_id": payment_data.study_id,
-        "status": "pending"
+        "status": {"$in": ["PENDENTE", "AGUARDANDO_LIBERACAO"]}
     })
     
     if existing:
+        # Add default fields if missing
+        if "approved_at" not in existing:
+            existing["approved_at"] = None
         return {k: v for k, v in existing.items() if k != "_id"}
     
     payment_id = str(uuid.uuid4())
@@ -584,11 +587,12 @@ async def create_payment(payment_data: PaymentCreate, user: dict = Depends(get_c
         "study_id": payment_data.study_id,
         "study_title": study["title"],
         "amount": study["price"],
-        "status": "pending",
+        "status": "PENDENTE",  # PENDENTE -> AGUARDANDO_LIBERACAO -> LIBERADO
         "receipt_image": None,
         "pix_code": generate_pix_code(study["price"], study["title"]),
         "created_at": now,
-        "updated_at": now
+        "updated_at": now,
+        "approved_at": None
     }
     
     await db.payments.insert_one(payment_doc)
