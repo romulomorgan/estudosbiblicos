@@ -246,6 +246,22 @@ async def login(credentials: UserLogin):
 async def get_me(user: dict = Depends(get_current_user)):
     return {k: v for k, v in user.items() if k != "password"}
 
+class ProfileUpdate(BaseModel):
+    name: str
+
+@api_router.put("/auth/profile")
+async def update_profile(profile_data: ProfileUpdate, user: dict = Depends(get_current_user)):
+    if not profile_data.name.strip():
+        raise HTTPException(status_code=400, detail="O nome não pode estar vazio")
+    
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"name": profile_data.name.strip()}}
+    )
+    
+    updated_user = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password": 0})
+    return updated_user
+
 # ========== STUDIES ROUTES ==========
 
 @api_router.get("/studies", response_model=List[StudyResponse])
