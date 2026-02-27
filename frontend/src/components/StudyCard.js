@@ -1,0 +1,111 @@
+import { Link } from 'react-router-dom';
+import { Card, CardContent, CardFooter } from './ui/card';
+import { Button } from './ui/button';
+import { Badge } from './ui/badge';
+import { BookOpen, Headphones, Lock, CheckCircle } from 'lucide-react';
+
+export const StudyCard = ({ study, hasAccess = false, isPurchased = false }) => {
+  const { id, title, description, price, is_free, audio_url, cover_image } = study;
+
+  const formatPrice = (value) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(value);
+  };
+
+  return (
+    <Card 
+      className="group overflow-hidden card-hover border-border/50 bg-card"
+      data-testid={`study-card-${id}`}
+    >
+      {/* Cover Image */}
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        {cover_image ? (
+          <img
+            src={cover_image}
+            alt={title}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center bg-primary/5">
+            <BookOpen className="h-16 w-16 text-primary/30" />
+          </div>
+        )}
+        
+        {/* Badges */}
+        <div className="absolute top-3 left-3 flex gap-2">
+          {is_free && (
+            <Badge 
+              className="free-badge bg-green-600 text-white font-bold px-3 py-1 text-sm"
+              data-testid={`free-badge-${id}`}
+            >
+              GRATUITO
+            </Badge>
+          )}
+          {audio_url && (
+            <Badge variant="secondary" className="bg-white/90 backdrop-blur-sm">
+              <Headphones className="h-3 w-3 mr-1" />
+              Áudio
+            </Badge>
+          )}
+        </div>
+
+        {/* Access Status */}
+        {hasAccess && (
+          <div className="absolute top-3 right-3">
+            <Badge className="bg-primary text-white">
+              <CheckCircle className="h-3 w-3 mr-1" />
+              Liberado
+            </Badge>
+          </div>
+        )}
+      </div>
+
+      <CardContent className="p-5">
+        <h3 className="font-semibold text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+          {title}
+        </h3>
+        <p className="text-muted-foreground text-sm line-clamp-2">
+          {description}
+        </p>
+      </CardContent>
+
+      <CardFooter className="px-5 pb-5 pt-0 flex items-center justify-between">
+        {!is_free && !hasAccess && (
+          <span className="font-bold text-primary text-lg">
+            {formatPrice(price)}
+          </span>
+        )}
+        {(is_free || hasAccess) && (
+          <span className="text-green-600 font-medium text-sm flex items-center gap-1">
+            <CheckCircle className="h-4 w-4" />
+            Acesso liberado
+          </span>
+        )}
+        
+        <Link to={hasAccess || is_free ? `/estudo/${id}` : `/pagamento/${id}`}>
+          <Button 
+            className="rounded-full px-5 btn-hover-lift"
+            variant={hasAccess || is_free ? "default" : "outline"}
+            data-testid={`study-btn-${id}`}
+          >
+            {hasAccess || is_free ? (
+              <>
+                <BookOpen className="h-4 w-4 mr-2" />
+                Estudar
+              </>
+            ) : (
+              <>
+                <Lock className="h-4 w-4 mr-2" />
+                Adquirir
+              </>
+            )}
+          </Button>
+        </Link>
+      </CardFooter>
+    </Card>
+  );
+};
+
+export default StudyCard;

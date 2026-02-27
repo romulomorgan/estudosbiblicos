@@ -1,15 +1,18 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Form, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import jwt
+import bcrypt
+import base64
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +22,651 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# JWT Config
+JWT_SECRET = os.environ.get('JWT_SECRET', 'bible-study-secret-key-2024')
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRATION_HOURS = 24 * 7  # 7 days
+
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+# ========== MODELS ==========
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    name: str
+    is_admin: bool = False
+    purchased_studies: List[str] = []
+    created_at: str
+
+class StudyCreate(BaseModel):
+    title: str
+    description: str
+    content: str
+    price: float = 0.0
+    is_free: bool = False
+    audio_url: Optional[str] = None
+    cover_image: Optional[str] = None
+    order: int = 0
+
+class StudyUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    content: Optional[str] = None
+    price: Optional[float] = None
+    is_free: Optional[bool] = None
+    audio_url: Optional[str] = None
+    cover_image: Optional[str] = None
+    order: Optional[int] = None
+
+class StudyResponse(BaseModel):
+    id: str
+    title: str
+    description: str
+    content: str
+    price: float
+    is_free: bool
+    audio_url: Optional[str] = None
+    cover_image: Optional[str] = None
+    order: int
+    created_at: str
+
+class NoteCreate(BaseModel):
+    study_id: str
+    content: str
+    position: Optional[int] = None
+
+class NoteUpdate(BaseModel):
+    content: str
+
+class NoteResponse(BaseModel):
+    id: str
+    user_id: str
+    study_id: str
+    content: str
+    position: Optional[int] = None
+    created_at: str
+    updated_at: str
+
+class PaymentCreate(BaseModel):
+    study_id: str
+
+class PaymentResponse(BaseModel):
+    id: str
+    user_id: str
+    study_id: str
+    study_title: str
+    amount: float
+    status: str  # pending, approved, rejected
+    receipt_image: Optional[str] = None
+    pix_code: str
+    created_at: str
+    updated_at: str
+
+# ========== AUTH HELPERS ==========
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_token(user_id: str, is_admin: bool = False) -> str:
+    payload = {
+        "user_id": user_id,
+        "is_admin": is_admin,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("user_id")
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Usuário não encontrado")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expirado")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+async def get_admin_user(user: dict = Depends(get_current_user)):
+    if not user.get("is_admin", False):
+        raise HTTPException(status_code=403, detail="Acesso negado. Apenas administradores.")
+    return user
+
+# ========== AUTH ROUTES ==========
+
+@api_router.post("/auth/register", response_model=dict)
+async def register(user_data: UserCreate):
+    existing = await db.users.find_one({"email": user_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email já cadastrado")
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
-
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+    user_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    user_doc = {
+        "id": user_id,
+        "email": user_data.email,
+        "password": hash_password(user_data.password),
+        "name": user_data.name,
+        "is_admin": False,
+        "purchased_studies": [],
+        "created_at": now
+    }
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.users.insert_one(user_doc)
+    token = create_token(user_id, False)
+    
+    return {
+        "token": token,
+        "user": {
+            "id": user_id,
+            "email": user_data.email,
+            "name": user_data.name,
+            "is_admin": False,
+            "purchased_studies": [],
+            "created_at": now
+        }
+    }
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login", response_model=dict)
+async def login(credentials: UserLogin):
+    user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    if not user or not verify_password(credentials.password, user["password"]):
+        raise HTTPException(status_code=401, detail="Email ou senha incorretos")
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    token = create_token(user["id"], user.get("is_admin", False))
     
-    return status_checks
+    user_response = {k: v for k, v in user.items() if k != "password"}
+    return {"token": token, "user": user_response}
 
-# Include the router in the main app
+@api_router.get("/auth/me", response_model=UserResponse)
+async def get_me(user: dict = Depends(get_current_user)):
+    return {k: v for k, v in user.items() if k != "password"}
+
+# ========== STUDIES ROUTES ==========
+
+@api_router.get("/studies", response_model=List[StudyResponse])
+async def get_studies():
+    studies = await db.studies.find({}, {"_id": 0}).sort("order", 1).to_list(1000)
+    return studies
+
+@api_router.get("/studies/{study_id}", response_model=StudyResponse)
+async def get_study(study_id: str):
+    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    return study
+
+@api_router.get("/studies/{study_id}/access")
+async def check_study_access(study_id: str, user: dict = Depends(get_current_user)):
+    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    has_access = (
+        study.get("is_free", False) or 
+        study_id in user.get("purchased_studies", []) or
+        user.get("is_admin", False)
+    )
+    
+    return {
+        "has_access": has_access,
+        "is_free": study.get("is_free", False),
+        "is_purchased": study_id in user.get("purchased_studies", [])
+    }
+
+# ========== ADMIN STUDIES ROUTES ==========
+
+@api_router.post("/admin/studies", response_model=StudyResponse)
+async def create_study(study_data: StudyCreate, user: dict = Depends(get_admin_user)):
+    study_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    study_doc = {
+        "id": study_id,
+        **study_data.model_dump(),
+        "created_at": now
+    }
+    
+    await db.studies.insert_one(study_doc)
+    return {k: v for k, v in study_doc.items() if k != "_id"}
+
+@api_router.put("/admin/studies/{study_id}", response_model=StudyResponse)
+async def update_study(study_id: str, study_data: StudyUpdate, user: dict = Depends(get_admin_user)):
+    update_fields = {k: v for k, v in study_data.model_dump().items() if v is not None}
+    
+    if not update_fields:
+        raise HTTPException(status_code=400, detail="Nenhum campo para atualizar")
+    
+    result = await db.studies.update_one(
+        {"id": study_id},
+        {"$set": update_fields}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    return study
+
+@api_router.delete("/admin/studies/{study_id}")
+async def delete_study(study_id: str, user: dict = Depends(get_admin_user)):
+    result = await db.studies.delete_one({"id": study_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    return {"message": "Estudo deletado com sucesso"}
+
+# ========== NOTES ROUTES ==========
+
+@api_router.get("/notes", response_model=List[NoteResponse])
+async def get_user_notes(user: dict = Depends(get_current_user)):
+    notes = await db.notes.find({"user_id": user["id"]}, {"_id": 0}).to_list(1000)
+    return notes
+
+@api_router.get("/notes/study/{study_id}", response_model=List[NoteResponse])
+async def get_study_notes(study_id: str, user: dict = Depends(get_current_user)):
+    notes = await db.notes.find(
+        {"user_id": user["id"], "study_id": study_id}, 
+        {"_id": 0}
+    ).to_list(1000)
+    return notes
+
+@api_router.post("/notes", response_model=NoteResponse)
+async def create_note(note_data: NoteCreate, user: dict = Depends(get_current_user)):
+    note_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    note_doc = {
+        "id": note_id,
+        "user_id": user["id"],
+        **note_data.model_dump(),
+        "created_at": now,
+        "updated_at": now
+    }
+    
+    await db.notes.insert_one(note_doc)
+    return {k: v for k, v in note_doc.items() if k != "_id"}
+
+@api_router.put("/notes/{note_id}", response_model=NoteResponse)
+async def update_note(note_id: str, note_data: NoteUpdate, user: dict = Depends(get_current_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.notes.update_one(
+        {"id": note_id, "user_id": user["id"]},
+        {"$set": {"content": note_data.content, "updated_at": now}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Anotação não encontrada")
+    
+    note = await db.notes.find_one({"id": note_id}, {"_id": 0})
+    return note
+
+@api_router.delete("/notes/{note_id}")
+async def delete_note(note_id: str, user: dict = Depends(get_current_user)):
+    result = await db.notes.delete_one({"id": note_id, "user_id": user["id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Anotação não encontrada")
+    return {"message": "Anotação deletada com sucesso"}
+
+# ========== PAYMENTS ROUTES ==========
+
+PIX_KEY = os.environ.get('PIX_KEY', 'estudobiblico@exemplo.com')
+PIX_NAME = os.environ.get('PIX_NAME', 'Estudo Bíblico')
+
+def generate_pix_code(amount: float, study_title: str) -> str:
+    # Simplified PIX code generation (EMV format mockup)
+    # In production, use a proper PIX library
+    return f"00020126580014br.gov.bcb.pix0136{PIX_KEY}5204000053039865404{amount:.2f}5802BR5913{PIX_NAME[:13]}6008BRASILIA62070503***6304"
+
+@api_router.post("/payments", response_model=PaymentResponse)
+async def create_payment(payment_data: PaymentCreate, user: dict = Depends(get_current_user)):
+    study = await db.studies.find_one({"id": payment_data.study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    if study.get("is_free", False):
+        raise HTTPException(status_code=400, detail="Este estudo é gratuito")
+    
+    if payment_data.study_id in user.get("purchased_studies", []):
+        raise HTTPException(status_code=400, detail="Você já possui este estudo")
+    
+    # Check for existing pending payment
+    existing = await db.payments.find_one({
+        "user_id": user["id"],
+        "study_id": payment_data.study_id,
+        "status": "pending"
+    })
+    
+    if existing:
+        return {k: v for k, v in existing.items() if k != "_id"}
+    
+    payment_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    payment_doc = {
+        "id": payment_id,
+        "user_id": user["id"],
+        "study_id": payment_data.study_id,
+        "study_title": study["title"],
+        "amount": study["price"],
+        "status": "pending",
+        "receipt_image": None,
+        "pix_code": generate_pix_code(study["price"], study["title"]),
+        "created_at": now,
+        "updated_at": now
+    }
+    
+    await db.payments.insert_one(payment_doc)
+    return {k: v for k, v in payment_doc.items() if k != "_id"}
+
+@api_router.get("/payments", response_model=List[PaymentResponse])
+async def get_user_payments(user: dict = Depends(get_current_user)):
+    payments = await db.payments.find({"user_id": user["id"]}, {"_id": 0}).to_list(100)
+    return payments
+
+@api_router.post("/payments/{payment_id}/upload-receipt")
+async def upload_receipt(
+    payment_id: str,
+    receipt: UploadFile = File(...),
+    user: dict = Depends(get_current_user)
+):
+    payment = await db.payments.find_one(
+        {"id": payment_id, "user_id": user["id"]},
+        {"_id": 0}
+    )
+    
+    if not payment:
+        raise HTTPException(status_code=404, detail="Pagamento não encontrado")
+    
+    if payment["status"] != "pending":
+        raise HTTPException(status_code=400, detail="Este pagamento já foi processado")
+    
+    # Read and encode image to base64
+    content = await receipt.read()
+    base64_image = base64.b64encode(content).decode('utf-8')
+    image_data = f"data:{receipt.content_type};base64,{base64_image}"
+    
+    now = datetime.now(timezone.utc).isoformat()
+    await db.payments.update_one(
+        {"id": payment_id},
+        {"$set": {"receipt_image": image_data, "updated_at": now}}
+    )
+    
+    return {"message": "Comprovante enviado com sucesso"}
+
+# ========== ADMIN PAYMENTS ROUTES ==========
+
+@api_router.get("/admin/payments", response_model=List[PaymentResponse])
+async def get_all_payments(user: dict = Depends(get_admin_user)):
+    payments = await db.payments.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return payments
+
+@api_router.post("/admin/payments/{payment_id}/approve")
+async def approve_payment(payment_id: str, user: dict = Depends(get_admin_user)):
+    payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+    if not payment:
+        raise HTTPException(status_code=404, detail="Pagamento não encontrado")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    # Update payment status
+    await db.payments.update_one(
+        {"id": payment_id},
+        {"$set": {"status": "approved", "updated_at": now}}
+    )
+    
+    # Add study to user's purchased list
+    await db.users.update_one(
+        {"id": payment["user_id"]},
+        {"$addToSet": {"purchased_studies": payment["study_id"]}}
+    )
+    
+    return {"message": "Pagamento aprovado e estudo liberado"}
+
+@api_router.post("/admin/payments/{payment_id}/reject")
+async def reject_payment(payment_id: str, user: dict = Depends(get_admin_user)):
+    payment = await db.payments.find_one({"id": payment_id}, {"_id": 0})
+    if not payment:
+        raise HTTPException(status_code=404, detail="Pagamento não encontrado")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    await db.payments.update_one(
+        {"id": payment_id},
+        {"$set": {"status": "rejected", "updated_at": now}}
+    )
+    
+    return {"message": "Pagamento rejeitado"}
+
+# ========== ADMIN USERS ROUTES ==========
+
+@api_router.get("/admin/users")
+async def get_all_users(user: dict = Depends(get_admin_user)):
+    users = await db.users.find({}, {"_id": 0, "password": 0}).to_list(1000)
+    return users
+
+@api_router.post("/admin/users/{user_id}/make-admin")
+async def make_admin(user_id: str, admin: dict = Depends(get_admin_user)):
+    result = await db.users.update_one(
+        {"id": user_id},
+        {"$set": {"is_admin": True}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    return {"message": "Usuário promovido a administrador"}
+
+# ========== INIT ADMIN ==========
+
+@api_router.post("/init-admin")
+async def init_admin():
+    """Initialize first admin user if no admin exists"""
+    existing_admin = await db.users.find_one({"is_admin": True})
+    if existing_admin:
+        raise HTTPException(status_code=400, detail="Administrador já existe")
+    
+    admin_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    admin_doc = {
+        "id": admin_id,
+        "email": "admin@estudobiblico.com",
+        "password": hash_password("admin123"),
+        "name": "Administrador",
+        "is_admin": True,
+        "purchased_studies": [],
+        "created_at": now
+    }
+    
+    await db.users.insert_one(admin_doc)
+    return {"message": "Admin criado", "email": "admin@estudobiblico.com", "password": "admin123"}
+
+# ========== SEED DATA ==========
+
+@api_router.post("/seed-studies")
+async def seed_studies(user: dict = Depends(get_admin_user)):
+    """Seed initial study data"""
+    existing = await db.studies.count_documents({})
+    if existing > 0:
+        return {"message": f"Já existem {existing} estudos"}
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    studies = [
+        {
+            "id": str(uuid.uuid4()),
+            "title": "Introdução ao Estudo Bíblico",
+            "description": "Um guia completo para começar sua jornada de estudos bíblicos. Aprenda métodos e ferramentas essenciais.",
+            "content": """# Introdução ao Estudo Bíblico
+
+## Por que estudar a Bíblia?
+
+A Bíblia é mais do que um livro antigo - é a Palavra viva de Deus que continua a transformar vidas hoje. Através do estudo sistemático das Escrituras, podemos:
+
+- Conhecer mais profundamente o caráter de Deus
+- Encontrar orientação para decisões da vida
+- Experimentar crescimento espiritual
+- Fortalecer nossa fé
+
+## Métodos de Estudo
+
+### 1. Leitura Devocional
+A leitura devocional é pessoal e meditativa. Reserve um tempo quieto, leia uma passagem curta e reflita sobre o que Deus está falando ao seu coração.
+
+### 2. Estudo Indutivo
+Este método envolve três passos:
+- **Observação**: O que o texto diz?
+- **Interpretação**: O que o texto significa?
+- **Aplicação**: Como isso se aplica à minha vida?
+
+### 3. Estudo Temático
+Escolha um tema (como amor, fé, esperança) e explore todas as passagens relacionadas a ele.
+
+## Ferramentas Úteis
+
+- Uma Bíblia de estudo com notas
+- Caderno para anotações
+- Concordância bíblica
+- Dicionário bíblico
+
+## Conclusão
+
+O estudo da Bíblia é uma jornada para toda a vida. Não se apresse - permita que a Palavra de Deus penetre profundamente em seu coração e transforme sua mente.""",
+            "price": 0,
+            "is_free": True,
+            "audio_url": None,
+            "cover_image": "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=800",
+            "order": 1,
+            "created_at": now
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "title": "Os Salmos: Poesia e Adoração",
+            "description": "Explore a beleza e profundidade dos Salmos, aprendendo a usar essas orações antigas em sua vida devocional.",
+            "content": """# Os Salmos: Poesia e Adoração
+
+## Introdução aos Salmos
+
+O livro de Salmos é uma coleção de 150 poemas e canções usados na adoração do antigo Israel. Eles expressam toda a gama de emoções humanas diante de Deus.
+
+## Tipos de Salmos
+
+### Salmos de Louvor
+Celebram a grandeza e bondade de Deus.
+> "Louvem ao Senhor todas as nações; exaltem-no todos os povos!" (Salmo 117:1)
+
+### Salmos de Lamento
+Expressam dor, confusão e clamor a Deus.
+> "Até quando, Senhor? Para sempre te esquecerás de mim?" (Salmo 13:1)
+
+### Salmos de Ação de Graças
+Agradecem a Deus por suas bênçãos e livramentos.
+
+### Salmos de Sabedoria
+Ensinam princípios para uma vida piedosa.
+
+## Como Estudar os Salmos
+
+1. Leia o salmo inteiro primeiro
+2. Identifique o tipo de salmo
+3. Note as emoções expressas
+4. Observe as imagens poéticas usadas
+5. Aplique à sua própria situação
+
+## Salmos para Diferentes Momentos
+
+- **Em tempos de medo**: Salmo 23, 91
+- **Em tempos de alegria**: Salmo 100, 150
+- **Em tempos de arrependimento**: Salmo 51
+- **Em tempos de dúvida**: Salmo 73
+
+## Conclusão
+
+Os Salmos nos ensinam a ser honestos com Deus sobre nossos sentimentos enquanto mantemos nossa fé nele.""",
+            "price": 29.90,
+            "is_free": False,
+            "audio_url": None,
+            "cover_image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800",
+            "order": 2,
+            "created_at": now
+        },
+        {
+            "id": str(uuid.uuid4()),
+            "title": "O Sermão do Monte",
+            "description": "Um estudo profundo sobre os ensinamentos de Jesus em Mateus 5-7, o coração da ética cristã.",
+            "content": """# O Sermão do Monte
+
+## Contexto Histórico
+
+O Sermão do Monte, registrado em Mateus 5-7, é o mais longo discurso de Jesus nos Evangelhos. Ele apresenta os valores fundamentais do Reino de Deus.
+
+## As Bem-aventuranças (Mateus 5:1-12)
+
+Jesus começa descrevendo quem é verdadeiramente abençoado:
+
+- Os pobres de espírito
+- Os que choram
+- Os mansos
+- Os que têm fome e sede de justiça
+- Os misericordiosos
+- Os puros de coração
+- Os pacificadores
+- Os perseguidos por causa da justiça
+
+## Sal e Luz (Mateus 5:13-16)
+
+Jesus chama seus seguidores a serem influência positiva no mundo:
+> "Vocês são a luz do mundo. Uma cidade construída sobre um monte não pode ser escondida."
+
+## A Lei e o Coração
+
+Jesus não veio abolir a Lei, mas cumpri-la. Ele nos chama a uma justiça que vai além das ações externas, alcançando as intenções do coração.
+
+## Oração e Jejum
+
+O Pai Nosso (Mateus 6:9-13) nos ensina os elementos essenciais da oração:
+- Adoração a Deus
+- Submissão à sua vontade
+- Pedidos por necessidades
+- Perdão
+- Proteção espiritual
+
+## Não Julgar
+
+"Não julguem, para que vocês não sejam julgados." Esta passagem nos convida à humildade e autoanálise.
+
+## Conclusão
+
+O Sermão do Monte é um chamado radical a viver de acordo com os valores do Reino de Deus.""",
+            "price": 39.90,
+            "is_free": False,
+            "audio_url": None,
+            "cover_image": "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=800",
+            "order": 3,
+            "created_at": now
+        }
+    ]
+    
+    await db.studies.insert_many(studies)
+    return {"message": f"{len(studies)} estudos criados com sucesso"}
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +677,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
