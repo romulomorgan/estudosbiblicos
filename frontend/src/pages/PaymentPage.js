@@ -227,7 +227,7 @@ const PaymentPage = () => {
                   {getStatusBadge(payment.status)}
                 </div>
 
-                {payment.status === 'approved' ? (
+                {payment.status === 'LIBERADO' || payment.status === 'approved' ? (
                   <div className="text-center py-8">
                     <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
                     <h3 className="text-xl font-semibold mb-2">Pagamento Aprovado!</h3>
