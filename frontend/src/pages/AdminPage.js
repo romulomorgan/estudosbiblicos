@@ -32,7 +32,8 @@ import {
   Eye,
   Upload,
   Music,
-  X
+  X,
+  Image
 } from 'lucide-react';
 import axios from 'axios';
 
