@@ -239,9 +239,13 @@ const AdminPage = () => {
   const handleUploadAudio = async (studyId, file) => {
     if (!file) return;
     
-    const allowedTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/m4a', 'audio/x-m4a'];
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Formato não suportado. Use MP3, WAV, OGG ou M4A.');
+    const allowedTypes = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/wav', 'audio/ogg', 'audio/m4a', 'audio/x-m4a'];
+    const fileName = file.name?.toLowerCase() || '';
+    const validExtensions = ['.mp3', '.m4a', '.wav', '.ogg'];
+    const hasValidExtension = validExtensions.some(ext => fileName.endsWith(ext));
+    
+    if (!allowedTypes.includes(file.type) && !hasValidExtension) {
+      toast.error('Formato não suportado. Use MP3, M4A ou WAV.');
       return;
     }
 
@@ -253,9 +257,9 @@ const AdminPage = () => {
     setUploadingAudio(true);
     try {
       const formData = new FormData();
-      formData.append('audio', file);
+      formData.append('file', file);
       
-      const response = await axios.post(`${API}/admin/studies/${studyId}/upload-audio`, formData, {
+      const response = await axios.post(`${API}/admin/studies/${studyId}/audio`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
