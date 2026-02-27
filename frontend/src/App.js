@@ -97,11 +97,7 @@ function App() {
           <Route path="/biblioteca" element={<LibraryPage />} />
           <Route 
             path="/estudo/:studyId" 
-            element={
-              <ProtectedRoute>
-                <StudyReaderPage />
-              </ProtectedRoute>
-            } 
+            element={<StudyReaderPage />} 
           />
           <Route 
             path="/pagamento/:studyId" 
