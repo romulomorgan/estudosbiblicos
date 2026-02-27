@@ -313,12 +313,17 @@ async def get_study(study_id: str):
 
 @api_router.get("/studies/{study_id}/access")
 async def check_study_access(study_id: str, user: dict = Depends(get_current_user)):
-    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    # Try to find by ID or slug
+    study = await db.studies.find_one(
+        {"$or": [{"id": study_id}, {"slug": study_id}]}, 
+        {"_id": 0}
+    )
     if not study:
         raise HTTPException(status_code=404, detail="Estudo não encontrado")
     
+    actual_study_id = study.get("id")
     is_free = study.get("is_free", False)
-    is_purchased = study_id in user.get("purchased_studies", [])
+    is_purchased = actual_study_id in user.get("purchased_studies", [])
     
     # Acesso somente se for gratuito OU se comprou - admin NÃO tem acesso automático
     has_access = is_free or is_purchased
