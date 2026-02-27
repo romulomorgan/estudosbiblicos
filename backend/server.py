@@ -290,16 +290,18 @@ async def check_study_access(study_id: str, user: dict = Depends(get_current_use
     if not study:
         raise HTTPException(status_code=404, detail="Estudo não encontrado")
     
-    has_access = (
-        study.get("is_free", False) or 
-        study_id in user.get("purchased_studies", []) or
-        user.get("is_admin", False)
-    )
+    is_free = study.get("is_free", False)
+    is_purchased = study_id in user.get("purchased_studies", [])
+    is_admin = user.get("is_admin", False)
+    
+    # Admin tem acesso para visualizar, mas não conta como "liberado"
+    has_access = is_free or is_purchased or is_admin
     
     return {
         "has_access": has_access,
-        "is_free": study.get("is_free", False),
-        "is_purchased": study_id in user.get("purchased_studies", [])
+        "is_free": is_free,
+        "is_purchased": is_purchased,
+        "is_admin_access": is_admin and not is_purchased and not is_free
     }
 
 # ========== ADMIN STUDIES ROUTES ==========
