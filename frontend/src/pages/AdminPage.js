@@ -818,11 +818,11 @@ const AdminPage = () => {
                   {/* Right Column - QR Code */}
                   <div className="space-y-4">
                     <Label>QR Code do PIX</Label>
-                    {pixSettings.qr_code_image ? (
+                      {pixSettings.qr_code_image ? (
                       <div className="space-y-3">
                         <div className="relative aspect-square max-w-[250px] mx-auto rounded-xl overflow-hidden border-2 border-dashed border-primary/30 bg-white p-4">
                           <img 
-                            src={`${process.env.REACT_APP_BACKEND_URL}${pixSettings.qr_code_image}`}
+                            src={pixSettings.qr_code_image}
                             alt="QR Code PIX"
                             className="w-full h-full object-contain"
                           />
