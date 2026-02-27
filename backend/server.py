@@ -562,7 +562,7 @@ async def upload_pix_qrcode(
             ext = 'jpg'  # Convert HEIC extension to jpg for web compatibility
     
     filename = f"qrcode_{uuid.uuid4().hex[:8]}.{ext}"
-    filepath = pix_dir / filename
+    filepath = PIX_DIR / filename
     
     # Save file
     try:
