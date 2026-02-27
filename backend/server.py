@@ -203,6 +203,7 @@ async def register(user_data: UserCreate):
         "email": user_data.email,
         "password": hash_password(user_data.password),
         "name": user_data.name,
+        "whatsapp": user_data.whatsapp,
         "is_admin": False,
         "purchased_studies": [],
         "created_at": now
@@ -217,6 +218,7 @@ async def register(user_data: UserCreate):
             "id": user_id,
             "email": user_data.email,
             "name": user_data.name,
+            "whatsapp": user_data.whatsapp,
             "is_admin": False,
             "purchased_studies": [],
             "created_at": now
