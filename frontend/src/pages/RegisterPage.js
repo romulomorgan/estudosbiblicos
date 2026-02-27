@@ -40,7 +40,7 @@ const RegisterPage = () => {
     try {
       await register(email, password, name);
       toast.success('Conta criada com sucesso!');
-      navigate('/biblioteca');
+      navigate('/app');
     } catch (error) {
       const message = error.response?.data?.detail || 'Erro ao criar conta';
       toast.error(message);
