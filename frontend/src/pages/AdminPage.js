@@ -162,6 +162,57 @@ const AdminPage = () => {
     }
   };
 
+  const handleUploadAudio = async (studyId, file) => {
+    if (!file) return;
+    
+    const allowedTypes = ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg', 'audio/m4a', 'audio/x-m4a'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Formato não suportado. Use MP3, WAV, OGG ou M4A.');
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error('Arquivo muito grande (máximo 50MB)');
+      return;
+    }
+
+    setUploadingAudio(true);
+    try {
+      const formData = new FormData();
+      formData.append('audio', file);
+      
+      const response = await axios.post(`${API}/admin/studies/${studyId}/upload-audio`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      toast.success('Áudio enviado com sucesso!');
+      fetchData();
+      
+      // Update form if editing
+      if (editingStudy?.id === studyId) {
+        setStudyForm(prev => ({ ...prev, audio_url: response.data.audio_url }));
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao enviar áudio');
+    } finally {
+      setUploadingAudio(false);
+    }
+  };
+
+  const handleDeleteAudio = async (studyId) => {
+    try {
+      await axios.delete(`${API}/admin/studies/${studyId}/audio`);
+      toast.success('Áudio removido!');
+      fetchData();
+      
+      if (editingStudy?.id === studyId) {
+        setStudyForm(prev => ({ ...prev, audio_url: '' }));
+      }
+    } catch (error) {
+      toast.error('Erro ao remover áudio');
+    }
+  };
+
   const handleApprovePayment = async (paymentId) => {
     try {
       await axios.post(`${API}/admin/payments/${paymentId}/approve`);
