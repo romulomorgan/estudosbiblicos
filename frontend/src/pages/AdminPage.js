@@ -1432,6 +1432,20 @@ const AdminPage = () => {
             </div>
 
             <div className="space-y-2">
+              <Label>Texto de Prévia (para estudos pagos)</Label>
+              <Textarea
+                value={studyForm.preview_text}
+                onChange={(e) => setStudyForm({ ...studyForm, preview_text: e.target.value })}
+                placeholder="Este texto será exibido para usuários que ainda não compraram o estudo. Use para dar uma amostra do conteúdo."
+                className="min-h-24"
+                data-testid="study-form-preview-text"
+              />
+              <p className="text-sm text-muted-foreground">
+                Deixe em branco para estudos gratuitos. Este texto aparece na página de prévia do estudo.
+              </p>
+            </div>
+
+            <div className="space-y-2">
               <Label>Conteúdo *</Label>
               <Textarea
                 value={studyForm.content}
