@@ -33,6 +33,11 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
+# Serve uploaded audio files
+UPLOAD_DIR = ROOT_DIR / "uploads" / "audio"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(ROOT_DIR / "uploads")), name="uploads")
+
 # ========== MODELS ==========
 
 class UserCreate(BaseModel):
