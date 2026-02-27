@@ -19,15 +19,15 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
     ? cover_image
     : cover_image;
 
-  // Check if payment is pending approval
+  // Check if payment is pending approval (comprovante enviado)
   const isAwaitingApproval = pendingPayment && 
-    ['AGUARDANDO_LIBERACAO'].includes(pendingPayment.status) && 
-    pendingPayment.receipt_image;
+    pendingPayment.status === 'AGUARDANDO_LIBERACAO';
 
+  // Check if payment started but no receipt yet
   const isPendingPayment = pendingPayment && 
     ['PENDENTE', 'pending'].includes(pendingPayment.status);
   
-  // Real access = free or purchased
+  // Real access = free or purchased (NOT admin)
   const realAccess = is_free || isPurchased;
 
   return (
@@ -67,8 +67,8 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
           )}
         </div>
 
-        {/* Access Status */}
-        {realAccess && !is_free && (
+        {/* Access Status - Only show if really purchased (not free) */}
+        {isPurchased && !is_free && (
           <div className="absolute top-3 right-3">
             <Badge className="bg-green-600 text-white">
               <CheckCircle className="h-3 w-3 mr-1" />
@@ -77,17 +77,8 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
           </div>
         )}
         
-        {/* Admin Preview Status */}
-        {adminOnlyAccess && (
-          <div className="absolute top-3 right-3">
-            <Badge className="bg-gray-600 text-white">
-              Admin
-            </Badge>
-          </div>
-        )}
-        
         {/* Awaiting Approval Status */}
-        {isAwaitingApproval && !realAccess && !adminOnlyAccess && (
+        {isAwaitingApproval && !realAccess && (
           <div className="absolute top-3 right-3">
             <Badge className="bg-blue-500 text-white">
               <Clock className="h-3 w-3 mr-1" />
@@ -113,14 +104,10 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
             <CheckCircle className="h-4 w-4" />
             Acesso livre
           </span>
-        ) : realAccess ? (
+        ) : isPurchased ? (
           <span className="text-green-600 font-medium text-sm flex items-center gap-1">
             <CheckCircle className="h-4 w-4" />
             Acesso liberado
-          </span>
-        ) : adminOnlyAccess ? (
-          <span className="text-gray-500 font-medium text-sm">
-            {formatPrice(price)} (Admin)
           </span>
         ) : isAwaitingApproval ? (
           <span className="text-blue-600 font-medium text-sm flex items-center gap-1">
@@ -134,21 +121,16 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
         )}
         
         {/* Action Button */}
-        <Link to={realAccess || is_free || adminOnlyAccess ? `/estudo/${id}` : `/pagamento/${id}`}>
+        <Link to={realAccess ? `/estudo/${id}` : `/pagamento/${id}`}>
           <Button 
             className="rounded-full px-5 btn-hover-lift"
-            variant={realAccess || is_free ? "default" : "outline"}
+            variant={realAccess ? "default" : "outline"}
             data-testid={`study-btn-${id}`}
           >
-            {is_free || realAccess ? (
+            {realAccess ? (
               <>
                 <BookOpen className="h-4 w-4 mr-2" />
                 Estudar
-              </>
-            ) : adminOnlyAccess ? (
-              <>
-                <BookOpen className="h-4 w-4 mr-2" />
-                Visualizar
               </>
             ) : isAwaitingApproval ? (
               <>
