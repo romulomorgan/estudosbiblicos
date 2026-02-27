@@ -681,13 +681,65 @@ const AdminPage = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>URL do Áudio (opcional)</Label>
-              <Input
-                value={studyForm.audio_url}
-                onChange={(e) => setStudyForm({ ...studyForm, audio_url: e.target.value })}
-                placeholder="https://exemplo.com/audio.mp3"
-                data-testid="study-form-audio"
-              />
+              <Label>Áudio do Estudo (opcional)</Label>
+              {editingStudy && (
+                <div className="space-y-3">
+                  {studyForm.audio_url ? (
+                    <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                      <Music className="h-5 w-5 text-green-600" />
+                      <span className="text-sm text-green-700 flex-1">Áudio anexado</span>
+                      <audio 
+                        src={`${process.env.REACT_APP_BACKEND_URL}${studyForm.audio_url}`} 
+                        controls 
+                        className="h-8"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteAudio(editingStudy.id)}
+                        className="text-destructive"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <input
+                        type="file"
+                        accept="audio/*"
+                        onChange={(e) => handleUploadAudio(editingStudy.id, e.target.files?.[0])}
+                        className="hidden"
+                        id="audio-upload-form"
+                        disabled={uploadingAudio}
+                      />
+                      <label htmlFor="audio-upload-form">
+                        <div className={`flex items-center justify-center gap-2 h-14 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
+                          uploadingAudio 
+                            ? 'bg-muted cursor-not-allowed' 
+                            : 'hover:bg-muted/50 hover:border-primary'
+                        }`}>
+                          {uploadingAudio ? (
+                            <>
+                              <Loader2 className="h-5 w-5 animate-spin" />
+                              Enviando áudio...
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="h-5 w-5" />
+                              Clique para enviar arquivo de áudio (MP3, WAV, OGG, M4A)
+                            </>
+                          )}
+                        </div>
+                      </label>
+                    </div>
+                  )}
+                </div>
+              )}
+              {!editingStudy && (
+                <p className="text-sm text-muted-foreground">
+                  Salve o estudo primeiro, depois adicione o áudio.
+                </p>
+              )}
             </div>
           </div>
 
