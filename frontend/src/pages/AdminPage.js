@@ -571,7 +571,7 @@ const AdminPage = () => {
                                 Ver
                               </Button>
                             )}
-                            {payment.status === 'pending' && (
+                            {(payment.status === 'PENDENTE' || payment.status === 'AGUARDANDO_LIBERACAO' || payment.status === 'pending') && (
                               <>
                                 <Button
                                   size="sm"
@@ -580,7 +580,7 @@ const AdminPage = () => {
                                   data-testid={`approve-payment-${payment.id}`}
                                 >
                                   <CheckCircle className="h-4 w-4 mr-1" />
-                                  Aprovar
+                                  Liberar
                                 </Button>
                                 <Button
                                   variant="outline"
