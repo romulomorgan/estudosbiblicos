@@ -28,7 +28,7 @@ const LoginPage = () => {
     try {
       const user = await login(email, password);
       toast.success(`Bem-vindo, ${user.name}!`);
-      navigate('/biblioteca');
+      navigate('/app');
     } catch (error) {
       const message = error.response?.data?.detail || 'Erro ao fazer login';
       toast.error(message);
