@@ -582,6 +582,18 @@ const PaymentPage = () => {
                       )}
                     </div>
 
+                    {/* Button to start payment if no payment yet and no coupon */}
+                    {!payment && !appliedCoupon && (
+                      <Button
+                        onClick={handleStartPayment}
+                        className="w-full rounded-full"
+                        size="lg"
+                        data-testid="start-payment-btn"
+                      >
+                        Confirmar e Continuar
+                      </Button>
+                    )}
+
                     {/* Upload Receipt Section */}
                     <div className="space-y-3 pt-4 border-t">
                       <div className="flex items-center gap-2">
