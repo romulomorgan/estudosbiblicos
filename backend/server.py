@@ -141,6 +141,7 @@ class NoteResponse(BaseModel):
 
 class PaymentCreate(BaseModel):
     study_id: str
+    coupon_id: Optional[str] = None
 
 class PaymentResponse(BaseModel):
     id: str
@@ -148,6 +149,9 @@ class PaymentResponse(BaseModel):
     study_id: str
     study_title: str
     amount: float
+    original_amount: Optional[float] = None
+    discount_amount: Optional[float] = None
+    coupon_code: Optional[str] = None
     status: str  # PENDENTE | AGUARDANDO_LIBERACAO | LIBERADO | REJEITADO
     receipt_image: Optional[str] = None
     pix_code: str
