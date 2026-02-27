@@ -1636,6 +1636,150 @@ const AdminPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Coupon Dialog */}
+      <Dialog open={showCouponDialog} onOpenChange={setShowCouponDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {editingCoupon ? 'Editar Cupom' : 'Novo Cupom'}
+            </DialogTitle>
+            <DialogDescription>
+              {editingCoupon ? 'Atualize as informações do cupom' : 'Crie um novo cupom de desconto'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Código do Cupom *</Label>
+              <Input
+                value={couponForm.code}
+                onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })}
+                placeholder="EX: DESCONTO10"
+                className="font-mono uppercase"
+                data-testid="coupon-form-code"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Tipo de Desconto</Label>
+                <select
+                  value={couponForm.discount_type}
+                  onChange={(e) => setCouponForm({ ...couponForm, discount_type: e.target.value })}
+                  className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                  data-testid="coupon-form-type"
+                >
+                  <option value="percentage">Percentual (%)</option>
+                  <option value="fixed">Valor Fixo (R$)</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label>Valor do Desconto *</Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                    {couponForm.discount_type === 'percentage' ? '%' : 'R$'}
+                  </span>
+                  <Input
+                    type="number"
+                    step={couponForm.discount_type === 'percentage' ? '1' : '0.01'}
+                    min="0"
+                    max={couponForm.discount_type === 'percentage' ? '100' : undefined}
+                    value={couponForm.discount_value}
+                    onChange={(e) => setCouponForm({ ...couponForm, discount_value: e.target.value })}
+                    className="pl-10"
+                    data-testid="coupon-form-value"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Descrição (opcional)</Label>
+              <Input
+                value={couponForm.description}
+                onChange={(e) => setCouponForm({ ...couponForm, description: e.target.value })}
+                placeholder="Ex: Promoção de Natal"
+                data-testid="coupon-form-description"
+              />
+            </div>
+
+            <div className="border-t pt-4">
+              <p className="text-sm font-medium mb-3 text-muted-foreground">
+                Restrições (opcional)
+              </p>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm">Máx. usos totais</Label>
+                  <Input
+                    type="number"
+                    min="1"
+                    value={couponForm.max_uses}
+                    onChange={(e) => setCouponForm({ ...couponForm, max_uses: e.target.value })}
+                    placeholder="Ilimitado"
+                    data-testid="coupon-form-max-uses"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm">Máx. por usuário</Label>
+                  <Input
+                    type="number"
+                    min="1"
+                    value={couponForm.max_uses_per_user}
+                    onChange={(e) => setCouponForm({ ...couponForm, max_uses_per_user: e.target.value })}
+                    placeholder="Ilimitado"
+                    data-testid="coupon-form-max-per-user"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2 mt-4">
+                <Label className="text-sm">Válido até</Label>
+                <Input
+                  type="date"
+                  value={couponForm.valid_until}
+                  onChange={(e) => setCouponForm({ ...couponForm, valid_until: e.target.value })}
+                  data-testid="coupon-form-valid-until"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 mt-4">
+                <Switch
+                  checked={couponForm.is_active}
+                  onCheckedChange={(checked) => setCouponForm({ ...couponForm, is_active: checked })}
+                  data-testid="coupon-form-active"
+                />
+                <Label className="text-sm">Cupom ativo</Label>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowCouponDialog(false)}
+              disabled={savingCoupon}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleSaveCoupon}
+              disabled={savingCoupon}
+              data-testid="coupon-form-submit"
+            >
+              {savingCoupon ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                'Salvar'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
