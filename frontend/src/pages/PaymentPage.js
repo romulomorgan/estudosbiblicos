@@ -141,11 +141,16 @@ const PaymentPage = () => {
 
   const getStatusBadge = (status) => {
     const badges = {
-      pending: { icon: Clock, text: 'Aguardando pagamento', color: 'text-yellow-600 bg-yellow-50' },
-      approved: { icon: CheckCircle, text: 'Aprovado', color: 'text-green-600 bg-green-50' },
-      rejected: { icon: XCircle, text: 'Rejeitado', color: 'text-red-600 bg-red-50' }
+      'PENDENTE': { icon: Clock, text: 'Aguardando pagamento', color: 'text-yellow-600 bg-yellow-50' },
+      'AGUARDANDO_LIBERACAO': { icon: Clock, text: 'Aguardando liberação', color: 'text-blue-600 bg-blue-50' },
+      'LIBERADO': { icon: CheckCircle, text: 'Liberado', color: 'text-green-600 bg-green-50' },
+      'REJEITADO': { icon: XCircle, text: 'Rejeitado', color: 'text-red-600 bg-red-50' },
+      // Legacy support
+      'pending': { icon: Clock, text: 'Aguardando pagamento', color: 'text-yellow-600 bg-yellow-50' },
+      'approved': { icon: CheckCircle, text: 'Aprovado', color: 'text-green-600 bg-green-50' },
+      'rejected': { icon: XCircle, text: 'Rejeitado', color: 'text-red-600 bg-red-50' }
     };
-    const badge = badges[status] || badges.pending;
+    const badge = badges[status] || badges['PENDENTE'];
     const Icon = badge.icon;
     
     return (
