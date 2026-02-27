@@ -118,6 +118,7 @@ const LibraryPage = () => {
                 study={study}
                 hasAccess={hasAccess(study.id, study.is_free)}
                 isPurchased={user?.purchased_studies?.includes(study.id)}
+                pendingPayment={getPendingPayment(study.id)}
               />
             ))}
           </div>
