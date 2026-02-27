@@ -313,9 +313,24 @@ const AdminPage = () => {
   const handleUploadQrCode = async (file) => {
     if (!file) return;
     
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Formato não suportado. Use JPG, PNG ou WebP.');
+    // Accept more image types
+    const allowedTypes = [
+      'image/jpeg', 'image/jpg', 'image/png', 'image/webp', 
+      'image/gif', 'image/bmp', 'image/heic', 'image/heif'
+    ];
+    
+    // Also check extension
+    const fileName = file.name?.toLowerCase() || '';
+    const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.heic', '.heif'];
+    const hasValidExtension = validExtensions.some(ext => fileName.endsWith(ext));
+    
+    if (!allowedTypes.includes(file.type) && !hasValidExtension) {
+      toast.error(`Formato não suportado (${file.type || 'desconhecido'}). Use JPG, PNG ou WebP.`);
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Arquivo muito grande (máximo 10MB)');
       return;
     }
 
@@ -331,7 +346,9 @@ const AdminPage = () => {
       setPixSettings(prev => ({ ...prev, qr_code_image: response.data.qr_code_image }));
       toast.success('QR Code enviado!');
     } catch (error) {
-      toast.error('Erro ao enviar QR Code');
+      console.error('Upload error:', error);
+      const errorMsg = error.response?.data?.detail || 'Erro ao enviar QR Code';
+      toast.error(errorMsg);
     } finally {
       setUploadingQrCode(false);
     }
