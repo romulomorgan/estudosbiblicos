@@ -778,7 +778,13 @@ async def apply_coupon(request: ApplyCouponRequest, user: dict = Depends(get_cur
     
     # Check validity date
     if coupon.get("valid_until"):
-        valid_until = datetime.fromisoformat(coupon["valid_until"].replace("Z", "+00:00"))
+        valid_until_str = coupon["valid_until"]
+        # Handle both timezone-aware and naive datetime strings
+        if "+" in valid_until_str or valid_until_str.endswith("Z"):
+            valid_until = datetime.fromisoformat(valid_until_str.replace("Z", "+00:00"))
+        else:
+            # Assume UTC for naive datetime strings
+            valid_until = datetime.fromisoformat(valid_until_str).replace(tzinfo=timezone.utc)
         if datetime.now(timezone.utc) > valid_until:
             raise HTTPException(status_code=400, detail="Este cupom expirou")
     
