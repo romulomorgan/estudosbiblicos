@@ -49,12 +49,14 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 security = HTTPBearer()
 
-# Serve uploaded audio files
-UPLOAD_DIR = ROOT_DIR / "uploads" / "audio"
+# Serve uploaded files - use frontend public directory for static files
+UPLOAD_BASE = Path("/app/frontend/public/uploads")
+UPLOAD_DIR = UPLOAD_BASE / "audio"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-COVERS_DIR = ROOT_DIR / "uploads" / "covers"
+COVERS_DIR = UPLOAD_BASE / "covers"
 COVERS_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(ROOT_DIR / "uploads")), name="uploads")
+PIX_DIR = UPLOAD_BASE / "pix"
+PIX_DIR.mkdir(parents=True, exist_ok=True)
 
 # ========== MODELS ==========
 
