@@ -881,6 +881,121 @@ const AdminPage = () => {
             </Card>
           </TabsContent>
 
+          {/* Coupons Tab */}
+          <TabsContent value="coupons">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Ticket className="h-5 w-5" />
+                  Cupons de Desconto
+                </CardTitle>
+                <Button 
+                  onClick={() => handleOpenCouponDialog()}
+                  className="rounded-full"
+                  data-testid="add-coupon-btn"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo Cupom
+                </Button>
+              </CardHeader>
+              <CardContent>
+                {coupons.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Ticket className="h-12 w-12 text-muted-foreground/50 mx-auto mb-3" />
+                    <p className="text-muted-foreground">
+                      Nenhum cupom cadastrado
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Crie cupons para oferecer descontos aos seus alunos
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {coupons.map((coupon) => (
+                      <div 
+                        key={coupon.id} 
+                        className={`flex items-center gap-4 p-4 border rounded-xl ${!coupon.is_active ? 'opacity-60 bg-muted/30' : ''}`}
+                        data-testid={`coupon-${coupon.id}`}
+                      >
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                          coupon.discount_type === 'percentage' ? 'bg-blue-100' : 'bg-green-100'
+                        }`}>
+                          {coupon.discount_type === 'percentage' ? (
+                            <Percent className="h-6 w-6 text-blue-600" />
+                          ) : (
+                            <DollarSign className="h-6 w-6 text-green-600" />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <code className="font-bold text-lg bg-muted px-2 py-0.5 rounded">
+                              {coupon.code}
+                            </code>
+                            {!coupon.is_active && (
+                              <Badge variant="outline" className="text-muted-foreground">
+                                Inativo
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            {coupon.discount_type === 'percentage' 
+                              ? `${coupon.discount_value}% de desconto`
+                              : `R$ ${coupon.discount_value.toFixed(2)} de desconto`
+                            }
+                            {coupon.description && ` • ${coupon.description}`}
+                          </p>
+                          <div className="flex gap-4 text-xs text-muted-foreground mt-1">
+                            {coupon.max_uses && (
+                              <span>Usos: {coupon.times_used || 0}/{coupon.max_uses}</span>
+                            )}
+                            {coupon.max_uses_per_user && (
+                              <span>Limite por usuário: {coupon.max_uses_per_user}</span>
+                            )}
+                            {coupon.valid_until && (
+                              <span className="flex items-center gap-1">
+                                <Calendar className="h-3 w-3" />
+                                Válido até: {new Date(coupon.valid_until).toLocaleDateString('pt-BR')}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => handleToggleCouponActive(coupon)}
+                            title={coupon.is_active ? 'Desativar' : 'Ativar'}
+                          >
+                            {coupon.is_active ? (
+                              <XCircle className="h-4 w-4 text-yellow-600" />
+                            ) : (
+                              <CheckCircle className="h-4 w-4 text-green-600" />
+                            )}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => handleOpenCouponDialog(coupon)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() => handleDeleteCoupon(coupon.id)}
+                            className="text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Users Tab */}
           <TabsContent value="users">
             <Card>
