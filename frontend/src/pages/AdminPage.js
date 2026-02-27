@@ -442,6 +442,97 @@ const AdminPage = () => {
     }
   };
 
+  // Coupon handlers
+  const handleOpenCouponDialog = (coupon = null) => {
+    if (coupon) {
+      setEditingCoupon(coupon);
+      setCouponForm({
+        code: coupon.code,
+        discount_type: coupon.discount_type,
+        discount_value: coupon.discount_value,
+        max_uses: coupon.max_uses || '',
+        max_uses_per_user: coupon.max_uses_per_user || '',
+        valid_until: coupon.valid_until ? coupon.valid_until.split('T')[0] : '',
+        is_active: coupon.is_active,
+        description: coupon.description || ''
+      });
+    } else {
+      setEditingCoupon(null);
+      setCouponForm({
+        code: '',
+        discount_type: 'percentage',
+        discount_value: 10,
+        max_uses: '',
+        max_uses_per_user: '',
+        valid_until: '',
+        is_active: true,
+        description: ''
+      });
+    }
+    setShowCouponDialog(true);
+  };
+
+  const handleSaveCoupon = async () => {
+    if (!couponForm.code || !couponForm.discount_value) {
+      toast.error('Preencha o código e valor do desconto');
+      return;
+    }
+
+    setSavingCoupon(true);
+    try {
+      const data = {
+        code: couponForm.code.toUpperCase(),
+        discount_type: couponForm.discount_type,
+        discount_value: Number(couponForm.discount_value),
+        max_uses: couponForm.max_uses ? Number(couponForm.max_uses) : null,
+        max_uses_per_user: couponForm.max_uses_per_user ? Number(couponForm.max_uses_per_user) : null,
+        valid_until: couponForm.valid_until ? new Date(couponForm.valid_until).toISOString() : null,
+        is_active: couponForm.is_active,
+        description: couponForm.description || null
+      };
+
+      if (editingCoupon) {
+        await axios.put(`${API}/admin/coupons/${editingCoupon.id}`, data);
+        toast.success('Cupom atualizado!');
+      } else {
+        await axios.post(`${API}/admin/coupons`, data);
+        toast.success('Cupom criado!');
+      }
+
+      setShowCouponDialog(false);
+      fetchCoupons();
+    } catch (error) {
+      const msg = error.response?.data?.detail || 'Erro ao salvar cupom';
+      toast.error(msg);
+    } finally {
+      setSavingCoupon(false);
+    }
+  };
+
+  const handleDeleteCoupon = async (couponId) => {
+    if (!confirm('Tem certeza que deseja excluir este cupom?')) return;
+
+    try {
+      await axios.delete(`${API}/admin/coupons/${couponId}`);
+      toast.success('Cupom excluído!');
+      fetchCoupons();
+    } catch (error) {
+      toast.error('Erro ao excluir cupom');
+    }
+  };
+
+  const handleToggleCouponActive = async (coupon) => {
+    try {
+      await axios.put(`${API}/admin/coupons/${coupon.id}`, {
+        is_active: !coupon.is_active
+      });
+      toast.success(coupon.is_active ? 'Cupom desativado' : 'Cupom ativado');
+      fetchCoupons();
+    } catch (error) {
+      toast.error('Erro ao atualizar cupom');
+    }
+  };
+
   const handleApprovePayment = async (paymentId) => {
     try {
       await axios.post(`${API}/admin/payments/${paymentId}/approve`);
