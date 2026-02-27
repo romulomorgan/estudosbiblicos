@@ -292,16 +292,15 @@ async def check_study_access(study_id: str, user: dict = Depends(get_current_use
     
     is_free = study.get("is_free", False)
     is_purchased = study_id in user.get("purchased_studies", [])
-    is_admin = user.get("is_admin", False)
     
-    # Admin tem acesso para visualizar, mas não conta como "liberado"
-    has_access = is_free or is_purchased or is_admin
+    # Acesso somente se for gratuito OU se comprou - admin NÃO tem acesso automático
+    has_access = is_free or is_purchased
     
     return {
         "has_access": has_access,
         "is_free": is_free,
         "is_purchased": is_purchased,
-        "is_admin_access": is_admin and not is_purchased and not is_free
+        "is_admin": user.get("is_admin", False)
     }
 
 # ========== ADMIN STUDIES ROUTES ==========
