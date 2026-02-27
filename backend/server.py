@@ -520,6 +520,69 @@ async def delete_cover(study_id: str, user: dict = Depends(get_admin_user)):
     
     return {"message": "Capa removida com sucesso"}
 
+# ========== AUDIO UPLOAD ==========
+
+@api_router.post("/admin/studies/{study_id}/audio")
+async def upload_study_audio(
+    study_id: str,
+    file: UploadFile = File(...),
+    user: dict = Depends(get_admin_user)
+):
+    study = await db.studies.find_one({"id": study_id})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    # Validate file type
+    allowed_types = ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/wav', 'audio/x-wav']
+    if file.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Formato de áudio não suportado. Use MP3, M4A ou WAV.")
+    
+    # Delete old audio if exists
+    for old_file in AUDIO_DIR.glob(f"audio_{study_id}.*"):
+        old_file.unlink()
+    
+    # Determine extension
+    ext = '.mp3'
+    if 'm4a' in file.content_type or 'mp4' in file.content_type:
+        ext = '.m4a'
+    elif 'wav' in file.content_type:
+        ext = '.wav'
+    
+    # Save file
+    filename = f"audio_{study_id}{ext}"
+    file_path = AUDIO_DIR / filename
+    
+    with open(file_path, "wb") as buffer:
+        content = await file.read()
+        buffer.write(content)
+    
+    # Update study
+    audio_url = f"/uploads/audio/{filename}"
+    await db.studies.update_one(
+        {"id": study_id},
+        {"$set": {"audio_url": audio_url, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"audio_url": audio_url, "message": "Áudio atualizado com sucesso"}
+
+@api_router.delete("/admin/studies/{study_id}/audio")
+async def delete_study_audio(study_id: str, user: dict = Depends(get_admin_user)):
+    study = await db.studies.find_one({"id": study_id})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    # Delete audio files
+    for old_file in AUDIO_DIR.glob(f"audio_{study_id}.*"):
+        old_file.unlink()
+    
+    # Update study
+    await db.studies.update_one(
+        {"id": study_id},
+        {"$set": {"audio_url": None, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"message": "Áudio removido com sucesso"}
+
 # ========== PIX SETTINGS ==========
 
 class PixSettingsUpdate(BaseModel):
