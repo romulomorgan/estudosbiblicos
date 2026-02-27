@@ -26,7 +26,9 @@ import {
   Loader2,
   Save,
   X,
-  MessageSquarePlus
+  MessageSquarePlus,
+  FileText,
+  FileDown
 } from 'lucide-react';
 import axios from 'axios';
 
