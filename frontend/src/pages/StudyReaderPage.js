@@ -706,6 +706,110 @@ const StudyReaderPage = () => {
 
       </main>
 
+      {/* Floating Notes Button - Only show when has access and logged in */}
+      {hasAccess && user && activeTab !== 'notes' && (
+        <button
+          onClick={() => setShowNotesPanel(!showNotesPanel)}
+          className={`fixed bottom-24 right-6 z-50 w-16 h-16 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 ${
+            showNotesPanel 
+              ? 'bg-stone-800 hover:bg-stone-700' 
+              : 'bg-amber-600 hover:bg-amber-700'
+          }`}
+          data-testid="floating-notes-btn"
+          aria-label="Fazer anotação"
+        >
+          {showNotesPanel ? (
+            <X className="h-7 w-7 text-white" />
+          ) : (
+            <MessageSquarePlus className="h-7 w-7 text-white" />
+          )}
+        </button>
+      )}
+
+      {/* Floating Notes Panel */}
+      {showNotesPanel && hasAccess && user && (
+        <div 
+          className="fixed bottom-44 right-6 z-50 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden animate-in slide-in-from-bottom-5 duration-300"
+          data-testid="floating-notes-panel"
+        >
+          {/* Panel Header */}
+          <div className="p-4 bg-gradient-to-r from-amber-50 to-stone-50 border-b border-stone-100">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-stone-800 flex items-center gap-2">
+                <PenTool className="h-5 w-5 text-amber-600" />
+                Fazer Anotação
+              </h3>
+              <button
+                onClick={() => setShowNotesPanel(false)}
+                className="p-1 hover:bg-stone-200 rounded-full transition-colors"
+              >
+                <X className="h-5 w-5 text-stone-500" />
+              </button>
+            </div>
+            <p className="text-sm text-stone-500 mt-1">
+              Anote enquanto estuda
+            </p>
+          </div>
+
+          {/* Panel Content */}
+          <div className="p-4">
+            <Textarea
+              placeholder="Escreva sua reflexão ou insight..."
+              value={newNote}
+              onChange={(e) => setNewNote(e.target.value)}
+              className="min-h-28 text-base border-stone-200 bg-stone-50 resize-none mb-4 rounded-xl"
+              data-testid="floating-note-textarea"
+            />
+            <div className="flex gap-2">
+              <Button
+                onClick={handleSaveNote}
+                disabled={savingNote || !newNote.trim()}
+                className="flex-1 h-12 rounded-xl bg-amber-600 hover:bg-amber-700"
+                data-testid="floating-save-note-btn"
+              >
+                {savingNote ? (
+                  <>
+                    <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                    Salvando...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-5 w-5 mr-2" />
+                    Salvar
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {/* Recent Notes Preview */}
+            {notes.length > 0 && (
+              <div className="mt-4 pt-4 border-t border-stone-100">
+                <p className="text-xs font-medium text-stone-500 mb-2">
+                  Última anotação:
+                </p>
+                <div className="p-3 bg-stone-50 rounded-xl">
+                  <p className="text-sm text-stone-600 line-clamp-2">
+                    {notes[0].content}
+                  </p>
+                  <p className="text-xs text-stone-400 mt-1">
+                    {new Date(notes[0].created_at).toLocaleDateString('pt-BR')}
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setShowNotesPanel(false);
+                    setActiveTab('notes');
+                  }}
+                  className="w-full mt-2 text-sm text-amber-600 hover:text-amber-700 font-medium"
+                >
+                  Ver todas ({notes.length})
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Footer */}
       <footer className="py-8 px-6 border-t border-stone-200 bg-white/40 mt-12">
         <div className="max-w-4xl mx-auto text-center">
