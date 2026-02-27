@@ -76,11 +76,16 @@ const DashboardPage = () => {
 
   const getStatusBadge = (status) => {
     const config = {
-      pending: { icon: Clock, text: 'Pendente', variant: 'outline' },
-      approved: { icon: CheckCircle, text: 'Aprovado', variant: 'default' },
-      rejected: { icon: XCircle, text: 'Rejeitado', variant: 'destructive' }
+      'PENDENTE': { icon: Clock, text: 'Pendente', variant: 'outline' },
+      'AGUARDANDO_LIBERACAO': { icon: Clock, text: 'Aguardando', variant: 'outline' },
+      'LIBERADO': { icon: CheckCircle, text: 'Liberado', variant: 'default' },
+      'REJEITADO': { icon: XCircle, text: 'Rejeitado', variant: 'destructive' },
+      // Legacy support
+      'pending': { icon: Clock, text: 'Pendente', variant: 'outline' },
+      'approved': { icon: CheckCircle, text: 'Aprovado', variant: 'default' },
+      'rejected': { icon: XCircle, text: 'Rejeitado', variant: 'destructive' }
     };
-    const { icon: Icon, text, variant } = config[status] || config.pending;
+    const { icon: Icon, text, variant } = config[status] || config['PENDENTE'];
     
     return (
       <Badge variant={variant} className="flex items-center gap-1">
