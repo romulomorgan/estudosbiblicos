@@ -562,7 +562,7 @@ const AdminPage = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="studies" className="space-y-6">
-          <TabsList className="grid w-full max-w-lg grid-cols-4">
+          <TabsList className="grid w-full max-w-2xl grid-cols-5">
             <TabsTrigger value="studies" data-testid="admin-tab-studies">
               Estudos
             </TabsTrigger>
@@ -574,6 +574,9 @@ const AdminPage = () => {
             </TabsTrigger>
             <TabsTrigger value="pix" data-testid="admin-tab-pix">
               PIX
+            </TabsTrigger>
+            <TabsTrigger value="whatsapp" data-testid="admin-tab-whatsapp">
+              WhatsApp
             </TabsTrigger>
             <TabsTrigger value="users" data-testid="admin-tab-users">
               Usuários
