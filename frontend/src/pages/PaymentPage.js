@@ -488,12 +488,84 @@ const PaymentPage = () => {
                       </div>
                     </div>
 
+                    {/* Coupon Section */}
+                    <div className="space-y-3 pt-4 border-t">
+                      <Label className="text-base flex items-center gap-2">
+                        <Ticket className="h-4 w-4" />
+                        Cupom de Desconto
+                      </Label>
+                      
+                      {appliedCoupon ? (
+                        <div className="p-3 bg-green-50 border border-green-200 rounded-xl">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Tag className="h-5 w-5 text-green-600" />
+                              <div>
+                                <code className="font-bold text-green-700">{appliedCoupon.code}</code>
+                                <p className="text-sm text-green-600">
+                                  Desconto de {formatPrice(appliedCoupon.discount_amount)}
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={handleRemoveCoupon}
+                              className="text-red-500 hover:text-red-700"
+                              disabled={!!payment}
+                            >
+                              <XCircle className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <Input
+                            value={couponCode}
+                            onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                            placeholder="Digite o código"
+                            className="font-mono uppercase"
+                            disabled={!!payment}
+                            data-testid="coupon-code-input"
+                          />
+                          <Button
+                            onClick={handleApplyCoupon}
+                            variant="outline"
+                            disabled={applyingCoupon || !!payment}
+                            data-testid="apply-coupon-btn"
+                          >
+                            {applyingCoupon ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              'Aplicar'
+                            )}
+                          </Button>
+                        </div>
+                      )}
+                      {payment && !appliedCoupon && (
+                        <p className="text-xs text-muted-foreground">
+                          Cupons só podem ser aplicados antes de iniciar o pagamento
+                        </p>
+                      )}
+                    </div>
+
                     {/* Payment Amount */}
                     <div className="p-4 bg-primary/5 rounded-xl text-center">
                       <p className="text-sm text-muted-foreground mb-1">Valor a pagar:</p>
-                      <p className="text-3xl font-bold text-primary">
-                        {formatPrice(study.price)}
-                      </p>
+                      {appliedCoupon ? (
+                        <div>
+                          <p className="text-lg text-muted-foreground line-through">
+                            {formatPrice(appliedCoupon.original_price || study.price)}
+                          </p>
+                          <p className="text-3xl font-bold text-green-600">
+                            {formatPrice(appliedCoupon.final_price || payment?.amount || study.price)}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-3xl font-bold text-primary">
+                          {formatPrice(payment?.amount || study.price)}
+                        </p>
+                      )}
                     </div>
 
                     {/* Upload Receipt Section */}
