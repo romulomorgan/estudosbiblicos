@@ -288,6 +288,65 @@ const AdminPage = () => {
     }
   };
 
+  // PIX Settings handlers
+  const handleSavePixSettings = async () => {
+    if (!pixSettings.pix_key || !pixSettings.beneficiary_name) {
+      toast.error('Preencha a chave PIX e o nome do beneficiário');
+      return;
+    }
+
+    setSavingPix(true);
+    try {
+      await axios.put(`${API}/admin/pix-settings`, {
+        pix_key: pixSettings.pix_key,
+        pix_key_type: pixSettings.pix_key_type,
+        beneficiary_name: pixSettings.beneficiary_name
+      });
+      toast.success('Configurações PIX salvas!');
+    } catch (error) {
+      toast.error('Erro ao salvar configurações PIX');
+    } finally {
+      setSavingPix(false);
+    }
+  };
+
+  const handleUploadQrCode = async (file) => {
+    if (!file) return;
+    
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Formato não suportado. Use JPG, PNG ou WebP.');
+      return;
+    }
+
+    setUploadingQrCode(true);
+    try {
+      const formData = new FormData();
+      formData.append('qrcode', file);
+      
+      const response = await axios.post(`${API}/admin/pix-settings/upload-qrcode`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      setPixSettings(prev => ({ ...prev, qr_code_image: response.data.qr_code_image }));
+      toast.success('QR Code enviado!');
+    } catch (error) {
+      toast.error('Erro ao enviar QR Code');
+    } finally {
+      setUploadingQrCode(false);
+    }
+  };
+
+  const handleDeleteQrCode = async () => {
+    try {
+      await axios.delete(`${API}/admin/pix-settings/qrcode`);
+      setPixSettings(prev => ({ ...prev, qr_code_image: null }));
+      toast.success('QR Code removido!');
+    } catch (error) {
+      toast.error('Erro ao remover QR Code');
+    }
+  };
+
   const handleApprovePayment = async (paymentId) => {
     try {
       await axios.post(`${API}/admin/payments/${paymentId}/approve`);
