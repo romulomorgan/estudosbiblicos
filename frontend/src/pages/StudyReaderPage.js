@@ -779,13 +779,28 @@ const StudyReaderPage = () => {
             {activeTab === 'notes' && user && (
               <Card className="border-stone-200 bg-white shadow-sm">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl text-stone-800">
-                    <PenTool className="h-5 w-5 text-amber-600" />
-                    Minhas Anotações
-                  </CardTitle>
-                  <p className="text-stone-500">
-                    Registre suas reflexões e insights sobre este estudo
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2 text-xl text-stone-800">
+                        <PenTool className="h-5 w-5 text-amber-600" />
+                        Minhas Anotações
+                      </CardTitle>
+                      <p className="text-stone-500 mt-1">
+                        Registre suas reflexões e insights sobre este estudo
+                      </p>
+                    </div>
+                    {notes.length > 0 && (
+                      <Button
+                        variant="outline"
+                        onClick={handleDownloadNotes}
+                        className="rounded-xl"
+                        data-testid="download-notes-btn"
+                      >
+                        <FileText className="h-4 w-4 mr-2" />
+                        Baixar Anotações
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="p-6" data-testid="notes-panel">
                   {/* New Note Form */}
