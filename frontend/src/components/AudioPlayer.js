@@ -11,6 +11,11 @@ export const AudioPlayer = ({ audioUrl, title, onClose }) => {
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
 
+  // Build full audio URL
+  const fullAudioUrl = audioUrl?.startsWith('http') 
+    ? audioUrl 
+    : `${process.env.REACT_APP_BACKEND_URL}${audioUrl}`;
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
