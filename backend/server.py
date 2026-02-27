@@ -500,6 +500,10 @@ class PixSettingsUpdate(BaseModel):
     pix_key_type: str  # email, cpf, cnpj, telefone, aleatoria
     beneficiary_name: str
 
+class WhatsAppSettingsUpdate(BaseModel):
+    whatsapp_number: str
+    whatsapp_message: Optional[str] = None
+
 @api_router.get("/admin/pix-settings")
 async def get_pix_settings(user: dict = Depends(get_admin_user)):
     settings = await db.settings.find_one({"type": "pix"}, {"_id": 0})
