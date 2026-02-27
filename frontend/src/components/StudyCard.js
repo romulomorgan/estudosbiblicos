@@ -70,17 +70,26 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
         </div>
 
         {/* Access Status */}
-        {hasAccess && !is_free && (
+        {realAccess && !is_free && (
           <div className="absolute top-3 right-3">
-            <Badge className="bg-primary text-white">
+            <Badge className="bg-green-600 text-white">
               <CheckCircle className="h-3 w-3 mr-1" />
               Liberado
             </Badge>
           </div>
         )}
         
+        {/* Admin Preview Status */}
+        {adminOnlyAccess && (
+          <div className="absolute top-3 right-3">
+            <Badge className="bg-gray-600 text-white">
+              Admin
+            </Badge>
+          </div>
+        )}
+        
         {/* Awaiting Approval Status */}
-        {isAwaitingApproval && !hasAccess && (
+        {isAwaitingApproval && !realAccess && !adminOnlyAccess && (
           <div className="absolute top-3 right-3">
             <Badge className="bg-blue-500 text-white">
               <Clock className="h-3 w-3 mr-1" />
