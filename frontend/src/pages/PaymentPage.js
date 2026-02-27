@@ -411,9 +411,11 @@ const PaymentPage = () => {
                     </Button>
                   </div>
                 )}
+              </>
+            )}
 
-                {/* STATUS: PENDENTE */}
-                {status === 'PENDENTE' && (
+            {/* STATUS: PENDENTE - shown even without payment */}
+            {status === 'PENDENTE' && (
                   <>
                     {/* Step indicator */}
                     <div className="flex items-center justify-center gap-2 mb-6">
