@@ -309,11 +309,16 @@ const AdminPage = () => {
 
   const getStatusBadge = (status) => {
     const config = {
-      pending: { icon: Clock, text: 'Pendente', className: 'bg-yellow-100 text-yellow-800' },
-      approved: { icon: CheckCircle, text: 'Aprovado', className: 'bg-green-100 text-green-800' },
-      rejected: { icon: XCircle, text: 'Rejeitado', className: 'bg-red-100 text-red-800' }
+      'PENDENTE': { icon: Clock, text: 'Pendente', className: 'bg-yellow-100 text-yellow-800' },
+      'AGUARDANDO_LIBERACAO': { icon: Clock, text: 'Aguardando Liberação', className: 'bg-blue-100 text-blue-800' },
+      'LIBERADO': { icon: CheckCircle, text: 'Liberado', className: 'bg-green-100 text-green-800' },
+      'REJEITADO': { icon: XCircle, text: 'Rejeitado', className: 'bg-red-100 text-red-800' },
+      // Legacy status support
+      'pending': { icon: Clock, text: 'Pendente', className: 'bg-yellow-100 text-yellow-800' },
+      'approved': { icon: CheckCircle, text: 'Liberado', className: 'bg-green-100 text-green-800' },
+      'rejected': { icon: XCircle, text: 'Rejeitado', className: 'bg-red-100 text-red-800' }
     };
-    const { icon: Icon, text, className } = config[status] || config.pending;
+    const { icon: Icon, text, className } = config[status] || config['PENDENTE'];
     
     return (
       <Badge className={`${className} flex items-center gap-1`}>
@@ -323,7 +328,9 @@ const AdminPage = () => {
     );
   };
 
-  const pendingPayments = payments.filter(p => p.status === 'pending');
+  const pendingPayments = payments.filter(p => 
+    p.status === 'PENDENTE' || p.status === 'AGUARDANDO_LIBERACAO' || p.status === 'pending'
+  );
 
   if (loading) {
     return (
