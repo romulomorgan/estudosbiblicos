@@ -84,7 +84,7 @@ const PaymentPage = () => {
     }
   };
 
-  const checkOrCreatePayment = async () => {
+  const checkOrCreatePayment = async (couponId = null) => {
     try {
       // First check for existing payment
       const paymentsResponse = await axios.get(`${API}/payments`);
@@ -94,14 +94,73 @@ const PaymentPage = () => {
       
       if (existingPayment) {
         setPayment(existingPayment);
+        // If payment has coupon, show it
+        if (existingPayment.coupon_code) {
+          setAppliedCoupon({
+            code: existingPayment.coupon_code,
+            discount_amount: existingPayment.discount_amount,
+            original_price: existingPayment.original_amount,
+            final_price: existingPayment.amount
+          });
+        }
       } else {
-        // Create new payment
-        const response = await axios.post(`${API}/payments`, { study_id: studyId });
+        // Create new payment with optional coupon
+        const payload = { study_id: studyId };
+        if (couponId) {
+          payload.coupon_id = couponId;
+        }
+        const response = await axios.post(`${API}/payments`, payload);
         setPayment(response.data);
+        
+        // If payment has coupon, show it
+        if (response.data.coupon_code) {
+          setAppliedCoupon({
+            code: response.data.coupon_code,
+            discount_amount: response.data.discount_amount,
+            original_price: response.data.original_amount,
+            final_price: response.data.amount
+          });
+        }
       }
     } catch (error) {
       console.error('Error with payment:', error);
     }
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      toast.error('Digite o código do cupom');
+      return;
+    }
+
+    setApplyingCoupon(true);
+    try {
+      const response = await axios.post(`${API}/coupons/apply`, {
+        code: couponCode.trim(),
+        study_id: studyId
+      });
+
+      if (response.data.valid) {
+        setAppliedCoupon(response.data);
+        toast.success(`Cupom aplicado! Desconto de R$ ${response.data.discount_amount.toFixed(2)}`);
+        
+        // If no payment yet, create with coupon
+        if (!payment) {
+          await checkOrCreatePayment(response.data.coupon_id);
+        }
+      }
+    } catch (error) {
+      const msg = error.response?.data?.detail || 'Cupom inválido';
+      toast.error(msg);
+      setAppliedCoupon(null);
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode('');
   };
 
   const handleCopyPix = async () => {
