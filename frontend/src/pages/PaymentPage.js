@@ -21,7 +21,9 @@ import {
   ShieldCheck,
   Mail,
   FileCheck,
-  Hourglass
+  Hourglass,
+  Ticket,
+  Tag
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -38,6 +40,11 @@ const PaymentPage = () => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [copied, setCopied] = useState(false);
+  
+  // Coupon state
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
 
   useEffect(() => {
     fetchStudy();
