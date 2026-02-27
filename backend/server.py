@@ -504,6 +504,45 @@ class WhatsAppSettingsUpdate(BaseModel):
     whatsapp_number: str
     whatsapp_message: Optional[str] = None
 
+# ========== COUPON MODELS ==========
+
+class CouponCreate(BaseModel):
+    code: str
+    discount_type: str  # 'percentage' or 'fixed'
+    discount_value: float
+    max_uses: Optional[int] = None  # None = unlimited
+    max_uses_per_user: Optional[int] = None  # None = unlimited
+    valid_until: Optional[str] = None  # ISO date string
+    is_active: bool = True
+    description: Optional[str] = None
+
+class CouponUpdate(BaseModel):
+    code: Optional[str] = None
+    discount_type: Optional[str] = None
+    discount_value: Optional[float] = None
+    max_uses: Optional[int] = None
+    max_uses_per_user: Optional[int] = None
+    valid_until: Optional[str] = None
+    is_active: Optional[bool] = None
+    description: Optional[str] = None
+
+class CouponResponse(BaseModel):
+    id: str
+    code: str
+    discount_type: str
+    discount_value: float
+    max_uses: Optional[int] = None
+    max_uses_per_user: Optional[int] = None
+    valid_until: Optional[str] = None
+    is_active: bool
+    description: Optional[str] = None
+    times_used: int
+    created_at: str
+
+class ApplyCouponRequest(BaseModel):
+    code: str
+    study_id: str
+
 @api_router.get("/admin/pix-settings")
 async def get_pix_settings(user: dict = Depends(get_admin_user)):
     settings = await db.settings.find_one({"type": "pix"}, {"_id": 0})
