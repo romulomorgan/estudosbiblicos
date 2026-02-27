@@ -689,6 +689,140 @@ async def get_whatsapp_info():
         "whatsapp_message": settings.get("whatsapp_message", "Olá! Gostaria de saber mais sobre os estudos bíblicos.")
     }
 
+# ========== COUPONS ROUTES ==========
+
+@api_router.get("/admin/coupons")
+async def get_all_coupons(user: dict = Depends(get_admin_user)):
+    coupons = await db.coupons.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return coupons
+
+@api_router.post("/admin/coupons")
+async def create_coupon(coupon_data: CouponCreate, user: dict = Depends(get_admin_user)):
+    # Check if code already exists
+    existing = await db.coupons.find_one({"code": coupon_data.code.upper()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Código de cupom já existe")
+    
+    coupon_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    
+    coupon_doc = {
+        "id": coupon_id,
+        "code": coupon_data.code.upper(),
+        "discount_type": coupon_data.discount_type,
+        "discount_value": coupon_data.discount_value,
+        "max_uses": coupon_data.max_uses,
+        "max_uses_per_user": coupon_data.max_uses_per_user,
+        "valid_until": coupon_data.valid_until,
+        "is_active": coupon_data.is_active,
+        "description": coupon_data.description,
+        "times_used": 0,
+        "created_at": now
+    }
+    
+    await db.coupons.insert_one(coupon_doc)
+    return {k: v for k, v in coupon_doc.items() if k != "_id"}
+
+@api_router.put("/admin/coupons/{coupon_id}")
+async def update_coupon(coupon_id: str, coupon_data: CouponUpdate, user: dict = Depends(get_admin_user)):
+    update_fields = {k: v for k, v in coupon_data.model_dump().items() if v is not None}
+    
+    if not update_fields:
+        raise HTTPException(status_code=400, detail="Nenhum campo para atualizar")
+    
+    # If updating code, check for duplicates
+    if "code" in update_fields:
+        update_fields["code"] = update_fields["code"].upper()
+        existing = await db.coupons.find_one({
+            "code": update_fields["code"],
+            "id": {"$ne": coupon_id}
+        })
+        if existing:
+            raise HTTPException(status_code=400, detail="Código de cupom já existe")
+    
+    result = await db.coupons.update_one(
+        {"id": coupon_id},
+        {"$set": update_fields}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Cupom não encontrado")
+    
+    coupon = await db.coupons.find_one({"id": coupon_id}, {"_id": 0})
+    return coupon
+
+@api_router.delete("/admin/coupons/{coupon_id}")
+async def delete_coupon(coupon_id: str, user: dict = Depends(get_admin_user)):
+    result = await db.coupons.delete_one({"id": coupon_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Cupom não encontrado")
+    return {"message": "Cupom excluído com sucesso"}
+
+# Public endpoint to validate and apply coupon
+@api_router.post("/coupons/apply")
+async def apply_coupon(request: ApplyCouponRequest, user: dict = Depends(get_current_user)):
+    code = request.code.upper()
+    
+    # Find coupon
+    coupon = await db.coupons.find_one({"code": code}, {"_id": 0})
+    if not coupon:
+        raise HTTPException(status_code=404, detail="Cupom não encontrado")
+    
+    # Check if active
+    if not coupon.get("is_active", True):
+        raise HTTPException(status_code=400, detail="Este cupom não está mais ativo")
+    
+    # Check validity date
+    if coupon.get("valid_until"):
+        valid_until = datetime.fromisoformat(coupon["valid_until"].replace("Z", "+00:00"))
+        if datetime.now(timezone.utc) > valid_until:
+            raise HTTPException(status_code=400, detail="Este cupom expirou")
+    
+    # Check max uses
+    if coupon.get("max_uses") is not None:
+        if coupon.get("times_used", 0) >= coupon["max_uses"]:
+            raise HTTPException(status_code=400, detail="Este cupom atingiu o limite de usos")
+    
+    # Check max uses per user
+    if coupon.get("max_uses_per_user") is not None:
+        user_uses = await db.coupon_uses.count_documents({
+            "coupon_id": coupon["id"],
+            "user_id": user["id"]
+        })
+        if user_uses >= coupon["max_uses_per_user"]:
+            raise HTTPException(status_code=400, detail="Você já utilizou este cupom o número máximo de vezes")
+    
+    # Get study to calculate discount
+    study = await db.studies.find_one({"id": request.study_id}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    if study.get("is_free", False):
+        raise HTTPException(status_code=400, detail="Este estudo já é gratuito")
+    
+    original_price = study.get("price", 0)
+    
+    # Calculate discount
+    if coupon["discount_type"] == "percentage":
+        discount_amount = original_price * (coupon["discount_value"] / 100)
+    else:  # fixed
+        discount_amount = coupon["discount_value"]
+    
+    # Ensure discount doesn't exceed price
+    discount_amount = min(discount_amount, original_price)
+    final_price = original_price - discount_amount
+    
+    return {
+        "valid": True,
+        "coupon_id": coupon["id"],
+        "code": coupon["code"],
+        "discount_type": coupon["discount_type"],
+        "discount_value": coupon["discount_value"],
+        "original_price": original_price,
+        "discount_amount": round(discount_amount, 2),
+        "final_price": round(final_price, 2)
+    }
+
 # Public endpoint to get PIX info for payment
 @api_router.get("/pix-info")
 async def get_pix_info():
