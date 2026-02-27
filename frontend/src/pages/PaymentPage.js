@@ -306,7 +306,8 @@ const PaymentPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            {payment && (
+            {/* Show when payment exists for certain statuses */}
+            {payment && status !== 'PENDENTE' && (
               <>
                 {/* STATUS: LIBERADO */}
                 {status === 'LIBERADO' && (
