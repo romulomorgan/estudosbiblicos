@@ -65,6 +65,7 @@ const AdminPage = () => {
   const [studyForm, setStudyForm] = useState({
     title: '',
     description: '',
+    preview_text: '',
     content: '',
     price: 0,
     is_free: false,
@@ -168,6 +169,7 @@ const AdminPage = () => {
       setStudyForm({
         title: study.title,
         description: study.description,
+        preview_text: study.preview_text || '',
         content: study.content,
         price: study.price,
         is_free: study.is_free,
@@ -180,6 +182,7 @@ const AdminPage = () => {
       setStudyForm({
         title: '',
         description: '',
+        preview_text: '',
         content: '',
         price: 0,
         is_free: false,
