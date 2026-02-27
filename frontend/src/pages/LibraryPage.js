@@ -107,7 +107,7 @@ const LibraryPage = () => {
     } else if (!user) {
       navigate('/login');
     } else {
-      navigate(`/pagamento/${study.id}`);
+      navigate(`/comprar/${study.id}`);
     }
   };
 
