@@ -29,7 +29,10 @@ import {
   XCircle,
   Clock,
   Loader2,
-  Eye
+  Eye,
+  Upload,
+  Music,
+  X
 } from 'lucide-react';
 import axios from 'axios';
 
