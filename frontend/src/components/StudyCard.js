@@ -4,7 +4,7 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { BookOpen, Headphones, Lock, CheckCircle, Clock } from 'lucide-react';
 
-export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendingPayment = null, isAdmin = false }) => {
+export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendingPayment = null }) => {
   const { id, title, description, price, is_free, audio_url, cover_image } = study;
 
   const formatPrice = (value) => {
@@ -21,16 +21,14 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
 
   // Check if payment is pending approval
   const isAwaitingApproval = pendingPayment && 
-    ['AGUARDANDO_LIBERACAO', 'pending'].includes(pendingPayment.status) && 
+    ['AGUARDANDO_LIBERACAO'].includes(pendingPayment.status) && 
     pendingPayment.receipt_image;
 
   const isPendingPayment = pendingPayment && 
-    ['PENDENTE', 'pending'].includes(pendingPayment.status) && 
-    !pendingPayment.receipt_image;
+    ['PENDENTE', 'pending'].includes(pendingPayment.status);
   
-  // Determine if user really has access (not just admin preview)
+  // Real access = free or purchased
   const realAccess = is_free || isPurchased;
-  const adminOnlyAccess = isAdmin && !realAccess;
 
   return (
     <Card 
