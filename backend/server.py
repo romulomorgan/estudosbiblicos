@@ -965,7 +965,11 @@ async def create_payment(payment_data: PaymentCreate, user: dict = Depends(get_c
             
             # Check validity date
             if coupon.get("valid_until"):
-                valid_until = datetime.fromisoformat(coupon["valid_until"].replace("Z", "+00:00"))
+                valid_until_str = coupon["valid_until"]
+                if "+" in valid_until_str or valid_until_str.endswith("Z"):
+                    valid_until = datetime.fromisoformat(valid_until_str.replace("Z", "+00:00"))
+                else:
+                    valid_until = datetime.fromisoformat(valid_until_str).replace(tzinfo=timezone.utc)
                 if datetime.now(timezone.utc) > valid_until:
                     valid = False
             
