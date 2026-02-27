@@ -14,6 +14,11 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false }) => 
     }).format(value);
   };
 
+  // Build full cover URL
+  const fullCoverUrl = cover_image?.startsWith('/uploads') 
+    ? `${process.env.REACT_APP_BACKEND_URL}${cover_image}` 
+    : cover_image;
+
   return (
     <Card 
       className="group overflow-hidden card-hover border-border/50 bg-card"
