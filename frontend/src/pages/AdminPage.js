@@ -864,6 +864,9 @@ const AdminPage = () => {
                                 <span className="text-sm text-muted-foreground text-center px-4">
                                   Clique para enviar a imagem do QR Code
                                 </span>
+                                <span className="text-xs text-muted-foreground">
+                                  JPG, PNG, WebP (até 10MB)
+                                </span>
                               </>
                             )}
                           </div>
