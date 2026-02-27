@@ -11,6 +11,7 @@ import ProfilePage from "./pages/ProfilePage";
 import LibraryPage from "./pages/LibraryPage";
 import StudyReaderPage from "./pages/StudyReaderPage";
 import PaymentPage from "./pages/PaymentPage";
+import BuyPage from "./pages/BuyPage";
 import DashboardPage from "./pages/DashboardPage";
 import AdminPage from "./pages/AdminPage";
 
