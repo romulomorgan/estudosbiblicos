@@ -1,0 +1,138 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { WhatsAppButton } from '../components/WhatsAppButton';
+import { Button } from '../components/ui/button';
+import { BookOpen, Library, User, LogOut, Sparkles } from 'lucide-react';
+
+const AppPage = () => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  const menuItems = [
+    {
+      icon: Library,
+      title: 'Biblioteca',
+      description: 'Explore todos os estudos disponíveis',
+      href: '/biblioteca',
+      color: 'bg-amber-100 text-amber-700'
+    },
+    {
+      icon: BookOpen,
+      title: 'Meus Estudos',
+      description: 'Acesse os estudos que você adquiriu',
+      href: '/meus-estudos',
+      color: 'bg-emerald-100 text-emerald-700'
+    },
+    {
+      icon: User,
+      title: 'Perfil',
+      description: 'Gerencie suas informações',
+      href: '/perfil',
+      color: 'bg-blue-100 text-blue-700'
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-stone-50 to-amber-50/30">
+      
+      {/* Header */}
+      <header className="py-6 px-6 border-b border-stone-200 bg-white/60 backdrop-blur-sm">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <Link 
+            to="/" 
+            className="flex items-center gap-3"
+            data-testid="app-logo"
+          >
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-amber-700 flex items-center justify-center">
+              <BookOpen className="h-5 w-5 text-white" strokeWidth={1.5} />
+            </div>
+            <span className="font-bold text-lg text-stone-800 hidden sm:block">
+              Portal de Estudo Bíblico
+            </span>
+          </Link>
+          
+          <div className="flex items-center gap-4">
+            <span className="text-stone-600 text-sm hidden sm:block">
+              Olá, <strong className="text-stone-800">{user?.name?.split(' ')[0]}</strong>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto px-6 py-12">
+        
+        {/* Welcome Section */}
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-amber-100 text-amber-700 rounded-full text-sm font-medium mb-4">
+            <Sparkles className="h-4 w-4" />
+            Bem-vindo de volta!
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold text-stone-800 mb-3">
+            Olá, {user?.name?.split(' ')[0]}!
+          </h1>
+          <p className="text-lg text-stone-500">
+            O que você gostaria de fazer hoje?
+          </p>
+        </div>
+
+        {/* Menu Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          {menuItems.map((item, index) => (
+            <Link 
+              key={index}
+              to={item.href}
+              className="group"
+              data-testid={`menu-${item.title.toLowerCase().replace(' ', '-')}`}
+            >
+              <div className="h-full p-8 rounded-3xl bg-white border border-stone-100 shadow-sm hover:shadow-lg hover:border-amber-200 transition-all duration-300 flex flex-col items-center text-center">
+                <div className={`w-20 h-20 rounded-2xl ${item.color} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300`}>
+                  <item.icon className="h-10 w-10" strokeWidth={1.5} />
+                </div>
+                <h2 className="text-xl font-bold text-stone-800 mb-2">
+                  {item.title}
+                </h2>
+                <p className="text-stone-500">
+                  {item.description}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Logout Button */}
+        <div className="flex justify-center">
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            size="lg"
+            className="rounded-2xl px-10 h-16 text-lg font-semibold border-2 border-red-200 hover:border-red-400 hover:bg-red-50 text-red-600 transition-all duration-300"
+            data-testid="logout-btn"
+          >
+            <LogOut className="h-5 w-5 mr-3" strokeWidth={2} />
+            Sair
+          </Button>
+        </div>
+
+      </main>
+
+      {/* Footer */}
+      <footer className="py-8 px-6 border-t border-stone-200 bg-white/40 mt-auto">
+        <div className="max-w-4xl mx-auto text-center">
+          <p className="text-stone-500 text-sm">
+            © 2024 Portal de Estudo Bíblico Interativo
+          </p>
+        </div>
+      </footer>
+
+      <WhatsAppButton />
+    </div>
+  );
+};
+
+export default AppPage;
