@@ -601,6 +601,17 @@ async def create_payment(payment_data: PaymentCreate, user: dict = Depends(get_c
 @api_router.get("/payments", response_model=List[PaymentResponse])
 async def get_user_payments(user: dict = Depends(get_current_user)):
     payments = await db.payments.find({"user_id": user["id"]}, {"_id": 0}).to_list(100)
+    # Add default fields and normalize status
+    for p in payments:
+        if "approved_at" not in p:
+            p["approved_at"] = None
+        # Normalize old status values
+        if p.get("status") == "pending":
+            p["status"] = "PENDENTE"
+        elif p.get("status") == "approved":
+            p["status"] = "LIBERADO"
+        elif p.get("status") == "rejected":
+            p["status"] = "REJEITADO"
     return payments
 
 @api_router.post("/payments/{payment_id}/upload-receipt")
