@@ -13,12 +13,16 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const LibraryPage = () => {
   const { user } = useAuth();
   const [studies, setStudies] = useState([]);
+  const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     fetchStudies();
-  }, []);
+    if (user) {
+      fetchPayments();
+    }
+  }, [user]);
 
   const fetchStudies = async () => {
     try {
@@ -28,6 +32,15 @@ const LibraryPage = () => {
       console.error('Error fetching studies:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchPayments = async () => {
+    try {
+      const response = await axios.get(`${API}/payments`);
+      setPayments(response.data);
+    } catch (error) {
+      console.error('Error fetching payments:', error);
     }
   };
 
