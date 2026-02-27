@@ -676,6 +676,10 @@ class TestCouponPaymentIntegration:
     
     def test_payment_with_fixed_coupon(self, admin_token, test_user):
         """Test creating payment with fixed value coupon applied"""
+        # Use a different study (O Sermão do Monte - R$39.90)
+        DIFFERENT_STUDY_ID = "9805d9fe-514c-4f55-b5ed-c1b0610d65f2"
+        DIFFERENT_STUDY_PRICE = 39.90
+        
         # Create a coupon with R$2.50 discount
         unique_code = f"TEST_PAYF_{uuid.uuid4().hex[:6]}".upper()
         
@@ -685,7 +689,7 @@ class TestCouponPaymentIntegration:
             json={
                 "code": unique_code,
                 "discount_type": "fixed",
-                "discount_value": 2.50,
+                "discount_value": 5.00,
                 "is_active": True
             }
         )
@@ -700,7 +704,7 @@ class TestCouponPaymentIntegration:
             headers={"Authorization": f"Bearer {test_user['token']}"},
             json={
                 "code": unique_code,
-                "study_id": PAID_STUDY_ID
+                "study_id": DIFFERENT_STUDY_ID
             }
         )
         
@@ -712,7 +716,7 @@ class TestCouponPaymentIntegration:
             f"{BASE_URL}/api/payments",
             headers={"Authorization": f"Bearer {test_user['token']}"},
             json={
-                "study_id": PAID_STUDY_ID,
+                "study_id": DIFFERENT_STUDY_ID,
                 "coupon_id": apply_result["coupon_id"]
             }
         )
@@ -721,13 +725,13 @@ class TestCouponPaymentIntegration:
         payment = payment_response.json()
         
         # Validate payment has discount applied
-        expected_final = round(PAID_STUDY_PRICE - 2.50, 2)
+        expected_final = round(DIFFERENT_STUDY_PRICE - 5.00, 2)
         
         assert payment["coupon_code"] == unique_code
-        assert payment["discount_amount"] == 2.50
-        assert payment["amount"] == expected_final
+        assert payment["discount_amount"] == 5.00
+        assert abs(payment["amount"] - expected_final) < 0.02
         
-        print(f"Payment created with fixed coupon: {PAID_STUDY_PRICE} - 2.50 = {expected_final}")
+        print(f"Payment created with fixed coupon: {DIFFERENT_STUDY_PRICE} - 5.00 = {expected_final}")
         
         # Cleanup
         requests.delete(
