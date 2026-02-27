@@ -120,7 +120,6 @@ const LibraryPage = () => {
                 hasAccess={hasAccess(study.id, study.is_free)}
                 isPurchased={user?.purchased_studies?.includes(study.id)}
                 pendingPayment={getPendingPayment(study.id)}
-                isAdmin={user?.is_admin}
               />
             ))}
           </div>
