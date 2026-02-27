@@ -53,9 +53,34 @@ const PaymentPage = () => {
 
   useEffect(() => {
     if (study && !study.is_free) {
-      checkOrCreatePayment();
+      // Only check for existing payment, don't create new one yet
+      checkExistingPayment();
     }
   }, [study]);
+
+  const checkExistingPayment = async () => {
+    try {
+      const paymentsResponse = await axios.get(`${API}/payments`);
+      const existingPayment = paymentsResponse.data.find(
+        p => p.study_id === studyId && ['PENDENTE', 'AGUARDANDO_LIBERACAO', 'pending'].includes(p.status)
+      );
+      
+      if (existingPayment) {
+        setPayment(existingPayment);
+        // If payment has coupon, show it
+        if (existingPayment.coupon_code) {
+          setAppliedCoupon({
+            code: existingPayment.coupon_code,
+            discount_amount: existingPayment.discount_amount,
+            original_price: existingPayment.original_amount,
+            final_price: existingPayment.amount
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error checking payment:', error);
+    }
+  };
 
   const fetchStudy = async () => {
     try {
