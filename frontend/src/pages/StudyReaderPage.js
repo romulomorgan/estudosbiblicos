@@ -513,11 +513,12 @@ const StudyReaderPage = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleDownload}
+                onClick={handleDownloadStudy}
                 className="rounded-xl"
-                data-testid="download-btn"
+                title="Baixar estudo"
+                data-testid="download-study-btn"
               >
-                <Download className="h-4 w-4" />
+                <FileDown className="h-4 w-4" />
               </Button>
             </div>
           )}
