@@ -416,6 +416,34 @@ const AdminPage = () => {
                         </p>
                       </div>
                       <div className="flex gap-2">
+                        {/* Audio upload button */}
+                        <div className="relative">
+                          <input
+                            type="file"
+                            accept="audio/*"
+                            onChange={(e) => handleUploadAudio(study.id, e.target.files?.[0])}
+                            className="hidden"
+                            id={`audio-upload-${study.id}`}
+                            disabled={uploadingAudio}
+                          />
+                          <label htmlFor={`audio-upload-${study.id}`}>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              asChild
+                              className={study.audio_url ? 'text-green-600 border-green-600' : ''}
+                              data-testid={`upload-audio-${study.id}`}
+                            >
+                              <span>
+                                {uploadingAudio ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <Music className="h-4 w-4" />
+                                )}
+                              </span>
+                            </Button>
+                          </label>
+                        </div>
                         <Button
                           variant="outline"
                           size="icon"
