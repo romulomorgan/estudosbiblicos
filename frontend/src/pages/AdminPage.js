@@ -93,6 +93,22 @@ const AdminPage = () => {
   });
   const [savingWhatsapp, setSavingWhatsapp] = useState(false);
 
+  // Coupons state
+  const [coupons, setCoupons] = useState([]);
+  const [showCouponDialog, setShowCouponDialog] = useState(false);
+  const [editingCoupon, setEditingCoupon] = useState(null);
+  const [couponForm, setCouponForm] = useState({
+    code: '',
+    discount_type: 'percentage',
+    discount_value: 10,
+    max_uses: '',
+    max_uses_per_user: '',
+    valid_until: '',
+    is_active: true,
+    description: ''
+  });
+  const [savingCoupon, setSavingCoupon] = useState(false);
+
   useEffect(() => {
     fetchData();
     fetchPixSettings();
