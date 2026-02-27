@@ -92,7 +92,7 @@ export const AudioPlayer = ({ audioUrl, title, onClose }) => {
 
   return (
     <div className="audio-player-container p-4" data-testid="audio-player">
-      <audio ref={audioRef} src={audioUrl} preload="metadata" />
+      <audio ref={audioRef} src={fullAudioUrl} preload="metadata" />
       
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-4">
