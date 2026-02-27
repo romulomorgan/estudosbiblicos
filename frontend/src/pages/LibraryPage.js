@@ -52,7 +52,8 @@ const LibraryPage = () => {
   const hasAccess = (studyId, isFree) => {
     if (isFree) return true;
     if (!user) return false;
-    return user.purchased_studies?.includes(studyId) || user.is_admin;
+    // Apenas usuários que compraram - admin NÃO tem acesso automático
+    return user.purchased_studies?.includes(studyId);
   };
 
   const getPendingPayment = (studyId) => {
