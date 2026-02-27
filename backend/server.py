@@ -243,15 +243,43 @@ async def get_me(user: dict = Depends(get_current_user)):
 # ========== STUDIES ROUTES ==========
 
 @api_router.get("/studies", response_model=List[StudyResponse])
-async def get_studies():
-    studies = await db.studies.find({}, {"_id": 0}).sort("order", 1).to_list(1000)
+async def get_studies(include_unpublished: bool = False):
+    query = {} if include_unpublished else {"$or": [{"is_published": True}, {"is_published": {"$exists": False}}]}
+    studies = await db.studies.find(query, {"_id": 0}).sort("order", 1).to_list(1000)
+    # Add default values for new fields
+    for study in studies:
+        if "slug" not in study:
+            study["slug"] = generate_slug(study.get("title", ""))
+        if "is_published" not in study:
+            study["is_published"] = True
+        if "subtitle" not in study:
+            study["subtitle"] = None
+        if "preview_text" not in study:
+            study["preview_text"] = None
+        if "updated_at" not in study:
+            study["updated_at"] = study.get("created_at")
     return studies
 
-@api_router.get("/studies/{study_id}", response_model=StudyResponse)
+@api_router.get("/studies/{study_id}")
 async def get_study(study_id: str):
-    study = await db.studies.find_one({"id": study_id}, {"_id": 0})
+    # Try to find by ID or slug
+    study = await db.studies.find_one(
+        {"$or": [{"id": study_id}, {"slug": study_id}]}, 
+        {"_id": 0}
+    )
     if not study:
         raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    # Add default values
+    if "slug" not in study:
+        study["slug"] = generate_slug(study.get("title", ""))
+    if "is_published" not in study:
+        study["is_published"] = True
+    if "subtitle" not in study:
+        study["subtitle"] = None
+    if "preview_text" not in study:
+        study["preview_text"] = None
+    if "updated_at" not in study:
+        study["updated_at"] = study.get("created_at")
     return study
 
 @api_router.get("/studies/{study_id}/access")
