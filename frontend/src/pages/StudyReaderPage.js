@@ -1,14 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Header } from '../components/Header';
-import { AudioPlayer } from '../components/AudioPlayer';
 import { WhatsAppButton } from '../components/WhatsAppButton';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
-import { Card, CardContent } from '../components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Separator } from '../components/ui/separator';
-import { ScrollArea } from '../components/ui/scroll-area';
+import { Badge } from '../components/ui/badge';
 import { toast } from 'sonner';
 import { 
   ArrowLeft, 
@@ -22,7 +20,11 @@ import {
   Clock,
   ChevronRight,
   Quote,
-  X
+  Lock,
+  ShoppingCart,
+  CheckCircle,
+  Loader2,
+  Save
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -37,8 +39,7 @@ const StudyReaderPage = () => {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
-  const [showAudio, setShowAudio] = useState(false);
-  const [showNotes, setShowNotes] = useState(false);
+  const [activeTab, setActiveTab] = useState('content'); // content, audio, notes
   const [newNote, setNewNote] = useState('');
   const [savingNote, setSavingNote] = useState(false);
   const [fontSize, setFontSize] = useState('medium');
@@ -46,9 +47,16 @@ const StudyReaderPage = () => {
 
   useEffect(() => {
     fetchStudy();
-    fetchNotes();
-    checkAccess();
   }, [studyId]);
+
+  useEffect(() => {
+    if (study && user) {
+      checkAccess();
+      fetchNotes();
+    } else if (study && study.is_free) {
+      setHasAccess(true);
+    }
+  }, [study, user]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,6 +75,11 @@ const StudyReaderPage = () => {
     try {
       const response = await axios.get(`${API}/studies/${studyId}`);
       setStudy(response.data);
+      
+      // If study is free, grant access immediately
+      if (response.data.is_free) {
+        setHasAccess(true);
+      }
     } catch (error) {
       console.error('Error fetching study:', error);
       toast.error('Estudo não encontrado');
@@ -80,11 +93,9 @@ const StudyReaderPage = () => {
     try {
       const response = await axios.get(`${API}/studies/${studyId}/access`);
       setHasAccess(response.data.has_access);
-      if (!response.data.has_access) {
-        navigate(`/pagamento/${studyId}`);
-      }
     } catch (error) {
       console.error('Error checking access:', error);
+      setHasAccess(false);
     }
   };
 
@@ -107,9 +118,9 @@ const StudyReaderPage = () => {
     try {
       const response = await axios.post(`${API}/notes`, {
         study_id: studyId,
-        content: newNote
+        content: newNote.trim()
       });
-      setNotes([...notes, response.data]);
+      setNotes([response.data, ...notes]);
       setNewNote('');
       toast.success('Anotação salva!');
     } catch (error) {
@@ -145,19 +156,36 @@ const StudyReaderPage = () => {
     toast.success('Download iniciado!');
   };
 
+  const handleBuyClick = () => {
+    if (!user) {
+      navigate('/login');
+    } else {
+      navigate(`/pagamento/${studyId}`);
+    }
+  };
+
   const fontSizeConfig = {
-    small: { class: 'text-base', label: 'Pequeno' },
-    medium: { class: 'text-lg', label: 'Médio' },
-    large: { class: 'text-xl', label: 'Grande' }
+    small: { class: 'text-base leading-relaxed', label: 'Pequeno' },
+    medium: { class: 'text-lg leading-relaxed', label: 'Médio' },
+    large: { class: 'text-xl leading-relaxed', label: 'Grande' }
   };
 
   const estimateReadingTime = (content) => {
+    if (!content) return 0;
     const words = content.split(/\s+/).length;
-    const minutes = Math.ceil(words / 200);
-    return minutes;
+    return Math.ceil(words / 200);
+  };
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(price);
   };
 
   const renderContent = (content) => {
+    if (!content) return null;
+    
     const lines = content.split('\n');
     const elements = [];
     let listItems = [];
@@ -168,7 +196,7 @@ const StudyReaderPage = () => {
           <ul key={`list-${elements.length}`} className="space-y-3 my-6 pl-1">
             {listItems.map((item, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="w-2 h-2 rounded-full bg-primary/60 mt-2.5 shrink-0"></span>
+                <span className="w-2 h-2 rounded-full bg-amber-600 mt-2.5 shrink-0"></span>
                 <span>{item}</span>
               </li>
             ))}
@@ -184,10 +212,10 @@ const StudyReaderPage = () => {
         flushList();
         elements.push(
           <div key={index} className="mb-10">
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
+            <h1 className="text-3xl md:text-4xl font-bold text-stone-800 leading-tight">
               {line.slice(2)}
             </h1>
-            <Separator className="mt-6 bg-primary/20" />
+            <Separator className="mt-6 bg-amber-200" />
           </div>
         );
         return;
@@ -199,8 +227,8 @@ const StudyReaderPage = () => {
         elements.push(
           <div key={index} className="mt-12 mb-6">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-1 h-8 bg-primary rounded-full"></div>
-              <h2 className="text-2xl md:text-3xl font-semibold text-foreground">
+              <div className="w-1 h-8 bg-amber-600 rounded-full"></div>
+              <h2 className="text-2xl md:text-3xl font-semibold text-stone-800">
                 {line.slice(3)}
               </h2>
             </div>
@@ -213,8 +241,8 @@ const StudyReaderPage = () => {
       if (line.startsWith('### ')) {
         flushList();
         elements.push(
-          <h3 key={index} className="text-xl md:text-2xl font-semibold text-foreground mt-8 mb-4 flex items-center gap-2">
-            <ChevronRight className="h-5 w-5 text-primary" />
+          <h3 key={index} className="text-xl md:text-2xl font-semibold text-stone-800 mt-8 mb-4 flex items-center gap-2">
+            <ChevronRight className="h-5 w-5 text-amber-600" />
             {line.slice(4)}
           </h3>
         );
@@ -226,10 +254,10 @@ const StudyReaderPage = () => {
         flushList();
         elements.push(
           <div key={index} className="my-8 relative">
-            <div className="absolute -left-2 top-0 bottom-0 w-1 bg-gradient-to-b from-primary/60 to-primary/20 rounded-full"></div>
-            <blockquote className="pl-6 pr-4 py-4 bg-gradient-to-r from-primary/5 to-transparent rounded-r-xl">
-              <Quote className="h-6 w-6 text-primary/30 mb-2" />
-              <p className="text-lg md:text-xl italic text-foreground/90 leading-relaxed">
+            <div className="absolute -left-2 top-0 bottom-0 w-1 bg-gradient-to-b from-amber-500 to-amber-300 rounded-full"></div>
+            <blockquote className="pl-6 pr-4 py-4 bg-gradient-to-r from-amber-50 to-transparent rounded-r-xl">
+              <Quote className="h-6 w-6 text-amber-300 mb-2" />
+              <p className="text-lg md:text-xl italic text-stone-700 leading-relaxed">
                 {line.slice(2)}
               </p>
             </blockquote>
@@ -256,10 +284,10 @@ const StudyReaderPage = () => {
       const parts = line.split(boldRegex);
       
       elements.push(
-        <p key={index} className={`mb-5 leading-relaxed text-foreground/90 ${fontSizeConfig[fontSize].class}`}>
+        <p key={index} className={`mb-5 text-stone-700 ${fontSizeConfig[fontSize].class}`}>
           {parts.map((part, i) => 
             i % 2 === 1 
-              ? <strong key={i} className="font-semibold text-foreground">{part}</strong> 
+              ? <strong key={i} className="font-semibold text-stone-800">{part}</strong> 
               : part
           )}
         </p>
@@ -272,68 +300,98 @@ const StudyReaderPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="flex items-center justify-center py-32">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+      <div className="min-h-screen bg-gradient-to-b from-stone-50 to-amber-50/30 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-amber-600 mx-auto mb-4" />
+          <p className="text-stone-500">Carregando estudo...</p>
         </div>
       </div>
     );
   }
 
-  if (!study || !hasAccess) {
+  if (!study) {
     return null;
   }
 
+  // Check if audio should be available
+  const canAccessAudio = hasAccess && study.audio_url;
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-b from-stone-50 to-amber-50/30">
       {/* Reading Progress Bar */}
-      <div 
-        className="fixed top-0 left-0 h-1 bg-primary z-[60] transition-all duration-150"
-        style={{ width: `${readingProgress}%` }}
-      />
+      {hasAccess && (
+        <div 
+          className="fixed top-0 left-0 h-1 bg-amber-600 z-[60] transition-all duration-150"
+          style={{ width: `${readingProgress}%` }}
+        />
+      )}
 
-      <Header />
-
-      {/* Hero Header with Cover Image */}
-      <div className="relative bg-gradient-to-b from-primary/10 to-background">
-        {study.cover_image && (
-          <div className="absolute inset-0 overflow-hidden">
-            <img
-              src={study.cover_image}
-              alt=""
-              className="w-full h-full object-cover opacity-10"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/80 to-background"></div>
-          </div>
-        )}
-        
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
-          {/* Back Button */}
-          <Link to="/biblioteca" className="inline-block mb-6">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="gap-2 text-muted-foreground hover:text-foreground"
-              data-testid="back-btn"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Voltar à Biblioteca
-            </Button>
+      {/* Header */}
+      <header className="py-6 px-6 border-b border-stone-200 bg-white/60 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-4xl mx-auto flex items-center justify-between">
+          <Link 
+            to="/biblioteca" 
+            className="flex items-center gap-2 text-stone-600 hover:text-stone-800 transition-colors"
+            data-testid="back-btn"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            <span className="font-medium">Biblioteca</span>
+          </Link>
+          
+          <Link to="/" className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-amber-700 flex items-center justify-center">
+              <BookOpen className="h-5 w-5 text-white" strokeWidth={1.5} />
+            </div>
           </Link>
 
-          {/* Study Meta */}
-          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-4">
-            <span className="flex items-center gap-1.5">
-              <BookOpen className="h-4 w-4" />
-              Estudo Bíblico
-            </span>
-            <span className="flex items-center gap-1.5">
+          {/* Actions */}
+          {hasAccess && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownload}
+                className="rounded-xl"
+                data-testid="download-btn"
+              >
+                <Download className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+          {!hasAccess && <div className="w-10"></div>}
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto px-6 py-8">
+        
+        {/* Study Header */}
+        <div className="mb-8">
+          {/* Status Badge */}
+          <div className="flex items-center gap-3 mb-4">
+            {study.is_free ? (
+              <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 text-sm px-3 py-1">
+                <CheckCircle className="h-4 w-4 mr-1" />
+                GRATUITO
+              </Badge>
+            ) : hasAccess ? (
+              <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 text-sm px-3 py-1">
+                <CheckCircle className="h-4 w-4 mr-1" />
+                LIBERADO
+              </Badge>
+            ) : (
+              <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 text-sm px-3 py-1">
+                {formatPrice(study.price || 0)}
+              </Badge>
+            )}
+            
+            <span className="text-sm text-stone-500 flex items-center gap-1">
               <Clock className="h-4 w-4" />
               {estimateReadingTime(study.content)} min de leitura
             </span>
+            
             {study.audio_url && (
-              <span className="flex items-center gap-1.5 text-primary">
+              <span className="text-sm text-stone-500 flex items-center gap-1">
                 <Headphones className="h-4 w-4" />
                 Áudio disponível
               </span>
@@ -342,165 +400,244 @@ const StudyReaderPage = () => {
 
           {/* Title */}
           <h1 
-            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mb-4 leading-tight"
+            className="text-3xl sm:text-4xl md:text-5xl font-bold text-stone-800 mb-4 leading-tight"
             data-testid="study-title"
           >
             {study.title}
           </h1>
 
-          {/* Description */}
-          <p className="text-lg text-muted-foreground max-w-2xl">
-            {study.description}
-          </p>
+          {/* Subtitle/Description */}
+          {study.subtitle && (
+            <p className="text-xl text-stone-500 mb-6">
+              {study.subtitle}
+            </p>
+          )}
         </div>
-      </div>
 
-      {/* Floating Toolbar */}
-      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex items-center justify-between gap-4">
-            {/* Left side - Font Size */}
-            <div className="flex items-center gap-1 bg-muted rounded-lg p-1">
-              {Object.entries(fontSizeConfig).map(([key, config]) => (
-                <Button
-                  key={key}
-                  variant={fontSize === key ? 'secondary' : 'ghost'}
-                  size="sm"
-                  onClick={() => setFontSize(key)}
-                  className="h-9 px-3"
-                  data-testid={`font-${key}-btn`}
-                >
-                  <Type className={key === 'small' ? 'h-3.5 w-3.5' : key === 'medium' ? 'h-4 w-4' : 'h-5 w-5'} />
-                </Button>
-              ))}
-            </div>
-
-            {/* Right side - Actions */}
-            <div className="flex items-center gap-2">
-              {study.audio_url && (
-                <Button
-                  variant={showAudio ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setShowAudio(!showAudio)}
-                  className="gap-2"
-                  data-testid="toggle-audio-btn"
-                >
-                  <Headphones className="h-4 w-4" />
-                  <span className="hidden sm:inline">Ouvir</span>
-                </Button>
-              )}
-
-              <Button
-                variant={showNotes ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setShowNotes(!showNotes)}
-                className="gap-2"
-                data-testid="toggle-notes-btn"
-              >
-                <PenTool className="h-4 w-4" />
-                <span className="hidden sm:inline">Anotações</span>
-                {notes.length > 0 && (
-                  <span className="ml-1 px-1.5 py-0.5 bg-primary/20 rounded-full text-xs">
-                    {notes.length}
-                  </span>
-                )}
-              </Button>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleDownload}
-                className="gap-2"
-                data-testid="download-btn"
-              >
-                <Download className="h-4 w-4" />
-                <span className="hidden sm:inline">Baixar</span>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex gap-8">
-          {/* Article Content */}
-          <article className="flex-1 max-w-3xl mx-auto">
-            <div 
-              className="prose prose-lg max-w-none"
-              data-testid="study-content"
-            >
-              {renderContent(study.content)}
-            </div>
-
-            {/* End of Article */}
-            <div className="mt-16 pt-8 border-t">
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                  <BookOpen className="h-8 w-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Fim do Estudo</h3>
-                <p className="text-muted-foreground mb-6">
-                  Esperamos que este estudo tenha abençoado sua vida.
-                </p>
-                <div className="flex flex-wrap justify-center gap-3">
-                  <Link to="/biblioteca">
-                    <Button variant="outline" className="rounded-full">
-                      Ver Mais Estudos
-                    </Button>
-                  </Link>
-                  <Button 
-                    onClick={() => setShowNotes(true)}
-                    className="rounded-full"
-                  >
-                    <PenTool className="h-4 w-4 mr-2" />
-                    Fazer Anotação
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          {/* Notes Sidebar (Desktop) */}
-          {showNotes && (
-            <aside className="hidden lg:block w-80 shrink-0">
-              <Card className="sticky top-32 border-border/50 shadow-lg" data-testid="notes-panel">
-                <div className="p-4 border-b bg-muted/30">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold flex items-center gap-2">
-                      <PenTool className="h-4 w-4 text-primary" />
-                      Minhas Anotações
-                    </h3>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setShowNotes(false)}
-                      className="h-8 w-8 p-0"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+        {/* BLOCKED CONTENT - Show preview and buy button */}
+        {!hasAccess && (
+          <div className="mb-8">
+            {/* Preview Text */}
+            {study.preview_text && (
+              <Card className="mb-8 border-stone-200 bg-white">
+                <CardContent className="p-6 sm:p-8">
+                  <h3 className="text-lg font-semibold text-stone-700 mb-4">Prévia do Estudo</h3>
+                  <div className={`text-stone-600 ${fontSizeConfig[fontSize].class}`}>
+                    {study.preview_text}
                   </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Blocked Content Warning */}
+            <Card className="border-amber-200 bg-amber-50/50">
+              <CardContent className="p-8 sm:p-12 text-center">
+                <div className="w-20 h-20 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-6">
+                  <Lock className="h-10 w-10 text-amber-600" />
                 </div>
                 
-                <CardContent className="p-4 space-y-4">
-                  {/* New Note Input */}
-                  <div className="space-y-3">
+                <h2 className="text-2xl sm:text-3xl font-bold text-stone-800 mb-3">
+                  Conteúdo Bloqueado
+                </h2>
+                
+                <p className="text-lg text-stone-600 mb-8 max-w-md mx-auto">
+                  Adquira este estudo para ter acesso completo ao conteúdo, 
+                  {study.audio_url && ' áudio,'} anotações e download.
+                </p>
+
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                  <Button
+                    onClick={handleBuyClick}
+                    size="lg"
+                    className="rounded-2xl px-10 h-16 text-xl font-semibold bg-amber-700 hover:bg-amber-800 shadow-lg shadow-amber-200"
+                    data-testid="buy-study-btn"
+                  >
+                    <ShoppingCart className="h-6 w-6 mr-3" />
+                    Comprar por {formatPrice(study.price || 0)}
+                  </Button>
+                </div>
+
+                {!user && (
+                  <p className="mt-6 text-sm text-stone-500">
+                    Já comprou?{' '}
+                    <Link to="/login" className="text-amber-700 font-semibold hover:underline">
+                      Faça login
+                    </Link>
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* UNLOCKED CONTENT */}
+        {hasAccess && (
+          <>
+            {/* Tabs */}
+            <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
+              <Button
+                variant={activeTab === 'content' ? 'default' : 'outline'}
+                onClick={() => setActiveTab('content')}
+                className={`rounded-2xl px-6 h-12 ${activeTab === 'content' ? 'bg-amber-700 hover:bg-amber-800' : ''}`}
+                data-testid="tab-content"
+              >
+                <BookOpen className="h-5 w-5 mr-2" />
+                Conteúdo
+              </Button>
+              
+              {canAccessAudio && (
+                <Button
+                  variant={activeTab === 'audio' ? 'default' : 'outline'}
+                  onClick={() => setActiveTab('audio')}
+                  className={`rounded-2xl px-6 h-12 ${activeTab === 'audio' ? 'bg-amber-700 hover:bg-amber-800' : ''}`}
+                  data-testid="tab-audio"
+                >
+                  <Headphones className="h-5 w-5 mr-2" />
+                  Áudio
+                </Button>
+              )}
+              
+              {user && (
+                <Button
+                  variant={activeTab === 'notes' ? 'default' : 'outline'}
+                  onClick={() => setActiveTab('notes')}
+                  className={`rounded-2xl px-6 h-12 ${activeTab === 'notes' ? 'bg-amber-700 hover:bg-amber-800' : ''}`}
+                  data-testid="tab-notes"
+                >
+                  <PenTool className="h-5 w-5 mr-2" />
+                  Anotações
+                  {notes.length > 0 && (
+                    <Badge className="ml-2 bg-white/20">{notes.length}</Badge>
+                  )}
+                </Button>
+              )}
+            </div>
+
+            {/* Content Tab */}
+            {activeTab === 'content' && (
+              <Card className="border-stone-200 bg-white shadow-sm">
+                {/* Font Size Controls */}
+                <div className="p-4 border-b border-stone-100 flex items-center gap-2">
+                  <Type className="h-4 w-4 text-stone-400" />
+                  <span className="text-sm text-stone-500 mr-2">Tamanho:</span>
+                  <div className="flex gap-1">
+                    {Object.entries(fontSizeConfig).map(([key, config]) => (
+                      <Button
+                        key={key}
+                        variant={fontSize === key ? 'secondary' : 'ghost'}
+                        size="sm"
+                        onClick={() => setFontSize(key)}
+                        className="h-8 px-3 text-xs"
+                        data-testid={`font-${key}-btn`}
+                      >
+                        {config.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+                <CardContent className="p-6 sm:p-10" data-testid="study-content">
+                  {renderContent(study.content)}
+
+                  {/* End of Study */}
+                  <div className="mt-16 pt-8 border-t border-stone-200 text-center">
+                    <div className="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
+                      <BookOpen className="h-8 w-8 text-amber-600" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-stone-800 mb-2">Fim do Estudo</h3>
+                    <p className="text-stone-500 mb-6">
+                      Esperamos que este estudo tenha abençoado sua vida.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      <Link to="/biblioteca">
+                        <Button variant="outline" className="rounded-2xl">
+                          Ver Mais Estudos
+                        </Button>
+                      </Link>
+                      {user && (
+                        <Button 
+                          onClick={() => setActiveTab('notes')}
+                          className="rounded-2xl bg-amber-700 hover:bg-amber-800"
+                        >
+                          <PenTool className="h-4 w-4 mr-2" />
+                          Fazer Anotação
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Audio Tab */}
+            {activeTab === 'audio' && canAccessAudio && (
+              <Card className="border-stone-200 bg-white shadow-sm">
+                <CardHeader className="text-center pb-4">
+                  <div className="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
+                    <Headphones className="h-12 w-12 text-amber-600" />
+                  </div>
+                  <CardTitle className="text-2xl text-stone-800">
+                    Ouça o Estudo
+                  </CardTitle>
+                  <p className="text-stone-500">
+                    {study.title}
+                  </p>
+                </CardHeader>
+                <CardContent className="p-6 sm:p-10">
+                  {/* HTML5 Audio Player */}
+                  <div className="bg-stone-50 rounded-2xl p-6" data-testid="audio-player">
+                    <audio 
+                      controls 
+                      className="w-full"
+                      src={study.audio_url.startsWith('http') ? study.audio_url : `${study.audio_url}`}
+                    >
+                      Seu navegador não suporta o elemento de áudio.
+                    </audio>
+                  </div>
+
+                  <p className="text-center text-sm text-stone-500 mt-4">
+                    Use os controles acima para reproduzir, pausar e ajustar o volume
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Notes Tab */}
+            {activeTab === 'notes' && user && (
+              <Card className="border-stone-200 bg-white shadow-sm">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-xl text-stone-800">
+                    <PenTool className="h-5 w-5 text-amber-600" />
+                    Minhas Anotações
+                  </CardTitle>
+                  <p className="text-stone-500">
+                    Registre suas reflexões e insights sobre este estudo
+                  </p>
+                </CardHeader>
+                <CardContent className="p-6" data-testid="notes-panel">
+                  {/* New Note Form */}
+                  <div className="mb-8 p-6 bg-stone-50 rounded-2xl">
                     <Textarea
-                      placeholder="Escreva sua reflexão ou anotação..."
+                      placeholder="Escreva sua reflexão, anotação ou insight sobre este estudo..."
                       value={newNote}
                       onChange={(e) => setNewNote(e.target.value)}
-                      className="min-h-24 resize-none border-dashed"
+                      className="min-h-32 text-lg border-stone-200 bg-white resize-none mb-4"
                       data-testid="new-note-textarea"
                     />
                     <Button
                       onClick={handleSaveNote}
-                      disabled={savingNote}
-                      className="w-full rounded-full"
+                      disabled={savingNote || !newNote.trim()}
+                      className="w-full sm:w-auto rounded-2xl h-12 px-8 bg-amber-700 hover:bg-amber-800"
                       data-testid="save-note-btn"
                     >
-                      {savingNote ? 'Salvando...' : (
+                      {savingNote ? (
                         <>
-                          <Plus className="h-4 w-4 mr-2" />
+                          <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                          Salvando...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="h-5 w-5 mr-2" />
                           Salvar Anotação
                         </>
                       )}
@@ -508,118 +645,72 @@ const StudyReaderPage = () => {
                   </div>
 
                   {/* Notes List */}
-                  <ScrollArea className="h-[400px]">
-                    <div className="space-y-3 pr-3">
-                      {notes.length === 0 ? (
-                        <div className="text-center py-8">
-                          <PenTool className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-                          <p className="text-sm text-muted-foreground">
-                            Suas anotações aparecerão aqui
-                          </p>
+                  <div className="space-y-4">
+                    {notes.length === 0 ? (
+                      <div className="text-center py-12">
+                        <div className="w-16 h-16 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-4">
+                          <PenTool className="h-8 w-8 text-stone-300" />
                         </div>
-                      ) : (
-                        notes.map((note) => (
-                          <div 
-                            key={note.id} 
-                            className="group p-4 bg-muted/50 rounded-xl hover:bg-muted/70 transition-colors"
-                            data-testid={`note-${note.id}`}
-                          >
-                            <p className="text-sm whitespace-pre-wrap leading-relaxed">
-                              {note.content}
-                            </p>
-                            <div className="flex items-center justify-between mt-3 pt-2 border-t border-border/50">
-                              <span className="text-xs text-muted-foreground">
-                                {new Date(note.created_at).toLocaleDateString('pt-BR')}
-                              </span>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                                onClick={() => handleDeleteNote(note.id)}
-                                data-testid={`delete-note-${note.id}`}
-                              >
-                                <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                              </Button>
-                            </div>
+                        <h3 className="text-lg font-medium text-stone-700 mb-2">
+                          Nenhuma anotação ainda
+                        </h3>
+                        <p className="text-stone-500">
+                          Suas anotações aparecerão aqui
+                        </p>
+                      </div>
+                    ) : (
+                      notes.map((note) => (
+                        <div 
+                          key={note.id} 
+                          className="p-5 bg-stone-50 rounded-2xl group hover:bg-stone-100 transition-colors"
+                          data-testid={`note-${note.id}`}
+                        >
+                          <p className="text-stone-700 text-lg whitespace-pre-wrap leading-relaxed mb-4">
+                            {note.content}
+                          </p>
+                          <div className="flex items-center justify-between pt-3 border-t border-stone-200">
+                            <span className="text-sm text-stone-500">
+                              {new Date(note.created_at).toLocaleDateString('pt-BR', {
+                                day: '2-digit',
+                                month: 'long',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </span>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                              onClick={() => handleDeleteNote(note.id)}
+                              data-testid={`delete-note-${note.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              Excluir
+                            </Button>
                           </div>
-                        ))
-                      )}
-                    </div>
-                  </ScrollArea>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </CardContent>
               </Card>
-            </aside>
-          )}
-        </div>
+            )}
+          </>
+        )}
+
       </main>
 
-      {/* Mobile Notes Panel */}
-      {showNotes && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-50 bg-background border-t shadow-2xl max-h-[70vh] overflow-hidden rounded-t-2xl">
-          <div className="p-4 border-b bg-muted/30 flex items-center justify-between">
-            <h3 className="font-semibold flex items-center gap-2">
-              <PenTool className="h-4 w-4 text-primary" />
-              Minhas Anotações ({notes.length})
-            </h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowNotes(false)}
-            >
-              Fechar
-            </Button>
-          </div>
-          <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(70vh-60px)]">
-            <div className="space-y-3">
-              <Textarea
-                placeholder="Escreva sua reflexão..."
-                value={newNote}
-                onChange={(e) => setNewNote(e.target.value)}
-                className="min-h-20 resize-none"
-              />
-              <Button
-                onClick={handleSaveNote}
-                disabled={savingNote}
-                className="w-full rounded-full"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Salvar
-              </Button>
-            </div>
-            <div className="space-y-3">
-              {notes.map((note) => (
-                <div key={note.id} className="p-3 bg-muted/50 rounded-xl">
-                  <p className="text-sm">{note.content}</p>
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-border/50">
-                    <span className="text-xs text-muted-foreground">
-                      {new Date(note.created_at).toLocaleDateString('pt-BR')}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0"
-                      onClick={() => handleDeleteNote(note.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Footer */}
+      <footer className="py-8 px-6 border-t border-stone-200 bg-white/40 mt-12">
+        <div className="max-w-4xl mx-auto text-center">
+          <p className="text-stone-500 text-sm">
+            © 2024 Portal de Estudo Bíblico Interativo
+          </p>
         </div>
-      )}
+      </footer>
 
-      {/* Audio Player */}
-      {showAudio && study.audio_url && (
-        <AudioPlayer
-          audioUrl={study.audio_url}
-          title={study.title}
-          onClose={() => setShowAudio(false)}
-        />
-      )}
-
-      <WhatsAppButton message={`Olá! Estou estudando "${study.title}" e gostaria de tirar uma dúvida.`} />
+      <WhatsAppButton message={`Olá! Estou interessado no estudo "${study.title}".`} />
     </div>
   );
 };
