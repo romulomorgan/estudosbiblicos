@@ -214,6 +214,56 @@ const AdminPage = () => {
     }
   };
 
+  const handleUploadCover = async (studyId, file) => {
+    if (!file) return;
+    
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Formato não suportado. Use JPG, PNG, WebP ou GIF.');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Arquivo muito grande (máximo 10MB)');
+      return;
+    }
+
+    setUploadingCover(true);
+    try {
+      const formData = new FormData();
+      formData.append('cover', file);
+      
+      const response = await axios.post(`${API}/admin/studies/${studyId}/upload-cover`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      toast.success('Capa enviada com sucesso!');
+      fetchData();
+      
+      if (editingStudy?.id === studyId) {
+        setStudyForm(prev => ({ ...prev, cover_image: response.data.cover_url }));
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao enviar capa');
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
+  const handleDeleteCover = async (studyId) => {
+    try {
+      await axios.delete(`${API}/admin/studies/${studyId}/cover`);
+      toast.success('Capa removida!');
+      fetchData();
+      
+      if (editingStudy?.id === studyId) {
+        setStudyForm(prev => ({ ...prev, cover_image: '' }));
+      }
+    } catch (error) {
+      toast.error('Erro ao remover capa');
+    }
+  };
+
   const handleApprovePayment = async (paymentId) => {
     try {
       await axios.post(`${API}/admin/payments/${paymentId}/approve`);
