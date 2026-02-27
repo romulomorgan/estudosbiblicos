@@ -1,0 +1,696 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { Header } from '../components/Header';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Badge } from '../components/ui/badge';
+import { Switch } from '../components/ui/switch';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogFooter,
+  DialogDescription
+} from '../components/ui/dialog';
+import { toast } from 'sonner';
+import { 
+  Plus, 
+  Pencil, 
+  Trash2, 
+  BookOpen, 
+  CreditCard, 
+  Users,
+  CheckCircle,
+  XCircle,
+  Clock,
+  Loader2,
+  Eye
+} from 'lucide-react';
+import axios from 'axios';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+
+const AdminPage = () => {
+  const { user } = useAuth();
+  const [studies, setStudies] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  
+  // Dialog states
+  const [showStudyDialog, setShowStudyDialog] = useState(false);
+  const [editingStudy, setEditingStudy] = useState(null);
+  const [showReceiptDialog, setShowReceiptDialog] = useState(false);
+  const [selectedPayment, setSelectedPayment] = useState(null);
+  
+  // Form state
+  const [studyForm, setStudyForm] = useState({
+    title: '',
+    description: '',
+    content: '',
+    price: 0,
+    is_free: false,
+    audio_url: '',
+    cover_image: '',
+    order: 0
+  });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [studiesRes, paymentsRes, usersRes] = await Promise.all([
+        axios.get(`${API}/studies`),
+        axios.get(`${API}/admin/payments`),
+        axios.get(`${API}/admin/users`)
+      ]);
+      
+      setStudies(studiesRes.data);
+      setPayments(paymentsRes.data);
+      setUsers(usersRes.data);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      toast.error('Erro ao carregar dados');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenStudyDialog = (study = null) => {
+    if (study) {
+      setEditingStudy(study);
+      setStudyForm({
+        title: study.title,
+        description: study.description,
+        content: study.content,
+        price: study.price,
+        is_free: study.is_free,
+        audio_url: study.audio_url || '',
+        cover_image: study.cover_image || '',
+        order: study.order
+      });
+    } else {
+      setEditingStudy(null);
+      setStudyForm({
+        title: '',
+        description: '',
+        content: '',
+        price: 0,
+        is_free: false,
+        audio_url: '',
+        cover_image: '',
+        order: studies.length + 1
+      });
+    }
+    setShowStudyDialog(true);
+  };
+
+  const handleSaveStudy = async () => {
+    if (!studyForm.title || !studyForm.description || !studyForm.content) {
+      toast.error('Preencha todos os campos obrigatórios');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const data = {
+        ...studyForm,
+        price: Number(studyForm.price),
+        order: Number(studyForm.order),
+        audio_url: studyForm.audio_url || null,
+        cover_image: studyForm.cover_image || null
+      };
+
+      if (editingStudy) {
+        await axios.put(`${API}/admin/studies/${editingStudy.id}`, data);
+        toast.success('Estudo atualizado!');
+      } else {
+        await axios.post(`${API}/admin/studies`, data);
+        toast.success('Estudo criado!');
+      }
+
+      setShowStudyDialog(false);
+      fetchData();
+    } catch (error) {
+      toast.error('Erro ao salvar estudo');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteStudy = async (studyId) => {
+    if (!confirm('Tem certeza que deseja excluir este estudo?')) return;
+
+    try {
+      await axios.delete(`${API}/admin/studies/${studyId}`);
+      toast.success('Estudo excluído!');
+      fetchData();
+    } catch (error) {
+      toast.error('Erro ao excluir estudo');
+    }
+  };
+
+  const handleApprovePayment = async (paymentId) => {
+    try {
+      await axios.post(`${API}/admin/payments/${paymentId}/approve`);
+      toast.success('Pagamento aprovado!');
+      fetchData();
+    } catch (error) {
+      toast.error('Erro ao aprovar pagamento');
+    }
+  };
+
+  const handleRejectPayment = async (paymentId) => {
+    try {
+      await axios.post(`${API}/admin/payments/${paymentId}/reject`);
+      toast.success('Pagamento rejeitado');
+      fetchData();
+    } catch (error) {
+      toast.error('Erro ao rejeitar pagamento');
+    }
+  };
+
+  const handleViewReceipt = (payment) => {
+    setSelectedPayment(payment);
+    setShowReceiptDialog(true);
+  };
+
+  const formatPrice = (value) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(value);
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const getStatusBadge = (status) => {
+    const config = {
+      pending: { icon: Clock, text: 'Pendente', className: 'bg-yellow-100 text-yellow-800' },
+      approved: { icon: CheckCircle, text: 'Aprovado', className: 'bg-green-100 text-green-800' },
+      rejected: { icon: XCircle, text: 'Rejeitado', className: 'bg-red-100 text-red-800' }
+    };
+    const { icon: Icon, text, className } = config[status] || config.pending;
+    
+    return (
+      <Badge className={`${className} flex items-center gap-1`}>
+        <Icon className="h-3 w-3" />
+        {text}
+      </Badge>
+    );
+  };
+
+  const pendingPayments = payments.filter(p => p.status === 'pending');
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="max-w-7xl mx-auto px-4 py-8">
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Page Header */}
+        <div className="mb-8">
+          <h1 
+            className="text-3xl md:text-4xl font-bold mb-2"
+            data-testid="admin-title"
+          >
+            Administração
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Gerencie estudos, pagamentos e usuários
+          </p>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <BookOpen className="h-8 w-8 text-primary" />
+                <div>
+                  <p className="text-2xl font-bold">{studies.length}</p>
+                  <p className="text-sm text-muted-foreground">Estudos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <Clock className="h-8 w-8 text-yellow-500" />
+                <div>
+                  <p className="text-2xl font-bold">{pendingPayments.length}</p>
+                  <p className="text-sm text-muted-foreground">Pendentes</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <CreditCard className="h-8 w-8 text-green-500" />
+                <div>
+                  <p className="text-2xl font-bold">
+                    {payments.filter(p => p.status === 'approved').length}
+                  </p>
+                  <p className="text-sm text-muted-foreground">Aprovados</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <Users className="h-8 w-8 text-blue-500" />
+                <div>
+                  <p className="text-2xl font-bold">{users.length}</p>
+                  <p className="text-sm text-muted-foreground">Usuários</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Tabs */}
+        <Tabs defaultValue="studies" className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsTrigger value="studies" data-testid="admin-tab-studies">
+              Estudos
+            </TabsTrigger>
+            <TabsTrigger value="payments" data-testid="admin-tab-payments">
+              Pagamentos
+              {pendingPayments.length > 0 && (
+                <Badge className="ml-2 bg-yellow-500">{pendingPayments.length}</Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="users" data-testid="admin-tab-users">
+              Usuários
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Studies Tab */}
+          <TabsContent value="studies">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle>Estudos</CardTitle>
+                <Button 
+                  onClick={() => handleOpenStudyDialog()}
+                  className="rounded-full"
+                  data-testid="add-study-btn"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo Estudo
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {studies.map((study) => (
+                    <div 
+                      key={study.id} 
+                      className="flex items-center gap-4 p-4 border rounded-xl"
+                      data-testid={`admin-study-${study.id}`}
+                    >
+                      {study.cover_image ? (
+                        <img
+                          src={study.cover_image}
+                          alt={study.title}
+                          className="w-16 h-16 object-cover rounded-lg"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
+                          <BookOpen className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h4 className="font-medium truncate">{study.title}</h4>
+                          {study.is_free && (
+                            <Badge className="bg-green-600 shrink-0">GRATUITO</Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {formatPrice(study.price)} • Ordem: {study.order}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleOpenStudyDialog(study)}
+                          data-testid={`edit-study-${study.id}`}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleDeleteStudy(study.id)}
+                          className="text-destructive hover:text-destructive"
+                          data-testid={`delete-study-${study.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Payments Tab */}
+          <TabsContent value="payments">
+            <Card>
+              <CardHeader>
+                <CardTitle>Pagamentos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {payments.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">
+                    Nenhum pagamento registrado
+                  </p>
+                ) : (
+                  <div className="space-y-4">
+                    {payments.map((payment) => {
+                      const paymentUser = users.find(u => u.id === payment.user_id);
+                      return (
+                        <div 
+                          key={payment.id} 
+                          className="flex items-center gap-4 p-4 border rounded-xl"
+                          data-testid={`admin-payment-${payment.id}`}
+                        >
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-medium">{payment.study_title}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {paymentUser?.name || paymentUser?.email || 'Usuário'} • {formatDate(payment.created_at)}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-bold">{formatPrice(payment.amount)}</p>
+                            <div className="mt-1">{getStatusBadge(payment.status)}</div>
+                          </div>
+                          <div className="flex gap-2">
+                            {payment.receipt_image && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleViewReceipt(payment)}
+                                data-testid={`view-receipt-${payment.id}`}
+                              >
+                                <Eye className="h-4 w-4 mr-1" />
+                                Ver
+                              </Button>
+                            )}
+                            {payment.status === 'pending' && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleApprovePayment(payment.id)}
+                                  className="bg-green-600 hover:bg-green-700"
+                                  data-testid={`approve-payment-${payment.id}`}
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-1" />
+                                  Aprovar
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleRejectPayment(payment.id)}
+                                  className="text-destructive"
+                                  data-testid={`reject-payment-${payment.id}`}
+                                >
+                                  <XCircle className="h-4 w-4 mr-1" />
+                                  Rejeitar
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Users Tab */}
+          <TabsContent value="users">
+            <Card>
+              <CardHeader>
+                <CardTitle>Usuários</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {users.map((u) => (
+                    <div 
+                      key={u.id} 
+                      className="flex items-center gap-4 p-4 border rounded-xl"
+                      data-testid={`admin-user-${u.id}`}
+                    >
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Users className="h-5 w-5 text-primary" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-medium">{u.name}</h4>
+                        <p className="text-sm text-muted-foreground">{u.email}</p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className="text-sm text-muted-foreground">
+                          {u.purchased_studies?.length || 0} estudos
+                        </span>
+                        {u.is_admin && (
+                          <Badge>Admin</Badge>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </main>
+
+      {/* Study Dialog */}
+      <Dialog open={showStudyDialog} onOpenChange={setShowStudyDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {editingStudy ? 'Editar Estudo' : 'Novo Estudo'}
+            </DialogTitle>
+            <DialogDescription>
+              Preencha os campos abaixo para {editingStudy ? 'atualizar o' : 'criar um novo'} estudo.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Título *</Label>
+                <Input
+                  value={studyForm.title}
+                  onChange={(e) => setStudyForm({ ...studyForm, title: e.target.value })}
+                  placeholder="Título do estudo"
+                  data-testid="study-form-title"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Ordem</Label>
+                <Input
+                  type="number"
+                  value={studyForm.order}
+                  onChange={(e) => setStudyForm({ ...studyForm, order: e.target.value })}
+                  data-testid="study-form-order"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Descrição *</Label>
+              <Textarea
+                value={studyForm.description}
+                onChange={(e) => setStudyForm({ ...studyForm, description: e.target.value })}
+                placeholder="Breve descrição do estudo"
+                className="min-h-20"
+                data-testid="study-form-description"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Conteúdo *</Label>
+              <Textarea
+                value={studyForm.content}
+                onChange={(e) => setStudyForm({ ...studyForm, content: e.target.value })}
+                placeholder="Conteúdo completo do estudo (suporta Markdown)"
+                className="min-h-40 font-mono text-sm"
+                data-testid="study-form-content"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Preço (R$)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={studyForm.price}
+                  onChange={(e) => setStudyForm({ ...studyForm, price: e.target.value })}
+                  disabled={studyForm.is_free}
+                  data-testid="study-form-price"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Estudo Gratuito</Label>
+                <div className="flex items-center gap-2 h-10">
+                  <Switch
+                    checked={studyForm.is_free}
+                    onCheckedChange={(checked) => setStudyForm({ 
+                      ...studyForm, 
+                      is_free: checked,
+                      price: checked ? 0 : studyForm.price 
+                    })}
+                    data-testid="study-form-is-free"
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    {studyForm.is_free ? 'Sim' : 'Não'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>URL da Imagem de Capa</Label>
+              <Input
+                value={studyForm.cover_image}
+                onChange={(e) => setStudyForm({ ...studyForm, cover_image: e.target.value })}
+                placeholder="https://exemplo.com/imagem.jpg"
+                data-testid="study-form-cover"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>URL do Áudio (opcional)</Label>
+              <Input
+                value={studyForm.audio_url}
+                onChange={(e) => setStudyForm({ ...studyForm, audio_url: e.target.value })}
+                placeholder="https://exemplo.com/audio.mp3"
+                data-testid="study-form-audio"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowStudyDialog(false)}
+              disabled={saving}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleSaveStudy}
+              disabled={saving}
+              data-testid="study-form-submit"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                'Salvar'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Receipt Dialog */}
+      <Dialog open={showReceiptDialog} onOpenChange={setShowReceiptDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Comprovante de Pagamento</DialogTitle>
+            <DialogDescription>
+              {selectedPayment?.study_title}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedPayment?.receipt_image && (
+            <div className="mt-4">
+              <img
+                src={selectedPayment.receipt_image}
+                alt="Comprovante"
+                className="w-full rounded-lg"
+              />
+            </div>
+          )}
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowReceiptDialog(false)}
+            >
+              Fechar
+            </Button>
+            {selectedPayment?.status === 'pending' && (
+              <>
+                <Button
+                  onClick={() => {
+                    handleApprovePayment(selectedPayment.id);
+                    setShowReceiptDialog(false);
+                  }}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Aprovar
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    handleRejectPayment(selectedPayment.id);
+                    setShowReceiptDialog(false);
+                  }}
+                  className="text-destructive"
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  Rejeitar
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default AdminPage;
