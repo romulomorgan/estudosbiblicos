@@ -24,7 +24,9 @@ import {
   ShoppingCart,
   CheckCircle,
   Loader2,
-  Save
+  Save,
+  X,
+  MessageSquarePlus
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -44,6 +46,9 @@ const StudyReaderPage = () => {
   const [savingNote, setSavingNote] = useState(false);
   const [fontSize, setFontSize] = useState('medium');
   const [readingProgress, setReadingProgress] = useState(0);
+  
+  // Floating notes panel state
+  const [showNotesPanel, setShowNotesPanel] = useState(false);
 
   useEffect(() => {
     fetchStudy();
