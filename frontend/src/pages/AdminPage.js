@@ -497,7 +497,7 @@ const AdminPage = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="studies" className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-3">
+          <TabsList className="grid w-full max-w-lg grid-cols-4">
             <TabsTrigger value="studies" data-testid="admin-tab-studies">
               Estudos
             </TabsTrigger>
@@ -506,6 +506,9 @@ const AdminPage = () => {
               {pendingPayments.length > 0 && (
                 <Badge className="ml-2 bg-yellow-500">{pendingPayments.length}</Badge>
               )}
+            </TabsTrigger>
+            <TabsTrigger value="pix" data-testid="admin-tab-pix">
+              PIX
             </TabsTrigger>
             <TabsTrigger value="users" data-testid="admin-tab-users">
               Usuários
