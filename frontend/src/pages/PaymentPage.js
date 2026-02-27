@@ -254,22 +254,44 @@ const PaymentPage = () => {
                   </div>
                 ) : (
                   <>
-                    {/* QR Code Placeholder */}
+                    {/* QR Code */}
                     <div className="flex flex-col items-center py-6">
-                      <div className="w-48 h-48 bg-muted rounded-xl flex items-center justify-center mb-4">
-                        <QrCode className="h-24 w-24 text-muted-foreground" />
-                      </div>
+                      {pixInfo?.qr_code_image ? (
+                        <div className="w-56 h-56 bg-white rounded-xl border-2 p-3 mb-4">
+                          <img 
+                            src={`${process.env.REACT_APP_BACKEND_URL}${pixInfo.qr_code_image}`}
+                            alt="QR Code PIX"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-48 h-48 bg-muted rounded-xl flex items-center justify-center mb-4">
+                          <QrCode className="h-24 w-24 text-muted-foreground" />
+                        </div>
+                      )}
                       <p className="text-sm text-muted-foreground text-center">
-                        Escaneie o QR Code ou copie o código abaixo
+                        Escaneie o QR Code ou copie a chave abaixo
                       </p>
                     </div>
 
-                    {/* PIX Code */}
+                    {/* Beneficiary Info */}
+                    {pixInfo?.beneficiary_name && (
+                      <div className="p-3 bg-muted/50 rounded-lg mb-4">
+                        <p className="text-sm text-center">
+                          <span className="text-muted-foreground">Beneficiário: </span>
+                          <strong>{pixInfo.beneficiary_name}</strong>
+                        </p>
+                      </div>
+                    )}
+
+                    {/* PIX Key */}
                     <div className="space-y-2">
-                      <Label>Código PIX (Copia e Cola)</Label>
+                      <Label>
+                        Chave PIX {pixInfo?.pix_key_type && `(${pixInfo.pix_key_type})`}
+                      </Label>
                       <div className="flex gap-2">
                         <Input
-                          value={payment.pix_code}
+                          value={pixInfo?.pix_key || payment?.pix_code || ''}
                           readOnly
                           className="font-mono text-sm"
                           data-testid="pix-code-input"
@@ -294,6 +316,14 @@ const PaymentPage = () => {
                           )}
                         </Button>
                       </div>
+                    </div>
+
+                    {/* Payment Amount */}
+                    <div className="p-4 bg-primary/5 rounded-lg text-center mt-4">
+                      <p className="text-sm text-muted-foreground mb-1">Valor a pagar:</p>
+                      <p className="text-3xl font-bold text-primary">
+                        {formatPrice(study.price)}
+                      </p>
                     </div>
 
                     {/* Upload Receipt */}
