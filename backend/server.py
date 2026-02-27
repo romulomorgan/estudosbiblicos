@@ -533,10 +533,20 @@ async def upload_pix_qrcode(
     qrcode: UploadFile = File(...),
     user: dict = Depends(get_admin_user)
 ):
-    # Validate file type
-    allowed_types = ["image/jpeg", "image/jpg", "image/png", "image/webp"]
-    if qrcode.content_type not in allowed_types:
-        raise HTTPException(status_code=400, detail="Formato de imagem não suportado. Use JPG, PNG ou WebP.")
+    # Validate file type - accept more formats
+    allowed_types = [
+        "image/jpeg", "image/jpg", "image/png", "image/webp", 
+        "image/gif", "image/bmp", "image/heic", "image/heif"
+    ]
+    
+    # Also check by extension as some phones send wrong content-type
+    filename_lower = qrcode.filename.lower() if qrcode.filename else ""
+    allowed_extensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.heic', '.heif']
+    has_valid_extension = any(filename_lower.endswith(ext) for ext in allowed_extensions)
+    
+    if qrcode.content_type not in allowed_types and not has_valid_extension:
+        logger.error(f"Invalid file type: {qrcode.content_type}, filename: {qrcode.filename}")
+        raise HTTPException(status_code=400, detail=f"Formato de imagem não suportado ({qrcode.content_type}). Use JPG, PNG ou WebP.")
     
     # Delete old QR code if exists
     pix_dir = ROOT_DIR / "uploads" / "pix"
@@ -544,14 +554,25 @@ async def upload_pix_qrcode(
     for old_file in pix_dir.glob("qrcode_*"):
         old_file.unlink()
     
-    # Generate filename
-    ext = qrcode.filename.split('.')[-1] if '.' in qrcode.filename else 'png'
+    # Generate filename - use original extension or default to png
+    ext = 'png'
+    if qrcode.filename and '.' in qrcode.filename:
+        ext = qrcode.filename.split('.')[-1].lower()
+        if ext in ['heic', 'heif']:
+            ext = 'jpg'  # Convert HEIC extension to jpg for web compatibility
+    
     filename = f"qrcode_{uuid.uuid4().hex[:8]}.{ext}"
     filepath = pix_dir / filename
     
     # Save file
-    with open(filepath, "wb") as buffer:
-        shutil.copyfileobj(qrcode.file, buffer)
+    try:
+        contents = await qrcode.read()
+        with open(filepath, "wb") as buffer:
+            buffer.write(contents)
+        logger.info(f"QR Code saved: {filepath}")
+    except Exception as e:
+        logger.error(f"Error saving QR code: {e}")
+        raise HTTPException(status_code=500, detail="Erro ao salvar arquivo")
     
     # Update settings
     qr_url = f"/uploads/pix/{filename}"
