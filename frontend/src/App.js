@@ -10,7 +10,6 @@ import AppPage from "./pages/AppPage";
 import ProfilePage from "./pages/ProfilePage";
 import LibraryPage from "./pages/LibraryPage";
 import StudyReaderPage from "./pages/StudyReaderPage";
-import PaymentPage from "./pages/PaymentPage";
 import BuyPage from "./pages/BuyPage";
 import DashboardPage from "./pages/DashboardPage";
 import AdminPage from "./pages/AdminPage";
@@ -99,14 +98,6 @@ function App() {
           <Route 
             path="/estudo/:studyId" 
             element={<StudyReaderPage />} 
-          />
-          <Route 
-            path="/pagamento/:studyId" 
-            element={
-              <ProtectedRoute>
-                <PaymentPage />
-              </ProtectedRoute>
-            } 
           />
           <Route 
             path="/comprar/:studyId" 
