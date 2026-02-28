@@ -941,6 +941,51 @@ async def get_public_campaign_banner():
         }
     return banner
 
+# ========== DEVOTIONAL ROUTES ==========
+
+@api_router.get("/admin/devotional")
+async def get_devotional_admin(user: dict = Depends(get_admin_user)):
+    devotional = await db.settings.find_one({"type": "devotional"}, {"_id": 0})
+    if not devotional:
+        return {
+            "is_active": False,
+            "title": "",
+            "content": "",
+            "bible_verse": "",
+            "bible_reference": ""
+        }
+    return devotional
+
+@api_router.put("/admin/devotional")
+async def update_devotional(devotional_data: DevotionalUpdate, user: dict = Depends(get_admin_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    
+    await db.settings.update_one(
+        {"type": "devotional"},
+        {"$set": {
+            "type": "devotional",
+            "is_active": devotional_data.is_active,
+            "title": devotional_data.title or "",
+            "content": devotional_data.content or "",
+            "bible_verse": devotional_data.bible_verse or "",
+            "bible_reference": devotional_data.bible_reference or "",
+            "updated_at": now
+        }},
+        upsert=True
+    )
+    
+    return {"message": "Devocional atualizado com sucesso"}
+
+# Public endpoint to get devotional
+@api_router.get("/devotional")
+async def get_public_devotional():
+    devotional = await db.settings.find_one({"type": "devotional"}, {"_id": 0})
+    if not devotional or not devotional.get("is_active"):
+        return {
+            "is_active": False
+        }
+    return devotional
+
 # ========== SUGGESTIONS ROUTES ==========
 
 @api_router.post("/suggestions")
