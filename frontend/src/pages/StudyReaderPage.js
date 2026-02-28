@@ -514,6 +514,7 @@ const StudyReaderPage = () => {
   
   // Parse quiz questions from text format to structured format
   // Input: "1. Pergunta?\nA) Opção A\nB) Opção B\nC) Opção C\nD) Opção D"
+  // Also supports array format without numbering
   const parseQuizQuestions = () => {
     if (!study?.quiz_questions) return [];
     
@@ -525,30 +526,46 @@ const StudyReaderPage = () => {
     const lines = questionsText.split('\n').map(l => l.trim()).filter(l => l);
     
     let currentQuestion = null;
+    let questionNumber = 0;
     
     lines.forEach(line => {
-      // Check if it's a question (starts with number and .)
-      const questionMatch = line.match(/^(\d+)\.\s*(.+)/);
-      if (questionMatch) {
-        if (currentQuestion) {
+      // Check if it's a numbered question (starts with number and .)
+      const numberedMatch = line.match(/^(\d+)\.\s*(.+)/);
+      // Check if it's an option (starts with A), B), C), D))
+      const optionMatch = line.match(/^([A-D])[\)\.]?\s*(.+)/i);
+      
+      if (numberedMatch) {
+        // Numbered question format: "1. Question text"
+        if (currentQuestion && Object.keys(currentQuestion.options).length > 0) {
           questions.push(currentQuestion);
         }
         currentQuestion = {
-          number: parseInt(questionMatch[1]),
-          text: questionMatch[2],
+          number: parseInt(numberedMatch[1]),
+          text: numberedMatch[2],
           options: {}
         };
-      } 
-      // Check if it's an option (starts with A), B), C), D) or A., B., C., D.)
-      else if (currentQuestion) {
-        const optionMatch = line.match(/^([A-D])[\)\.]?\s*(.+)/i);
-        if (optionMatch) {
+      } else if (optionMatch) {
+        // It's an option
+        if (currentQuestion) {
           currentQuestion.options[optionMatch[1].toUpperCase()] = optionMatch[2];
         }
+      } else if (line.length > 15 && !line.match(/^GABARITO/i)) {
+        // Likely a question without number (array format)
+        // Must be longer than 15 chars and not be "GABARITO"
+        if (currentQuestion && Object.keys(currentQuestion.options).length > 0) {
+          questions.push(currentQuestion);
+        }
+        questionNumber++;
+        currentQuestion = {
+          number: questionNumber,
+          text: line,
+          options: {}
+        };
       }
     });
     
-    if (currentQuestion) {
+    // Don't forget the last question
+    if (currentQuestion && Object.keys(currentQuestion.options).length > 0) {
       questions.push(currentQuestion);
     }
     
