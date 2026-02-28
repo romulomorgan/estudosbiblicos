@@ -78,6 +78,8 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 - [x] Toggle de áudio por estudo no painel admin
 - [x] Testes E2E completos (100% aprovados)
 - [x] Badge de preço movido para fora da imagem de capa na biblioteca
+- [x] Botão "Copiar Conteúdo" no formulário de estudo admin
+- [x] **Sistema de Banner de Campanha**: Admin pode criar banners promocionais com imagem, título, descrição e link que aparecem na página de leitura dos estudos
 
 ### Anteriormente
 - [x] UI/UX otimizada (tipografia, botões, espaçamento)
