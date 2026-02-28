@@ -188,8 +188,12 @@ const AdminPage = () => {
         audio_url: study.audio_url || '',
         audio_enabled: study.audio_enabled || false,
         quiz_enabled: study.quiz_enabled || false,
-        quiz_questions: (study.quiz_questions || []).join('\n'),
-        quiz_answers: (study.quiz_answers || []).join('\n'),
+        quiz_questions: Array.isArray(study.quiz_questions) 
+          ? study.quiz_questions.join('\n') 
+          : (study.quiz_questions || ''),
+        quiz_answers: Array.isArray(study.quiz_answers) 
+          ? study.quiz_answers.join('\n') 
+          : (study.quiz_answers || ''),
         cover_image: study.cover_image || '',
         order: study.order
       });
