@@ -150,6 +150,15 @@ const AdminPage = () => {
     }
   };
 
+  const fetchBannerSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/campaign-banner`);
+      setBannerSettings(response.data);
+    } catch (error) {
+      console.error('Error fetching banner settings:', error);
+    }
+  };
+
   const fetchWhatsappSettings = async () => {
     try {
       const response = await axios.get(`${API}/admin/whatsapp-settings`);
