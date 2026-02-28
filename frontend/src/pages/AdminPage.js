@@ -507,6 +507,66 @@ const AdminPage = () => {
     }
   };
 
+  // Campaign Banner handlers
+  const handleSaveBannerSettings = async () => {
+    setSavingBanner(true);
+    try {
+      await axios.put(`${API}/admin/campaign-banner`, {
+        is_active: bannerSettings.is_active,
+        title: bannerSettings.title,
+        description: bannerSettings.description,
+        link_url: bannerSettings.link_url
+      });
+      toast.success('Banner de campanha atualizado!');
+    } catch (error) {
+      toast.error('Erro ao salvar banner');
+    } finally {
+      setSavingBanner(false);
+    }
+  };
+
+  const handleUploadBannerImage = async (file) => {
+    if (!file) return;
+    
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Formato não suportado. Use JPG, PNG ou WebP.');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Arquivo muito grande (máximo 10MB)');
+      return;
+    }
+
+    setUploadingBannerImage(true);
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      
+      const response = await axios.post(`${API}/admin/campaign-banner/upload-image`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      setBannerSettings(prev => ({ ...prev, image_url: response.data.image_url }));
+      toast.success('Imagem do banner enviada!');
+    } catch (error) {
+      toast.error('Erro ao enviar imagem');
+    } finally {
+      setUploadingBannerImage(false);
+    }
+  };
+
+  const handleDeleteBannerImage = async () => {
+    try {
+      await axios.delete(`${API}/admin/campaign-banner/image`);
+      setBannerSettings(prev => ({ ...prev, image_url: null }));
+      toast.success('Imagem do banner removida!');
+    } catch (error) {
+      toast.error('Erro ao remover imagem');
+    }
+  };
+
   // Coupon handlers
   const handleOpenCouponDialog = (coupon = null) => {
     if (coupon) {
