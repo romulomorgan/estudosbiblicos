@@ -187,6 +187,9 @@ const AdminPage = () => {
         is_free: study.is_free,
         audio_url: study.audio_url || '',
         audio_enabled: study.audio_enabled || false,
+        quiz_enabled: study.quiz_enabled || false,
+        quiz_questions: (study.quiz_questions || []).join('\n'),
+        quiz_answers: (study.quiz_answers || []).join('\n'),
         cover_image: study.cover_image || '',
         order: study.order
       });
@@ -201,6 +204,9 @@ const AdminPage = () => {
         is_free: false,
         audio_url: '',
         audio_enabled: false,
+        quiz_enabled: false,
+        quiz_questions: '',
+        quiz_answers: '',
         cover_image: '',
         order: studies.length + 1
       });
