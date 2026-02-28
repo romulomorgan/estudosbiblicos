@@ -47,6 +47,14 @@ import {
 import axios from 'axios';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+const BASE_URL = process.env.REACT_APP_BACKEND_URL;
+
+// Helper para construir URL completa de imagens
+const getImageUrl = (path) => {
+  if (!path) return null;
+  if (path.startsWith('http')) return path;
+  return `${BASE_URL}${path}`;
+};
 
 const AdminPage = () => {
   const { user } = useAuth();
