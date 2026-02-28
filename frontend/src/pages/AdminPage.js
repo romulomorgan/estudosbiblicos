@@ -1118,6 +1118,111 @@ const AdminPage = () => {
             </Card>
           </TabsContent>
 
+          {/* Suggestions Tab */}
+          <TabsContent value="suggestions">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Lightbulb className="h-5 w-5 text-amber-500" />
+                  Sugestões dos Usuários
+                  {suggestions.filter(s => !s.is_read).length > 0 && (
+                    <Badge className="bg-amber-500 ml-2">
+                      {suggestions.filter(s => !s.is_read).length} nova{suggestions.filter(s => !s.is_read).length > 1 ? 's' : ''}
+                    </Badge>
+                  )}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {suggestions.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Lightbulb className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                    <p className="text-muted-foreground">Nenhuma sugestão recebida ainda</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      As sugestões dos usuários aparecerão aqui
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {suggestions.map((suggestion) => (
+                      <div 
+                        key={suggestion.id} 
+                        className={`p-5 border rounded-2xl transition-colors ${
+                          suggestion.is_read 
+                            ? 'bg-white border-stone-200' 
+                            : 'bg-amber-50 border-amber-200'
+                        }`}
+                        data-testid={`suggestion-${suggestion.id}`}
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1">
+                            {/* User info */}
+                            <div className="flex items-center gap-2 mb-3">
+                              <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center">
+                                <Users className="h-4 w-4 text-amber-600" />
+                              </div>
+                              <div>
+                                <p className="font-medium text-stone-800">
+                                  {suggestion.user_name}
+                                </p>
+                                <p className="text-xs text-stone-500 flex items-center gap-1">
+                                  <Mail className="h-3 w-3" />
+                                  {suggestion.user_email}
+                                </p>
+                              </div>
+                              {!suggestion.is_read && (
+                                <Badge className="bg-amber-500 text-white ml-2">Nova</Badge>
+                              )}
+                            </div>
+                            
+                            {/* Suggestion content */}
+                            <p className="text-stone-700 leading-relaxed bg-white p-4 rounded-xl border border-stone-100">
+                              "{suggestion.content}"
+                            </p>
+                            
+                            {/* Date */}
+                            <p className="text-xs text-stone-400 mt-2">
+                              {new Date(suggestion.created_at).toLocaleDateString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                          </div>
+                          
+                          {/* Actions */}
+                          <div className="flex flex-col gap-2">
+                            {!suggestion.is_read && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleMarkSuggestionRead(suggestion.id)}
+                                className="text-xs"
+                              >
+                                <CheckCircle className="h-3 w-3 mr-1" />
+                                Marcar lida
+                              </Button>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDeleteSuggestion(suggestion.id)}
+                              className="text-xs text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-3 w-3 mr-1" />
+                              Excluir
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Campaign Banner Tab */}
           <TabsContent value="banner">
             <Card>
