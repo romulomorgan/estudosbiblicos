@@ -80,10 +80,13 @@ const BuyPage = () => {
 
   const checkOrCreatePayment = async (studyData) => {
     try {
+      // Use the actual study ID from studyData, not the slug from URL
+      const actualStudyId = studyData.id;
+      
       // Check for existing payment
       const paymentsResponse = await axios.get(`${API}/payments`);
       const existingPayment = paymentsResponse.data.find(
-        p => p.study_id === studyId && ['PENDENTE', 'AGUARDANDO_LIBERACAO'].includes(p.status)
+        p => p.study_id === actualStudyId && ['PENDENTE', 'AGUARDANDO_LIBERACAO'].includes(p.status)
       );
 
       if (existingPayment) {
@@ -92,9 +95,9 @@ const BuyPage = () => {
           setUploadSuccess(true);
         }
       } else {
-        // Create new payment with status PENDENTE
+        // Create new payment with status PENDENTE using actual study ID
         const response = await axios.post(`${API}/payments`, {
-          study_id: studyId
+          study_id: actualStudyId
         });
         setPayment(response.data);
       }
