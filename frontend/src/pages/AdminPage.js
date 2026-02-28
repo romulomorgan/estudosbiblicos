@@ -1729,6 +1729,55 @@ const AdminPage = () => {
                 </div>
               )}
             </div>
+
+            {/* Quiz / Teste de Aprendizado Section */}
+            <div className="space-y-4 p-4 border rounded-xl bg-blue-50/50">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <Label className="text-base font-semibold">Teste de Aprendizado</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Habilite para adicionar um teste com perguntas e gabarito
+                  </p>
+                </div>
+                <Switch
+                  checked={studyForm.quiz_enabled}
+                  onCheckedChange={(checked) => setStudyForm({ ...studyForm, quiz_enabled: checked })}
+                  data-testid="quiz-enabled-switch"
+                />
+              </div>
+              
+              {studyForm.quiz_enabled && (
+                <div className="space-y-4 pt-3 border-t">
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Perguntas</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Insira uma pergunta por linha. Numere se desejar (ex: 1. Qual é...)
+                    </p>
+                    <Textarea
+                      value={studyForm.quiz_questions}
+                      onChange={(e) => setStudyForm({ ...studyForm, quiz_questions: e.target.value })}
+                      placeholder="1. Qual é o principal tema do estudo?&#10;2. O que significa ser cristão autêntico?&#10;3. Quais são os frutos do Espírito?"
+                      className="min-h-32 font-mono text-sm"
+                      data-testid="quiz-questions"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Gabarito (Respostas)</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Insira uma resposta por linha, na mesma ordem das perguntas
+                    </p>
+                    <Textarea
+                      value={studyForm.quiz_answers}
+                      onChange={(e) => setStudyForm({ ...studyForm, quiz_answers: e.target.value })}
+                      placeholder="1. O comportamento cristão baseado na doutrina evangélica.&#10;2. Viver de acordo com os ensinamentos de Cristo.&#10;3. Amor, gozo, paz, longanimidade, benignidade..."
+                      className="min-h-32 font-mono text-sm"
+                      data-testid="quiz-answers"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <DialogFooter>
