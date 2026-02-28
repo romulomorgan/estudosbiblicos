@@ -623,6 +623,11 @@ class CampaignBannerUpdate(BaseModel):
     description: Optional[str] = None
     link_url: Optional[str] = None
 
+# ========== SUGGESTION MODELS ==========
+
+class SuggestionCreate(BaseModel):
+    content: str  # Max 500 characters
+
 # ========== COUPON MODELS ==========
 
 class CouponCreate(BaseModel):
