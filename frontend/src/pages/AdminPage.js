@@ -82,6 +82,7 @@ const AdminPage = () => {
     content: '',
     price: 0,
     is_free: false,
+    featured_home: false,
     audio_url: '',
     audio_enabled: false,
     quiz_enabled: false,
