@@ -260,28 +260,27 @@ const LibraryPage = () => {
                           <BookOpen className="h-12 w-12 text-amber-300" strokeWidth={1} />
                         </div>
                       )}
-                      
-                      {/* Price/Free Badge - Top Right */}
-                      <div className="absolute top-3 right-3">
-                        {study.is_free ? (
-                          <Badge className="bg-emerald-500 text-white hover:bg-emerald-500 text-sm font-bold px-3 py-1 shadow-lg">
-                            GRATUITO
-                          </Badge>
-                        ) : (
-                          <Badge className="bg-amber-600 text-white hover:bg-amber-600 text-sm font-bold px-3 py-1 shadow-lg">
-                            {formatPrice(study.price || 0)}
-                          </Badge>
-                        )}
-                      </div>
                     </div>
 
                     {/* Content */}
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
-                        {/* Title */}
-                        <h2 className="text-xl sm:text-2xl font-bold text-stone-800 mb-2 group-hover:text-amber-700 transition-colors">
-                          {study.title}
-                        </h2>
+                        {/* Title Row with Price Badge */}
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <h2 className="text-xl sm:text-2xl font-bold text-stone-800 group-hover:text-amber-700 transition-colors">
+                            {study.title}
+                          </h2>
+                          {/* Price/Free Badge - Next to Title */}
+                          {study.is_free ? (
+                            <Badge className="bg-emerald-500 text-white hover:bg-emerald-500 text-sm font-bold px-3 py-1 shrink-0">
+                              GRATUITO
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-amber-600 text-white hover:bg-amber-600 text-sm font-bold px-3 py-1 shrink-0">
+                              {formatPrice(study.price || 0)}
+                            </Badge>
+                          )}
+                        </div>
                         
                         {/* Subtitle */}
                         {study.subtitle && (
