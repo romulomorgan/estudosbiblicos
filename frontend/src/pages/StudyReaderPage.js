@@ -43,7 +43,7 @@ const StudyReaderPage = () => {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
-  const [activeTab, setActiveTab] = useState('content'); // content, audio, notes
+  const [activeTab, setActiveTab] = useState('content'); // content, audio, notes, quiz
   const [newNote, setNewNote] = useState('');
   const [savingNote, setSavingNote] = useState(false);
   const [fontSize, setFontSize] = useState('medium');
@@ -51,6 +51,11 @@ const StudyReaderPage = () => {
   
   // Floating notes panel state
   const [showNotesPanel, setShowNotesPanel] = useState(false);
+  
+  // Quiz state
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizScore, setQuizScore] = useState(null);
 
   useEffect(() => {
     fetchStudy();
