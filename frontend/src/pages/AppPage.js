@@ -171,6 +171,44 @@ const AppPage = () => {
           ))}
         </div>
 
+        {/* Devotional Card */}
+        {devotional && devotional.is_active && (
+          <Card className="mb-12 border-rose-200 bg-gradient-to-br from-rose-50 to-amber-50">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-3 text-rose-800">
+                <div className="w-10 h-10 rounded-xl bg-rose-200 flex items-center justify-center">
+                  <BookHeart className="h-5 w-5 text-rose-700" />
+                </div>
+                Devocional do Dia
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {devotional.title && (
+                <h3 className="text-xl font-bold text-stone-800">
+                  {devotional.title}
+                </h3>
+              )}
+
+              {devotional.bible_verse && (
+                <blockquote className="italic text-stone-600 border-l-4 border-rose-300 pl-4 leading-relaxed">
+                  "{devotional.bible_verse}"
+                  {devotional.bible_reference && (
+                    <span className="block text-sm font-semibold text-rose-600 mt-2 not-italic">
+                      — {devotional.bible_reference}
+                    </span>
+                  )}
+                </blockquote>
+              )}
+
+              {devotional.content && (
+                <p className="text-stone-700 leading-relaxed whitespace-pre-wrap">
+                  {devotional.content}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Suggestion Box */}
         <Card className="mb-12 border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50">
           <CardHeader className="pb-2">
