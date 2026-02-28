@@ -135,12 +135,16 @@ const AdminPage = () => {
   const [savingBanner, setSavingBanner] = useState(false);
   const [uploadingBannerImage, setUploadingBannerImage] = useState(false);
 
+  // Suggestions state
+  const [suggestions, setSuggestions] = useState([]);
+
   useEffect(() => {
     fetchData();
     fetchPixSettings();
     fetchWhatsappSettings();
     fetchCoupons();
     fetchBannerSettings();
+    fetchSuggestions();
   }, []);
 
   const fetchCoupons = async () => {
