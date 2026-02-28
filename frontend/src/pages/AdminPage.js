@@ -1598,46 +1598,116 @@ const AdminPage = () => {
               )}
             </div>
 
-            <div className="space-y-2">
-              <Label>Áudio do Estudo (opcional)</Label>
-              {editingStudy && (
-                <div className="space-y-3">
-                  {studyForm.audio_url ? (
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                        <Music className="h-5 w-5 text-green-600" />
-                        <span className="text-sm text-green-700 flex-1">Áudio anexado</span>
-                        <audio 
-                          src={getImageUrl(studyForm.audio_url)} 
-                          controls 
-                          className="h-8"
-                        />
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteAudio(editingStudy.id)}
-                          className="text-destructive"
-                          title="Remover áudio"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                      {/* Option to replace audio */}
-                      <div className="relative">
-                        <input
-                          type="file"
-                          accept="audio/*"
-                          onChange={(e) => handleUploadAudio(editingStudy.id, e.target.files?.[0])}
-                          className="hidden"
-                          id="audio-replace-form"
-                          disabled={uploadingAudio}
-                        />
-                        <label htmlFor="audio-replace-form">
-                          <div className={`flex items-center justify-center gap-2 h-12 border-2 border-dashed rounded-xl cursor-pointer transition-colors text-sm ${
-                            uploadingAudio 
-                              ? 'bg-muted cursor-not-allowed' 
-                              : 'hover:bg-muted/50 hover:border-amber-500'
-                          }`}>
+            <div className="space-y-4 p-4 border rounded-xl bg-muted/30">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <Label className="text-base font-semibold">Áudio do Estudo</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Habilite para exibir o player de áudio na página do estudo
+                  </p>
+                </div>
+                <Switch
+                  checked={studyForm.audio_enabled}
+                  onCheckedChange={(checked) => setStudyForm({ ...studyForm, audio_enabled: checked })}
+                  data-testid="audio-enabled-switch"
+                />
+              </div>
+              
+              {studyForm.audio_enabled && (
+                <div className="space-y-3 pt-2 border-t">
+                  <Label className="text-sm">Arquivo de Áudio</Label>
+                  {editingStudy ? (
+                    <>
+                      {studyForm.audio_url ? (
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                            <Music className="h-5 w-5 text-green-600" />
+                            <span className="text-sm text-green-700 flex-1">Áudio anexado</span>
+                            <audio 
+                              src={getImageUrl(studyForm.audio_url)} 
+                              controls 
+                              className="h-8"
+                            />
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteAudio(editingStudy.id)}
+                              className="text-destructive"
+                              title="Remover áudio"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          {/* Option to replace audio */}
+                          <div className="relative">
+                            <input
+                              type="file"
+                              accept="audio/*"
+                              onChange={(e) => handleUploadAudio(editingStudy.id, e.target.files?.[0])}
+                              className="hidden"
+                              id="audio-replace-form"
+                              disabled={uploadingAudio}
+                            />
+                            <label htmlFor="audio-replace-form">
+                              <div className={`flex items-center justify-center gap-2 h-12 border-2 border-dashed rounded-xl cursor-pointer transition-colors text-sm ${
+                                uploadingAudio 
+                                  ? 'bg-muted cursor-not-allowed' 
+                                  : 'hover:bg-muted/50 hover:border-amber-500'
+                              }`}>
+                                {uploadingAudio ? (
+                                  <>
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    Enviando áudio...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Upload className="h-4 w-4" />
+                                    Clique aqui para trocar o áudio
+                                  </>
+                                )}
+                              </div>
+                            </label>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="relative">
+                          <input
+                            type="file"
+                            accept="audio/*"
+                            onChange={(e) => handleUploadAudio(editingStudy.id, e.target.files?.[0])}
+                            className="hidden"
+                            id="audio-upload-form"
+                            disabled={uploadingAudio}
+                          />
+                          <label htmlFor="audio-upload-form">
+                            <div className={`flex items-center justify-center gap-2 h-14 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
+                              uploadingAudio 
+                                ? 'bg-muted cursor-not-allowed' 
+                                : 'hover:bg-muted/50 hover:border-primary'
+                            }`}>
+                              {uploadingAudio ? (
+                                <>
+                                  <Loader2 className="h-5 w-5 animate-spin" />
+                                  Enviando áudio...
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="h-5 w-5" />
+                                  Clique para enviar arquivo de áudio (MP3, WAV, OGG, M4A)
+                                </>
+                              )}
+                            </div>
+                          </label>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-sm text-amber-600 bg-amber-50 p-3 rounded-lg">
+                      Salve o estudo primeiro, depois adicione o áudio.
+                    </p>
+                  )}
+                </div>
+              )}
                             {uploadingAudio ? (
                               <>
                                 <Loader2 className="h-4 w-4 animate-spin" />
