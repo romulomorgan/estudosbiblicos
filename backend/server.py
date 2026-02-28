@@ -59,6 +59,8 @@ PIX_DIR = UPLOAD_BASE / "pix"
 PIX_DIR.mkdir(parents=True, exist_ok=True)
 AUDIO_DIR = UPLOAD_BASE / "audio"
 AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+BANNER_DIR = UPLOAD_BASE / "banners"
+BANNER_DIR.mkdir(parents=True, exist_ok=True)
 
 # Admin credentials from ENV
 ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@estudobiblico.com')
