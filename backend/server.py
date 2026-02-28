@@ -808,6 +808,114 @@ async def get_whatsapp_info():
         "whatsapp_message": settings.get("whatsapp_message", "Olá! Gostaria de saber mais sobre os estudos bíblicos.")
     }
 
+# ========== CAMPAIGN BANNER ROUTES ==========
+
+@api_router.get("/admin/campaign-banner")
+async def get_campaign_banner(user: dict = Depends(get_admin_user)):
+    banner = await db.settings.find_one({"type": "campaign_banner"}, {"_id": 0})
+    if not banner:
+        return {
+            "is_active": False,
+            "title": "",
+            "description": "",
+            "image_url": None,
+            "link_url": ""
+        }
+    return banner
+
+@api_router.put("/admin/campaign-banner")
+async def update_campaign_banner(banner_data: CampaignBannerUpdate, user: dict = Depends(get_admin_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    
+    # Get existing banner to preserve image_url
+    existing = await db.settings.find_one({"type": "campaign_banner"})
+    image_url = existing.get("image_url") if existing else None
+    
+    await db.settings.update_one(
+        {"type": "campaign_banner"},
+        {"$set": {
+            "type": "campaign_banner",
+            "is_active": banner_data.is_active,
+            "title": banner_data.title or "",
+            "description": banner_data.description or "",
+            "link_url": banner_data.link_url or "",
+            "image_url": image_url,
+            "updated_at": now
+        }},
+        upsert=True
+    )
+    
+    return {"message": "Banner de campanha atualizado com sucesso"}
+
+@api_router.post("/admin/campaign-banner/upload-image")
+async def upload_campaign_banner_image(
+    image: UploadFile = File(...),
+    user: dict = Depends(get_admin_user)
+):
+    # Validate file type
+    allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
+    if image.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Formato não suportado. Use JPG, PNG ou WebP.")
+    
+    # Generate unique filename
+    ext = image.filename.split('.')[-1] if '.' in image.filename else 'jpg'
+    filename = f"campaign_banner_{uuid.uuid4().hex[:8]}.{ext}"
+    filepath = BANNER_DIR / filename
+    
+    # Delete old banner image if exists
+    existing = await db.settings.find_one({"type": "campaign_banner"})
+    if existing and existing.get("image_url"):
+        old_path = Path("/app/frontend/public") / existing["image_url"].lstrip('/')
+        if old_path.exists():
+            old_path.unlink()
+    
+    # Save new image
+    with open(filepath, "wb") as f:
+        content = await image.read()
+        f.write(content)
+    
+    image_url = f"/uploads/banners/{filename}"
+    
+    # Update database
+    now = datetime.now(timezone.utc).isoformat()
+    await db.settings.update_one(
+        {"type": "campaign_banner"},
+        {"$set": {
+            "type": "campaign_banner",
+            "image_url": image_url,
+            "updated_at": now
+        }},
+        upsert=True
+    )
+    
+    return {"image_url": image_url}
+
+@api_router.delete("/admin/campaign-banner/image")
+async def delete_campaign_banner_image(user: dict = Depends(get_admin_user)):
+    existing = await db.settings.find_one({"type": "campaign_banner"})
+    
+    if existing and existing.get("image_url"):
+        old_path = Path("/app/frontend/public") / existing["image_url"].lstrip('/')
+        if old_path.exists():
+            old_path.unlink()
+    
+    await db.settings.update_one(
+        {"type": "campaign_banner"},
+        {"$set": {"image_url": None}}
+    )
+    
+    return {"message": "Imagem do banner removida"}
+
+# Public endpoint to get campaign banner
+@api_router.get("/campaign-banner")
+async def get_public_campaign_banner():
+    banner = await db.settings.find_one({"type": "campaign_banner"}, {"_id": 0})
+    if not banner or not banner.get("is_active"):
+        return {
+            "is_active": False
+        }
+    return banner
+
 # ========== COUPONS ROUTES ==========
 
 @api_router.get("/admin/coupons")
