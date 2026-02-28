@@ -606,7 +606,7 @@ const StudyReaderPage = () => {
                 
                 <p className="text-lg text-stone-600 mb-8 max-w-md mx-auto">
                   Adquira este estudo para ter acesso completo ao conteúdo, 
-                  {study.audio_url && ' áudio,'} anotações e download.
+                  {study.audio_enabled && study.audio_url && ' áudio,'} anotações e download.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
