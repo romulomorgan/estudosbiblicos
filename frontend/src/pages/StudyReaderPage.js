@@ -59,6 +59,7 @@ const StudyReaderPage = () => {
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(null);
+  const [quizResults, setQuizResults] = useState({}); // Track which answers are correct
 
   useEffect(() => {
     fetchStudy();
