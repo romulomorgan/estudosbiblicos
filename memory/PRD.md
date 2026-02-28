@@ -80,6 +80,8 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 - [x] Badge de preço movido para fora da imagem de capa na biblioteca
 - [x] Botão "Copiar Conteúdo" no formulário de estudo admin
 - [x] **Sistema de Banner de Campanha**: Admin pode criar banners promocionais com imagem, título, descrição e link que aparecem na página de leitura dos estudos
+- [x] Corrigido erro do Sonner (toast) - removida dependência do next-themes
+- [x] **Sistema de Sugestões**: Usuários podem enviar sugestões de temas para novos estudos. Admin visualiza todas as sugestões com nome, email, data e pode marcar como lida ou excluir
 
 ### Anteriormente
 - [x] UI/UX otimizada (tipografia, botões, espaçamento)
