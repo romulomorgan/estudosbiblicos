@@ -1265,6 +1265,148 @@ const AdminPage = () => {
             </Card>
           </TabsContent>
 
+          {/* Devotional Tab */}
+          <TabsContent value="devotional">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <BookHeart className="h-5 w-5 text-rose-600" />
+                  Devocional do Dia
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-sm text-muted-foreground">
+                  Configure o devocional que aparecerá na página inicial e na área do usuário.
+                  Cole o texto, habilite e ele ficará visível para todos.
+                </p>
+
+                {/* Enable/Disable Toggle */}
+                <div className="flex items-center justify-between p-4 border rounded-xl bg-muted/30">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      devotionalSettings.is_active ? 'bg-rose-100' : 'bg-stone-100'
+                    }`}>
+                      <BookHeart className={`h-5 w-5 ${
+                        devotionalSettings.is_active ? 'text-rose-600' : 'text-stone-400'
+                      }`} />
+                    </div>
+                    <div>
+                      <p className="font-medium">
+                        {devotionalSettings.is_active ? 'Devocional Ativo' : 'Devocional Desativado'}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {devotionalSettings.is_active 
+                          ? 'O devocional está aparecendo para todos' 
+                          : 'Ative para exibir o devocional'}
+                      </p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={devotionalSettings.is_active}
+                    onCheckedChange={(checked) => setDevotionalSettings(prev => ({ ...prev, is_active: checked }))}
+                    data-testid="devotional-active-switch"
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Título do Devocional</Label>
+                    <Input
+                      value={devotionalSettings.title}
+                      onChange={(e) => setDevotionalSettings(prev => ({ ...prev, title: e.target.value }))}
+                      placeholder="Ex: A Paz que Excede Todo Entendimento"
+                      data-testid="devotional-title-input"
+                    />
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Versículo Bíblico</Label>
+                      <Textarea
+                        value={devotionalSettings.bible_verse}
+                        onChange={(e) => setDevotionalSettings(prev => ({ ...prev, bible_verse: e.target.value }))}
+                        placeholder="Ex: E a paz de Deus, que excede todo o entendimento, guardará os vossos corações..."
+                        className="min-h-20"
+                        data-testid="devotional-verse-input"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Referência</Label>
+                      <Input
+                        value={devotionalSettings.bible_reference}
+                        onChange={(e) => setDevotionalSettings(prev => ({ ...prev, bible_reference: e.target.value }))}
+                        placeholder="Ex: Filipenses 4:7"
+                        data-testid="devotional-reference-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Reflexão / Mensagem</Label>
+                    <Textarea
+                      value={devotionalSettings.content}
+                      onChange={(e) => setDevotionalSettings(prev => ({ ...prev, content: e.target.value }))}
+                      placeholder="Cole aqui a reflexão do devocional..."
+                      className="min-h-32"
+                      data-testid="devotional-content-input"
+                    />
+                  </div>
+
+                  <Button
+                    onClick={handleSaveDevotional}
+                    disabled={savingDevotional}
+                    className="w-full"
+                    data-testid="save-devotional-btn"
+                  >
+                    {savingDevotional ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Salvando...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Salvar Devocional
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                {/* Preview */}
+                {(devotionalSettings.title || devotionalSettings.content || devotionalSettings.bible_verse) && (
+                  <div className="mt-6 p-4 bg-rose-50 rounded-xl border border-rose-200">
+                    <h4 className="font-medium mb-3 flex items-center gap-2 text-rose-800">
+                      <Eye className="h-4 w-4" />
+                      Prévia do Devocional
+                    </h4>
+                    <div className="bg-white rounded-xl p-6 border border-rose-200">
+                      {devotionalSettings.title && (
+                        <h5 className="font-bold text-xl text-rose-800 mb-3">
+                          {devotionalSettings.title}
+                        </h5>
+                      )}
+                      {devotionalSettings.bible_verse && (
+                        <blockquote className="italic text-stone-600 border-l-4 border-rose-300 pl-4 mb-3">
+                          "{devotionalSettings.bible_verse}"
+                          {devotionalSettings.bible_reference && (
+                            <span className="block text-sm font-semibold text-rose-600 mt-1">
+                              — {devotionalSettings.bible_reference}
+                            </span>
+                          )}
+                        </blockquote>
+                      )}
+                      {devotionalSettings.content && (
+                        <p className="text-stone-700 whitespace-pre-wrap">
+                          {devotionalSettings.content}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Campaign Banner Tab */}
           <TabsContent value="banner">
             <Card>
