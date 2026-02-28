@@ -887,21 +887,24 @@ const AdminPage = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="studies" className="space-y-6">
-          <TabsList className="grid w-full max-w-5xl grid-cols-8">
+          <TabsList className="grid w-full max-w-5xl grid-cols-9 text-xs">
             <TabsTrigger value="studies" data-testid="admin-tab-studies">
               Estudos
             </TabsTrigger>
             <TabsTrigger value="payments" data-testid="admin-tab-payments">
               Pagamentos
               {pendingPayments.length > 0 && (
-                <Badge className="ml-2 bg-yellow-500">{pendingPayments.length}</Badge>
+                <Badge className="ml-1 bg-yellow-500 text-xs px-1">{pendingPayments.length}</Badge>
               )}
             </TabsTrigger>
             <TabsTrigger value="suggestions" data-testid="admin-tab-suggestions">
               Sugestões
               {suggestions.filter(s => !s.is_read).length > 0 && (
-                <Badge className="ml-2 bg-amber-500">{suggestions.filter(s => !s.is_read).length}</Badge>
+                <Badge className="ml-1 bg-amber-500 text-xs px-1">{suggestions.filter(s => !s.is_read).length}</Badge>
               )}
+            </TabsTrigger>
+            <TabsTrigger value="devotional" data-testid="admin-tab-devotional">
+              Devocional
             </TabsTrigger>
             <TabsTrigger value="banner" data-testid="admin-tab-banner">
               Banner
