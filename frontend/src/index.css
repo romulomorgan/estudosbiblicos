@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,32 +6,33 @@
 
 @layer base {
     :root {
-        --background: 45 33% 98%;
-        --foreground: 0 0% 10%;
+        /* Alto contraste - cores mais fortes */
+        --background: 40 30% 97%;
+        --foreground: 20 10% 8%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 10%;
+        --card-foreground: 20 10% 8%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 10%;
-        --primary: 167 33% 27%;
+        --popover-foreground: 20 10% 8%;
+        --primary: 26 90% 37%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 29 45% 64%;
-        --secondary-foreground: 0 0% 10%;
-        --muted: 45 20% 95%;
-        --muted-foreground: 0 0% 32%;
-        --accent: 45 20% 95%;
-        --accent-foreground: 0 0% 10%;
-        --destructive: 0 72% 42%;
+        --secondary: 35 80% 52%;
+        --secondary-foreground: 20 10% 8%;
+        --muted: 40 25% 93%;
+        --muted-foreground: 20 10% 35%;
+        --accent: 35 50% 90%;
+        --accent-foreground: 20 10% 8%;
+        --destructive: 0 75% 45%;
         --destructive-foreground: 0 0% 100%;
-        --success: 142 72% 29%;
+        --success: 142 70% 35%;
         --success-foreground: 0 0% 100%;
-        --border: 0 0% 90%;
-        --input: 0 0% 90%;
-        --ring: 167 33% 27%;
-        --radius: 0.75rem;
-        --chart-1: 167 33% 27%;
-        --chart-2: 29 45% 64%;
-        --chart-3: 142 72% 29%;
-        --chart-4: 0 72% 42%;
+        --border: 30 15% 85%;
+        --input: 30 15% 88%;
+        --ring: 26 90% 37%;
+        --radius: 1rem;
+        --chart-1: 26 90% 37%;
+        --chart-2: 35 80% 52%;
+        --chart-3: 142 70% 35%;
+        --chart-4: 0 75% 45%;
         --chart-5: 220 70% 50%;
     }
 }
@@ -43,25 +44,54 @@
     
     html {
         scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
     }
     
     body {
         @apply bg-background text-foreground antialiased;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         font-size: 18px;
-        line-height: 1.8;
+        line-height: 1.75;
+        letter-spacing: 0.01em;
     }
     
     h1, h2, h3, h4, h5, h6 {
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        @apply font-semibold tracking-tight;
+        @apply font-bold tracking-tight text-foreground;
+    }
+    
+    /* Tipografia grande e legível */
+    h1 {
+        @apply text-3xl sm:text-4xl md:text-5xl leading-tight;
+    }
+    
+    h2 {
+        @apply text-2xl sm:text-3xl md:text-4xl leading-tight;
+    }
+    
+    h3 {
+        @apply text-xl sm:text-2xl leading-snug;
+    }
+    
+    p {
+        @apply text-base sm:text-lg leading-relaxed;
+    }
+    
+    /* Links com alto contraste */
+    a {
+        @apply transition-colors duration-200;
+    }
+    
+    /* Inputs maiores e mais acessíveis */
+    input, textarea, select {
+        @apply text-base sm:text-lg;
     }
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - mais visível */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
 }
 
 ::-webkit-scrollbar-track {
@@ -69,21 +99,21 @@
 }
 
 ::-webkit-scrollbar-thumb {
-    @apply bg-border rounded-full;
+    @apply bg-primary/30 rounded-full;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
+    @apply bg-primary/50;
 }
 
-/* Focus styles for accessibility */
+/* Focus styles para acessibilidade - mais visível */
 *:focus-visible {
-    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
+    @apply outline-none ring-3 ring-primary ring-offset-2 ring-offset-background;
 }
 
-/* Button hover effects */
+/* Botões com hover suave */
 .btn-hover-lift {
-    @apply transition-all duration-200;
+    @apply transition-all duration-200 ease-out;
 }
 
 .btn-hover-lift:hover {
@@ -97,7 +127,7 @@
 
 /* Card hover effects */
 .card-hover {
-    @apply transition-all duration-300;
+    @apply transition-all duration-300 ease-out;
 }
 
 .card-hover:hover {
@@ -105,119 +135,115 @@
     @apply shadow-xl;
 }
 
-/* Paper texture overlay */
-.paper-texture {
-    position: relative;
-}
-
-.paper-texture::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.02;
-    pointer-events: none;
-    z-index: 1;
-}
-
-/* Reading content styles */
+/* Reading content styles - maior e mais legível */
 .reading-content {
     @apply max-w-3xl mx-auto;
 }
 
 .reading-content h1 {
-    @apply text-3xl md:text-4xl font-bold mb-6 mt-8;
+    @apply text-3xl sm:text-4xl font-bold mb-8 mt-10 text-stone-900;
 }
 
 .reading-content h2 {
-    @apply text-2xl md:text-3xl font-semibold mb-4 mt-8;
+    @apply text-2xl sm:text-3xl font-bold mb-6 mt-10 text-stone-800;
 }
 
 .reading-content h3 {
-    @apply text-xl md:text-2xl font-semibold mb-3 mt-6;
+    @apply text-xl sm:text-2xl font-semibold mb-4 mt-8 text-stone-800;
 }
 
 .reading-content p {
-    @apply mb-4 leading-relaxed;
+    @apply mb-6 text-lg sm:text-xl leading-relaxed text-stone-700;
 }
 
 .reading-content ul, .reading-content ol {
-    @apply mb-4 pl-6;
+    @apply mb-6 pl-6 space-y-3;
 }
 
 .reading-content li {
-    @apply mb-2;
+    @apply text-lg sm:text-xl text-stone-700;
 }
 
 .reading-content blockquote {
-    @apply border-l-4 border-primary/30 pl-4 py-2 my-4 italic bg-muted/50 rounded-r-lg;
+    @apply border-l-4 border-primary pl-6 py-4 my-8 bg-amber-50 rounded-r-xl text-lg sm:text-xl italic text-stone-600;
 }
 
 .reading-content strong {
-    @apply font-semibold text-foreground;
+    @apply font-bold text-stone-900;
 }
 
-/* Font size adjustments */
-.font-size-small .reading-content {
-    font-size: 16px;
-}
-
-.font-size-medium .reading-content {
+/* Font size adjustments - tamanhos maiores */
+.font-size-small .reading-content p,
+.font-size-small .reading-content li {
     font-size: 18px;
 }
 
-.font-size-large .reading-content {
+.font-size-medium .reading-content p,
+.font-size-medium .reading-content li {
     font-size: 20px;
 }
 
-.font-size-xlarge .reading-content {
+.font-size-large .reading-content p,
+.font-size-large .reading-content li {
     font-size: 22px;
-}
-
-/* Audio player styles */
-.audio-player-container {
-    @apply fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t shadow-lg;
-}
-
-/* Free badge animation */
-@keyframes badge-pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.8;
-    }
-}
-
-.free-badge {
-    animation: badge-pulse 2s ease-in-out infinite;
 }
 
 /* Loading skeleton */
 .skeleton {
-    @apply animate-pulse bg-muted rounded;
+    @apply animate-pulse bg-muted rounded-xl;
 }
 
-/* Smooth page transitions */
-.page-transition-enter {
-    opacity: 0;
-    transform: translateY(10px);
-}
-
-.page-transition-enter-active {
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity 300ms, transform 300ms;
-}
-
-/* WhatsApp button */
+/* WhatsApp button - maior e mais visível */
 .whatsapp-btn {
-    @apply fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-green-500 text-white flex items-center justify-center shadow-lg;
+    @apply fixed bottom-6 right-6 z-40 w-16 h-16 rounded-full bg-green-500 text-white flex items-center justify-center shadow-xl;
     transition: all 0.3s ease;
 }
 
 .whatsapp-btn:hover {
     @apply bg-green-600 scale-110;
+}
+
+/* Mobile-first touch targets */
+@media (max-width: 640px) {
+    button, 
+    a, 
+    input[type="submit"],
+    input[type="button"] {
+        min-height: 48px;
+    }
+}
+
+/* Espaçamento confortável em containers */
+.container-comfortable {
+    @apply px-4 sm:px-6 lg:px-8;
+}
+
+/* Cards com bordas suaves */
+.card-elegant {
+    @apply bg-white rounded-2xl border border-stone-200 shadow-sm;
+}
+
+/* Badges com alto contraste */
+.badge-success {
+    @apply bg-emerald-100 text-emerald-800 font-semibold;
+}
+
+.badge-warning {
+    @apply bg-amber-100 text-amber-800 font-semibold;
+}
+
+.badge-info {
+    @apply bg-blue-100 text-blue-800 font-semibold;
+}
+
+/* Animações suaves */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
 }
 
 /* Debug wrapper */
