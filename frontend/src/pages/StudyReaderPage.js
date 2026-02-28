@@ -491,70 +491,91 @@ const StudyReaderPage = () => {
   // Check if quiz should be available
   const canAccessQuiz = hasAccess && study.quiz_enabled && study.quiz_questions?.length > 0;
   
-  // Submit quiz and calculate score
+  // Parse quiz questions from text format to structured format
+  // Input: "1. Pergunta?\nA) Opção A\nB) Opção B\nC) Opção C\nD) Opção D"
+  const parseQuizQuestions = () => {
+    if (!study?.quiz_questions) return [];
+    
+    const questionsText = Array.isArray(study.quiz_questions) 
+      ? study.quiz_questions.join('\n') 
+      : study.quiz_questions;
+    
+    const questions = [];
+    const lines = questionsText.split('\n').map(l => l.trim()).filter(l => l);
+    
+    let currentQuestion = null;
+    
+    lines.forEach(line => {
+      // Check if it's a question (starts with number and .)
+      const questionMatch = line.match(/^(\d+)\.\s*(.+)/);
+      if (questionMatch) {
+        if (currentQuestion) {
+          questions.push(currentQuestion);
+        }
+        currentQuestion = {
+          number: parseInt(questionMatch[1]),
+          text: questionMatch[2],
+          options: {}
+        };
+      } 
+      // Check if it's an option (starts with A), B), C), D) or A., B., C., D.)
+      else if (currentQuestion) {
+        const optionMatch = line.match(/^([A-D])[\)\.]?\s*(.+)/i);
+        if (optionMatch) {
+          currentQuestion.options[optionMatch[1].toUpperCase()] = optionMatch[2];
+        }
+      }
+    });
+    
+    if (currentQuestion) {
+      questions.push(currentQuestion);
+    }
+    
+    return questions;
+  };
+  
+  // Parse gabarito from text format
+  // Input: "1 – C\n2 – B\n3 – D"
+  const parseGabarito = () => {
+    if (!study?.quiz_answers) return {};
+    
+    const answersText = Array.isArray(study.quiz_answers) 
+      ? study.quiz_answers.join('\n') 
+      : study.quiz_answers;
+    
+    const gabarito = {};
+    const lines = answersText.split('\n').map(l => l.trim()).filter(l => l);
+    
+    lines.forEach(line => {
+      // Match format: "1 – C" or "1 - C" or "1-C" or "1. C"
+      const match = line.match(/^(\d+)\s*[–\-\.]\s*([A-D])/i);
+      if (match) {
+        gabarito[parseInt(match[1])] = match[2].toUpperCase();
+      }
+    });
+    
+    return gabarito;
+  };
+
+  // Submit quiz and calculate score (multiple choice)
   const handleSubmitQuiz = () => {
-    if (!study.quiz_questions || !study.quiz_answers) return;
+    const questions = parseQuizQuestions();
+    const gabarito = parseGabarito();
+    
+    if (questions.length === 0) return;
     
     let correctCount = 0;
-    const totalQuestions = study.quiz_questions.length;
     const results = {};
     
-    // Função para normalizar texto (remover acentos, pontuação, etc)
-    const normalizeText = (text) => {
-      return text
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '') // Remove acentos
-        .replace(/[^\w\s]/g, '') // Remove pontuação
-        .replace(/\s+/g, ' ')
-        .trim();
-    };
-    
-    // Função para extrair palavras-chave (palavras com mais de 3 letras)
-    const getKeywords = (text) => {
-      const normalized = normalizeText(text);
-      return normalized.split(' ').filter(word => word.length > 3);
-    };
-    
-    study.quiz_questions.forEach((_, index) => {
-      const userAnswer = quizAnswers[index] || '';
-      const correctAnswer = study.quiz_answers[index] || '';
+    questions.forEach((question) => {
+      const userAnswer = quizAnswers[question.number]?.toUpperCase();
+      const correctAnswer = gabarito[question.number];
       
-      if (!userAnswer.trim()) {
-        results[index] = { correct: false, reason: 'não respondida' };
-        return;
-      }
-      
-      const userKeywords = getKeywords(userAnswer);
-      const correctKeywords = getKeywords(correctAnswer);
-      
-      if (correctKeywords.length === 0) {
-        results[index] = { correct: true, reason: 'respondida' };
-        correctCount++;
-        return;
-      }
-      
-      // Conta quantas palavras-chave do gabarito aparecem na resposta do usuário
-      let matchCount = 0;
-      correctKeywords.forEach(keyword => {
-        if (userKeywords.some(userWord => 
-          userWord.includes(keyword) || keyword.includes(userWord) ||
-          // Verifica similaridade básica (permite pequenas diferenças)
-          (userWord.length > 4 && keyword.length > 4 && 
-           (userWord.startsWith(keyword.substring(0, 4)) || keyword.startsWith(userWord.substring(0, 4))))
-        )) {
-          matchCount++;
-        }
-      });
-      
-      // Considera correto se acertou pelo menos 40% das palavras-chave
-      const matchPercentage = matchCount / correctKeywords.length;
-      const isCorrect = matchPercentage >= 0.4;
-      
-      results[index] = { 
-        correct: isCorrect, 
-        matchPercentage: Math.round(matchPercentage * 100),
-        reason: isCorrect ? 'correta' : 'parcialmente incorreta'
+      const isCorrect = userAnswer === correctAnswer;
+      results[question.number] = {
+        correct: isCorrect,
+        userAnswer: userAnswer || null,
+        correctAnswer: correctAnswer
       };
       
       if (isCorrect) {
@@ -562,7 +583,7 @@ const StudyReaderPage = () => {
       }
     });
     
-    const score = Math.round((correctCount / totalQuestions) * 100);
+    const score = Math.round((correctCount / questions.length) * 100);
     setQuizResults(results);
     setQuizScore(score);
     setQuizSubmitted(true);
