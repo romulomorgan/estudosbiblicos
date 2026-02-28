@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { WhatsAppButton } from '../components/WhatsAppButton';
@@ -15,7 +15,8 @@ import {
   Lightbulb, 
   Send, 
   Loader2,
-  CheckCircle
+  CheckCircle,
+  BookHeart
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -30,6 +31,24 @@ const AppPage = () => {
   const [sendingSuggestion, setSendingSuggestion] = useState(false);
   const [suggestionSent, setSuggestionSent] = useState(false);
   const maxChars = 500;
+
+  // Devotional state
+  const [devotional, setDevotional] = useState(null);
+
+  useEffect(() => {
+    fetchDevotional();
+  }, []);
+
+  const fetchDevotional = async () => {
+    try {
+      const response = await axios.get(`${API}/devotional`);
+      if (response.data.is_active) {
+        setDevotional(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching devotional:', error);
+    }
+  };
 
   const handleLogout = () => {
     logout();
