@@ -1140,6 +1140,35 @@ const StudyReaderPage = () => {
                       <p className="text-sm text-stone-500 mt-2">
                         Você acertou {Object.values(quizResults).filter(r => r.correct).length} de {parseQuizQuestions().length} questões
                       </p>
+                      
+                      {/* Certificate Button - only for paid studies with score >= 60% */}
+                      {canGetCertificate && (
+                        <div className="mt-6 pt-6 border-t border-stone-200">
+                          <div className="bg-gradient-to-r from-amber-100 to-yellow-100 p-4 rounded-xl border border-amber-300">
+                            <p className="text-amber-800 font-semibold mb-3">
+                              🎉 Parabéns! Você pode baixar seu certificado!
+                            </p>
+                            <Button
+                              onClick={handleDownloadCertificate}
+                              disabled={downloadingCertificate}
+                              className="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white px-6 py-3 h-auto rounded-xl shadow-lg"
+                              data-testid="download-certificate-btn"
+                            >
+                              {downloadingCertificate ? (
+                                <>
+                                  <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                                  Gerando certificado...
+                                </>
+                              ) : (
+                                <>
+                                  <Award className="h-5 w-5 mr-2" />
+                                  Baixar Certificado em PDF
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                   
