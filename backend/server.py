@@ -615,6 +615,14 @@ class WhatsAppSettingsUpdate(BaseModel):
     whatsapp_number: str
     whatsapp_message: Optional[str] = None
 
+# ========== CAMPAIGN BANNER MODELS ==========
+
+class CampaignBannerUpdate(BaseModel):
+    is_active: bool = False
+    title: Optional[str] = None
+    description: Optional[str] = None
+    link_url: Optional[str] = None
+
 # ========== COUPON MODELS ==========
 
 class CouponCreate(BaseModel):
