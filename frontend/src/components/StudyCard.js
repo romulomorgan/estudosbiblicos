@@ -121,7 +121,7 @@ export const StudyCard = ({ study, hasAccess = false, isPurchased = false, pendi
         )}
         
         {/* Action Button */}
-        <Link to={realAccess ? `/estudo/${id}` : `/pagamento/${id}`}>
+        <Link to={realAccess ? `/estudo/${id}` : `/comprar/${id}`}>
           <Button 
             className="rounded-full px-5 btn-hover-lift"
             variant={realAccess ? "default" : "outline"}
