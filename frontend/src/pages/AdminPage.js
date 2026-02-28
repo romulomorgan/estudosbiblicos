@@ -219,6 +219,7 @@ const AdminPage = () => {
         order: Number(studyForm.order),
         preview_text: studyForm.preview_text || null,
         audio_url: studyForm.audio_url || null,
+        audio_enabled: studyForm.audio_enabled || false,
         cover_image: studyForm.cover_image || null
       };
 
