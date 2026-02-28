@@ -634,6 +634,15 @@ class CampaignBannerUpdate(BaseModel):
     description: Optional[str] = None
     link_url: Optional[str] = None
 
+# ========== DEVOTIONAL MODELS ==========
+
+class DevotionalUpdate(BaseModel):
+    is_active: bool = False
+    title: Optional[str] = None
+    content: Optional[str] = None
+    bible_verse: Optional[str] = None
+    bible_reference: Optional[str] = None
+
 # ========== SUGGESTION MODELS ==========
 
 class SuggestionCreate(BaseModel):
