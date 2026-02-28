@@ -108,6 +108,7 @@ class StudyCreate(BaseModel):
     price: float = 0.0
     is_free: bool = False
     is_published: bool = True
+    featured_home: bool = False
     audio_url: Optional[str] = None
     audio_enabled: bool = False
     quiz_enabled: bool = False
@@ -125,6 +126,7 @@ class StudyUpdate(BaseModel):
     price: Optional[float] = None
     is_free: Optional[bool] = None
     is_published: Optional[bool] = None
+    featured_home: Optional[bool] = None
     audio_url: Optional[str] = None
     audio_enabled: Optional[bool] = None
     quiz_enabled: Optional[bool] = None
@@ -144,6 +146,7 @@ class StudyResponse(BaseModel):
     price: float
     is_free: bool
     is_published: bool = True
+    featured_home: bool = False
     audio_url: Optional[str] = None
     audio_enabled: bool = False
     quiz_enabled: bool = False
