@@ -1482,7 +1482,25 @@ const AdminPage = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Conteúdo *</Label>
+              <div className="flex items-center justify-between">
+                <Label>Conteúdo *</Label>
+                {studyForm.content && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      navigator.clipboard.writeText(studyForm.content);
+                      toast.success('Conteúdo copiado!');
+                    }}
+                    className="h-8 text-xs"
+                    data-testid="copy-content-btn"
+                  >
+                    <Copy className="h-3 w-3 mr-1" />
+                    Copiar Conteúdo
+                  </Button>
+                )}
+              </div>
               <Textarea
                 value={studyForm.content}
                 onChange={(e) => setStudyForm({ ...studyForm, content: e.target.value })}
