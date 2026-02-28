@@ -1052,7 +1052,7 @@ const StudyReaderPage = () => {
                         data-testid="submit-quiz-btn"
                       >
                         <CheckCircle className="h-5 w-5 mr-2" />
-                        Corrigir Teste
+                        Gerar Resultado
                       </Button>
                     </div>
                   )}
