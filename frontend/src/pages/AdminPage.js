@@ -1074,6 +1074,205 @@ const AdminPage = () => {
             </Card>
           </TabsContent>
 
+          {/* Campaign Banner Tab */}
+          <TabsContent value="banner">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Megaphone className="h-5 w-5 text-amber-600" />
+                  Banner de Campanha
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <p className="text-sm text-muted-foreground">
+                  Configure um banner promocional que aparecerá na página de leitura dos estudos. 
+                  Use para anunciar novos lançamentos ou promoções.
+                </p>
+
+                {/* Enable/Disable Toggle */}
+                <div className="flex items-center justify-between p-4 border rounded-xl bg-muted/30">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      bannerSettings.is_active ? 'bg-green-100' : 'bg-stone-100'
+                    }`}>
+                      <Megaphone className={`h-5 w-5 ${
+                        bannerSettings.is_active ? 'text-green-600' : 'text-stone-400'
+                      }`} />
+                    </div>
+                    <div>
+                      <p className="font-medium">
+                        {bannerSettings.is_active ? 'Banner Ativo' : 'Banner Desativado'}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {bannerSettings.is_active 
+                          ? 'O banner está aparecendo para todos os usuários' 
+                          : 'Ative para exibir o banner nos estudos'}
+                      </p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={bannerSettings.is_active}
+                    onCheckedChange={(checked) => setBannerSettings(prev => ({ ...prev, is_active: checked }))}
+                    data-testid="banner-active-switch"
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Left Column - Form */}
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label>Título do Banner</Label>
+                      <Input
+                        value={bannerSettings.title}
+                        onChange={(e) => setBannerSettings(prev => ({ ...prev, title: e.target.value }))}
+                        placeholder="Ex: Em Breve!"
+                        data-testid="banner-title-input"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Descrição / Mensagem</Label>
+                      <Textarea
+                        value={bannerSettings.description}
+                        onChange={(e) => setBannerSettings(prev => ({ ...prev, description: e.target.value }))}
+                        placeholder="Ex: Novo estudo sobre Apocalipse chegando em março!"
+                        className="min-h-24"
+                        data-testid="banner-description-input"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="flex items-center gap-2">
+                        <LinkIcon className="h-4 w-4" />
+                        Link (opcional)
+                      </Label>
+                      <Input
+                        value={bannerSettings.link_url}
+                        onChange={(e) => setBannerSettings(prev => ({ ...prev, link_url: e.target.value }))}
+                        placeholder="Ex: /biblioteca ou https://..."
+                        data-testid="banner-link-input"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Se preenchido, o banner será clicável
+                      </p>
+                    </div>
+
+                    <Button
+                      onClick={handleSaveBannerSettings}
+                      disabled={savingBanner}
+                      className="w-full"
+                      data-testid="save-banner-btn"
+                    >
+                      {savingBanner ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Salvando...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="h-4 w-4 mr-2" />
+                          Salvar Configurações
+                        </>
+                      )}
+                    </Button>
+                  </div>
+
+                  {/* Right Column - Image Upload */}
+                  <div className="space-y-4">
+                    <Label>Imagem do Banner</Label>
+                    {bannerSettings.image_url ? (
+                      <div className="space-y-3">
+                        <div className="relative rounded-xl overflow-hidden border-2 border-dashed border-primary/30 bg-white">
+                          <img 
+                            src={getImageUrl(bannerSettings.image_url)}
+                            alt="Banner de campanha"
+                            className="w-full h-auto object-contain"
+                          />
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={handleDeleteBannerImage}
+                          className="w-full text-destructive"
+                          data-testid="delete-banner-image-btn"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Remover Imagem
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="relative">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleUploadBannerImage(e.target.files?.[0])}
+                          className="hidden"
+                          id="banner-image-upload"
+                          disabled={uploadingBannerImage}
+                        />
+                        <label htmlFor="banner-image-upload">
+                          <div className={`flex flex-col items-center justify-center gap-3 h-48 border-2 border-dashed rounded-xl cursor-pointer transition-colors ${
+                            uploadingBannerImage 
+                              ? 'bg-muted cursor-not-allowed' 
+                              : 'hover:bg-muted/50 hover:border-primary'
+                          }`}>
+                            {uploadingBannerImage ? (
+                              <>
+                                <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground">Enviando...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Image className="h-12 w-12 text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground text-center px-4">
+                                  Clique para enviar a imagem do banner
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  JPG, PNG, WebP (até 10MB)
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </label>
+                      </div>
+                    )}
+                    <p className="text-xs text-muted-foreground text-center">
+                      Recomendado: imagem vertical ou quadrada para melhor visualização
+                    </p>
+                  </div>
+                </div>
+
+                {/* Preview */}
+                {(bannerSettings.title || bannerSettings.description || bannerSettings.image_url) && (
+                  <div className="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-200">
+                    <h4 className="font-medium mb-3 flex items-center gap-2 text-amber-800">
+                      <Eye className="h-4 w-4" />
+                      Prévia do Banner
+                    </h4>
+                    <div className="bg-white rounded-xl p-4 border border-amber-200 max-w-sm mx-auto">
+                      {bannerSettings.image_url && (
+                        <img 
+                          src={getImageUrl(bannerSettings.image_url)}
+                          alt="Preview"
+                          className="w-full h-auto rounded-lg mb-3"
+                        />
+                      )}
+                      {bannerSettings.title && (
+                        <h5 className="font-bold text-lg text-amber-800 mb-1">
+                          {bannerSettings.title}
+                        </h5>
+                      )}
+                      {bannerSettings.description && (
+                        <p className="text-sm text-stone-600">
+                          {bannerSettings.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           {/* Coupons Tab */}
           <TabsContent value="coupons">
             <Card>
