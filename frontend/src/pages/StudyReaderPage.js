@@ -574,8 +574,12 @@ const StudyReaderPage = () => {
     return gabarito;
   };
 
+  // State for certificate
+  const [canGetCertificate, setCanGetCertificate] = useState(false);
+  const [downloadingCertificate, setDownloadingCertificate] = useState(false);
+
   // Submit quiz and calculate score (multiple choice)
-  const handleSubmitQuiz = () => {
+  const handleSubmitQuiz = async () => {
     const questions = parseQuizQuestions();
     const gabarito = parseGabarito();
     
@@ -604,6 +608,49 @@ const StudyReaderPage = () => {
     setQuizResults(results);
     setQuizScore(score);
     setQuizSubmitted(true);
+
+    // Save quiz result to backend
+    try {
+      const formData = new FormData();
+      formData.append('score', score);
+      await axios.post(`${API}/quiz-results/${study.id}`, formData);
+      
+      // Check if can get certificate (score >= 60% AND paid study)
+      if (score >= 60 && !study.is_free) {
+        setCanGetCertificate(true);
+      }
+    } catch (error) {
+      console.error('Error saving quiz result:', error);
+    }
+  };
+
+  // Download certificate
+  const handleDownloadCertificate = async () => {
+    setDownloadingCertificate(true);
+    try {
+      const response = await axios.post(
+        `${API}/certificates/generate/${study.id}`,
+        {},
+        { responseType: 'blob' }
+      );
+      
+      // Create download link
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `certificado_${study.slug || study.id}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+      toast.success('Certificado baixado com sucesso!');
+    } catch (error) {
+      const message = error.response?.data?.detail || 'Erro ao gerar certificado';
+      toast.error(message);
+    } finally {
+      setDownloadingCertificate(false);
+    }
   };
   
   // Reset quiz
