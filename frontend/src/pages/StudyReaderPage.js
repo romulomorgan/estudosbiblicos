@@ -964,6 +964,101 @@ const StudyReaderPage = () => {
                 </CardContent>
               </Card>
             )}
+
+            {/* Quiz Tab */}
+            {activeTab === 'quiz' && canAccessQuiz && (
+              <Card className="border-stone-200 bg-white shadow-sm">
+                <CardHeader className="border-b border-stone-100">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-2xl font-bold text-stone-800 flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center">
+                        <FileCheck className="h-6 w-6 text-blue-700" />
+                      </div>
+                      Teste de Aprendizado
+                    </CardTitle>
+                    {quizSubmitted && (
+                      <Button
+                        variant="outline"
+                        onClick={handleResetQuiz}
+                        className="rounded-xl"
+                        data-testid="reset-quiz-btn"
+                      >
+                        <RotateCcw className="h-4 w-4 mr-2" />
+                        Refazer Teste
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-stone-600 mt-2">
+                    Responda as perguntas abaixo para testar seu conhecimento sobre o estudo.
+                  </p>
+                </CardHeader>
+                <CardContent className="p-6 space-y-6">
+                  {/* Score Display */}
+                  {quizSubmitted && quizScore !== null && (
+                    <div className={`p-6 rounded-2xl text-center ${
+                      quizScore >= 70 ? 'bg-green-50 border-2 border-green-200' : 'bg-amber-50 border-2 border-amber-200'
+                    }`}>
+                      <div className="flex items-center justify-center gap-3 mb-3">
+                        <Award className={`h-10 w-10 ${quizScore >= 70 ? 'text-green-600' : 'text-amber-600'}`} />
+                        <span className="text-4xl font-bold">{quizScore}%</span>
+                      </div>
+                      <p className={`text-lg font-medium ${getMotivationalMessage(quizScore).color}`}>
+                        {getMotivationalMessage(quizScore).emoji} {getMotivationalMessage(quizScore).message}
+                      </p>
+                    </div>
+                  )}
+                  
+                  {/* Questions */}
+                  <div className="space-y-6">
+                    {study.quiz_questions?.map((question, index) => (
+                      <div key={index} className="space-y-3">
+                        <label className="block text-lg font-semibold text-stone-800">
+                          {question}
+                        </label>
+                        <Textarea
+                          value={quizAnswers[index] || ''}
+                          onChange={(e) => setQuizAnswers(prev => ({
+                            ...prev,
+                            [index]: e.target.value
+                          }))}
+                          placeholder="Digite sua resposta aqui..."
+                          className="min-h-24 text-base rounded-xl"
+                          disabled={quizSubmitted}
+                          data-testid={`quiz-answer-${index}`}
+                        />
+                        
+                        {/* Show correct answer after submission */}
+                        {quizSubmitted && study.quiz_answers?.[index] && (
+                          <div className="p-4 bg-blue-50 rounded-xl border border-blue-200">
+                            <p className="text-sm font-semibold text-blue-800 mb-1">
+                              Gabarito - Resposta {index + 1}:
+                            </p>
+                            <p className="text-blue-700">
+                              {study.quiz_answers[index]}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Submit Button */}
+                  {!quizSubmitted && (
+                    <div className="pt-4 border-t">
+                      <Button
+                        onClick={handleSubmitQuiz}
+                        size="lg"
+                        className="w-full rounded-2xl h-14 text-lg bg-blue-700 hover:bg-blue-800"
+                        data-testid="submit-quiz-btn"
+                      >
+                        <CheckCircle className="h-5 w-5 mr-2" />
+                        Corrigir Teste
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </>
         )}
 
