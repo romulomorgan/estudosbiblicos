@@ -183,6 +183,7 @@ const AdminPage = () => {
         price: study.price,
         is_free: study.is_free,
         audio_url: study.audio_url || '',
+        audio_enabled: study.audio_enabled || false,
         cover_image: study.cover_image || '',
         order: study.order
       });
@@ -196,6 +197,7 @@ const AdminPage = () => {
         price: 0,
         is_free: false,
         audio_url: '',
+        audio_enabled: false,
         cover_image: '',
         order: studies.length + 1
       });
