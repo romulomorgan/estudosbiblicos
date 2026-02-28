@@ -98,8 +98,8 @@ class StudyCreate(BaseModel):
     audio_url: Optional[str] = None
     audio_enabled: bool = False
     quiz_enabled: bool = False
-    quiz_questions: Optional[List[str]] = None
-    quiz_answers: Optional[List[str]] = None
+    quiz_questions: Optional[Union[str, List[str]]] = None
+    quiz_answers: Optional[Union[str, List[str]]] = None
     cover_image: Optional[str] = None
     order: int = 0
 
@@ -115,8 +115,8 @@ class StudyUpdate(BaseModel):
     audio_url: Optional[str] = None
     audio_enabled: Optional[bool] = None
     quiz_enabled: Optional[bool] = None
-    quiz_questions: Optional[List[str]] = None
-    quiz_answers: Optional[List[str]] = None
+    quiz_questions: Optional[Union[str, List[str]]] = None
+    quiz_answers: Optional[Union[str, List[str]]] = None
     cover_image: Optional[str] = None
     order: Optional[int] = None
 
