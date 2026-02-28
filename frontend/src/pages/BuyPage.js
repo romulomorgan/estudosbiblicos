@@ -35,7 +35,7 @@ const getImageUrl = (path) => {
 
 const BuyPage = () => {
   const { studyId } = useParams();
-  const { user, refreshUser } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   
   const [study, setStudy] = useState(null);
@@ -47,12 +47,15 @@ const BuyPage = () => {
   const [uploadSuccess, setUploadSuccess] = useState(false);
 
   useEffect(() => {
+    // Wait for auth to finish loading
+    if (authLoading) return;
+    
     if (!user) {
       navigate('/login');
       return;
     }
     fetchData();
-  }, [user, studyId]);
+  }, [user, studyId, authLoading]);
 
   const fetchData = async () => {
     try {
