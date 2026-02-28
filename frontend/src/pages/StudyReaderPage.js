@@ -476,8 +476,8 @@ const StudyReaderPage = () => {
     return null;
   }
 
-  // Check if audio should be available
-  const canAccessAudio = hasAccess && study.audio_url;
+  // Check if audio should be available (needs to be enabled AND have a URL)
+  const canAccessAudio = hasAccess && study.audio_enabled && study.audio_url;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-stone-50 to-amber-50/30">
