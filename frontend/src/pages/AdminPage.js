@@ -42,7 +42,9 @@ import {
   Ticket,
   Percent,
   DollarSign,
-  Calendar
+  Calendar,
+  Megaphone,
+  Link as LinkIcon
 } from 'lucide-react';
 import axios from 'axios';
 
