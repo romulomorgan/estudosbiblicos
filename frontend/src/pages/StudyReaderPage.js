@@ -483,6 +483,61 @@ const StudyReaderPage = () => {
 
   // Check if audio should be available (needs to be enabled AND have a URL)
   const canAccessAudio = hasAccess && study.audio_enabled && study.audio_url;
+  
+  // Check if quiz should be available
+  const canAccessQuiz = hasAccess && study.quiz_enabled && study.quiz_questions?.length > 0;
+  
+  // Submit quiz and calculate score
+  const handleSubmitQuiz = () => {
+    if (!study.quiz_questions || !study.quiz_answers) return;
+    
+    let correctCount = 0;
+    const totalQuestions = study.quiz_questions.length;
+    
+    // Simple comparison - check if user answered each question
+    // For a real implementation, you might want more sophisticated matching
+    study.quiz_questions.forEach((_, index) => {
+      const userAnswer = (quizAnswers[index] || '').trim().toLowerCase();
+      const correctAnswer = (study.quiz_answers[index] || '').trim().toLowerCase();
+      
+      // Check if user's answer contains key words from correct answer
+      // or is at least 50% similar
+      if (userAnswer && correctAnswer) {
+        const correctWords = correctAnswer.split(/\s+/);
+        const userWords = userAnswer.split(/\s+/);
+        const matchingWords = correctWords.filter(word => 
+          userWords.some(uw => uw.includes(word) || word.includes(uw))
+        );
+        if (matchingWords.length >= correctWords.length * 0.4) {
+          correctCount++;
+        }
+      }
+    });
+    
+    const score = Math.round((correctCount / totalQuestions) * 100);
+    setQuizScore(score);
+    setQuizSubmitted(true);
+  };
+  
+  // Reset quiz
+  const handleResetQuiz = () => {
+    setQuizAnswers({});
+    setQuizSubmitted(false);
+    setQuizScore(null);
+  };
+  
+  // Get motivational message based on score
+  const getMotivationalMessage = (score) => {
+    if (score >= 90) {
+      return { message: "Excelente! Você demonstrou um ótimo entendimento do estudo. Continue assim, Deus está te abençoando!", emoji: "🏆", color: "text-green-700" };
+    } else if (score >= 70) {
+      return { message: "Muito bem! Você está no caminho certo. Continue estudando a Palavra!", emoji: "⭐", color: "text-blue-700" };
+    } else if (score >= 50) {
+      return { message: "Bom esforço! Revise o estudo mais uma vez para fixar melhor o conteúdo. Deus é contigo!", emoji: "📖", color: "text-amber-700" };
+    } else {
+      return { message: "Não desanime! Releia o estudo com calma e tente novamente. O Senhor te fortalece!", emoji: "💪", color: "text-stone-700" };
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-stone-50 to-amber-50/30">
