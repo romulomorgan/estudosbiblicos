@@ -46,7 +46,8 @@ import {
   Megaphone,
   Link as LinkIcon,
   Lightbulb,
-  Mail
+  Mail,
+  BookHeart
 } from 'lucide-react';
 import axios from 'axios';
 
