@@ -125,6 +125,92 @@ const HomePage = () => {
         </div>
       </section>
 
+      {/* Featured Studies Section - Netflix Style */}
+      {featuredStudies.length > 0 && (
+        <section className="py-16 px-6 bg-gradient-to-b from-stone-900 to-stone-800">
+          <div className="max-w-6xl mx-auto">
+            
+            {/* Section Title */}
+            <div className="flex items-center justify-between mb-10">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+                  Nossos Estudos
+                </h2>
+                <p className="text-stone-400">
+                  Conheça nossos estudos bíblicos em destaque
+                </p>
+              </div>
+              <Link to="/biblioteca">
+                <Button 
+                  variant="outline" 
+                  className="border-stone-600 text-stone-300 hover:bg-stone-700 hover:text-white rounded-xl"
+                >
+                  Ver todos
+                  <ChevronRight className="h-4 w-4 ml-1" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* Studies Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredStudies.map((study) => (
+                <Link 
+                  key={study.id} 
+                  to={`/estudo/${study.slug || study.id}`}
+                  className="group"
+                >
+                  <div className="relative rounded-2xl overflow-hidden bg-stone-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
+                    {/* Cover Image */}
+                    <div className="aspect-[3/4] relative">
+                      {study.cover_image ? (
+                        <img 
+                          src={study.cover_image}
+                          alt={study.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-600 to-amber-800">
+                          <BookOpen className="h-20 w-20 text-white/50" strokeWidth={1} />
+                        </div>
+                      )}
+                      
+                      {/* Overlay Gradient */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                      
+                      {/* Price Badge */}
+                      <div className="absolute top-3 right-3">
+                        {study.is_free ? (
+                          <Badge className="bg-emerald-500 text-white font-bold px-3 py-1">
+                            GRATUITO
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-amber-500 text-white font-bold px-3 py-1">
+                            {formatPrice(study.price || 0)}
+                          </Badge>
+                        )}
+                      </div>
+                      
+                      {/* Title */}
+                      <div className="absolute bottom-0 left-0 right-0 p-5">
+                        <h3 className="text-xl font-bold text-white mb-1 group-hover:text-amber-300 transition-colors">
+                          {study.title}
+                        </h3>
+                        {study.subtitle && (
+                          <p className="text-sm text-stone-300 line-clamp-2">
+                            {study.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+          </div>
+        </section>
+      )}
+
       {/* Devotional Section */}
       {devotional && devotional.is_active && (
         <section className="py-16 px-6 bg-gradient-to-r from-rose-50 to-amber-50">
