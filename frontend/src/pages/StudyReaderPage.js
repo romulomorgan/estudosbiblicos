@@ -61,9 +61,24 @@ const StudyReaderPage = () => {
   const [quizScore, setQuizScore] = useState(null);
   const [quizResults, setQuizResults] = useState({}); // Track which answers are correct
 
+  // Campaign banner state
+  const [campaignBanner, setCampaignBanner] = useState(null);
+
   useEffect(() => {
     fetchStudy();
+    fetchCampaignBanner();
   }, [studyId]);
+
+  const fetchCampaignBanner = async () => {
+    try {
+      const response = await axios.get(`${API}/campaign-banner`);
+      if (response.data.is_active) {
+        setCampaignBanner(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching campaign banner:', error);
+    }
+  };
 
   useEffect(() => {
     if (study && user) {
