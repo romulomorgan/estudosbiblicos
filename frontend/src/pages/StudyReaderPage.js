@@ -497,28 +497,73 @@ const StudyReaderPage = () => {
     
     let correctCount = 0;
     const totalQuestions = study.quiz_questions.length;
+    const results = {};
     
-    // Simple comparison - check if user answered each question
-    // For a real implementation, you might want more sophisticated matching
+    // Função para normalizar texto (remover acentos, pontuação, etc)
+    const normalizeText = (text) => {
+      return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '') // Remove acentos
+        .replace(/[^\w\s]/g, '') // Remove pontuação
+        .replace(/\s+/g, ' ')
+        .trim();
+    };
+    
+    // Função para extrair palavras-chave (palavras com mais de 3 letras)
+    const getKeywords = (text) => {
+      const normalized = normalizeText(text);
+      return normalized.split(' ').filter(word => word.length > 3);
+    };
+    
     study.quiz_questions.forEach((_, index) => {
-      const userAnswer = (quizAnswers[index] || '').trim().toLowerCase();
-      const correctAnswer = (study.quiz_answers[index] || '').trim().toLowerCase();
+      const userAnswer = quizAnswers[index] || '';
+      const correctAnswer = study.quiz_answers[index] || '';
       
-      // Check if user's answer contains key words from correct answer
-      // or is at least 50% similar
-      if (userAnswer && correctAnswer) {
-        const correctWords = correctAnswer.split(/\s+/);
-        const userWords = userAnswer.split(/\s+/);
-        const matchingWords = correctWords.filter(word => 
-          userWords.some(uw => uw.includes(word) || word.includes(uw))
-        );
-        if (matchingWords.length >= correctWords.length * 0.4) {
-          correctCount++;
+      if (!userAnswer.trim()) {
+        results[index] = { correct: false, reason: 'não respondida' };
+        return;
+      }
+      
+      const userKeywords = getKeywords(userAnswer);
+      const correctKeywords = getKeywords(correctAnswer);
+      
+      if (correctKeywords.length === 0) {
+        results[index] = { correct: true, reason: 'respondida' };
+        correctCount++;
+        return;
+      }
+      
+      // Conta quantas palavras-chave do gabarito aparecem na resposta do usuário
+      let matchCount = 0;
+      correctKeywords.forEach(keyword => {
+        if (userKeywords.some(userWord => 
+          userWord.includes(keyword) || keyword.includes(userWord) ||
+          // Verifica similaridade básica (permite pequenas diferenças)
+          (userWord.length > 4 && keyword.length > 4 && 
+           (userWord.startsWith(keyword.substring(0, 4)) || keyword.startsWith(userWord.substring(0, 4))))
+        )) {
+          matchCount++;
         }
+      });
+      
+      // Considera correto se acertou pelo menos 40% das palavras-chave
+      const matchPercentage = matchCount / correctKeywords.length;
+      const isCorrect = matchPercentage >= 0.4;
+      
+      results[index] = { 
+        correct: isCorrect, 
+        matchPercentage: Math.round(matchPercentage * 100),
+        reason: isCorrect ? 'correta' : 'parcialmente incorreta'
+      };
+      
+      if (isCorrect) {
+        correctCount++;
       }
     });
     
     const score = Math.round((correctCount / totalQuestions) * 100);
+    setQuizResults(results);
     setQuizScore(score);
     setQuizSubmitted(true);
   };
