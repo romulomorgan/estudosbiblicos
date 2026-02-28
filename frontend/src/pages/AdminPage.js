@@ -44,7 +44,9 @@ import {
   DollarSign,
   Calendar,
   Megaphone,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Lightbulb,
+  Mail
 } from 'lucide-react';
 import axios from 'axios';
 
