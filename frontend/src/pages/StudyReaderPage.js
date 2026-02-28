@@ -578,10 +578,6 @@ const StudyReaderPage = () => {
     return gabarito;
   };
 
-  // State for certificate
-  const [canGetCertificate, setCanGetCertificate] = useState(false);
-  const [downloadingCertificate, setDownloadingCertificate] = useState(false);
-
   // Submit quiz and calculate score (multiple choice)
   const handleSubmitQuiz = async () => {
     const questions = parseQuizQuestions();
