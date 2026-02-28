@@ -554,7 +554,7 @@ const StudyReaderPage = () => {
               {estimateReadingTime(study.content)} min de leitura
             </span>
             
-            {study.audio_url && (
+            {study.audio_enabled && study.audio_url && (
               <span className="text-sm text-stone-500 flex items-center gap-1">
                 <Headphones className="h-4 w-4" />
                 Áudio disponível
