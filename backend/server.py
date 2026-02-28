@@ -134,8 +134,8 @@ class StudyResponse(BaseModel):
     audio_url: Optional[str] = None
     audio_enabled: bool = False
     quiz_enabled: bool = False
-    quiz_questions: Optional[List[str]] = None
-    quiz_answers: Optional[List[str]] = None
+    quiz_questions: Optional[Union[str, List[str]]] = None
+    quiz_answers: Optional[Union[str, List[str]]] = None
     cover_image: Optional[str] = None
     order: int
     created_at: str
