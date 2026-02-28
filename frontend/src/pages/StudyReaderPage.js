@@ -1073,66 +1073,102 @@ const StudyReaderPage = () => {
                       <p className={`text-lg font-medium ${getMotivationalMessage(quizScore).color}`}>
                         {getMotivationalMessage(quizScore).emoji} {getMotivationalMessage(quizScore).message}
                       </p>
+                      <p className="text-sm text-stone-500 mt-2">
+                        Você acertou {Object.values(quizResults).filter(r => r.correct).length} de {parseQuizQuestions().length} questões
+                      </p>
                     </div>
                   )}
                   
-                  {/* Questions */}
+                  {/* Questions - Multiple Choice */}
                   <div className="space-y-6">
-                    {study.quiz_questions?.map((question, index) => (
-                      <div key={index} className={`space-y-3 p-4 rounded-xl ${
+                    {parseQuizQuestions().map((question) => (
+                      <div key={question.number} className={`p-5 rounded-xl ${
                         quizSubmitted 
-                          ? quizResults[index]?.correct 
-                            ? 'bg-green-50 border-2 border-green-200' 
-                            : 'bg-red-50 border-2 border-red-200'
-                          : 'bg-stone-50'
+                          ? quizResults[question.number]?.correct 
+                            ? 'bg-green-50 border-2 border-green-300' 
+                            : 'bg-red-50 border-2 border-red-300'
+                          : 'bg-stone-50 border border-stone-200'
                       }`}>
-                        <div className="flex items-start justify-between gap-3">
-                          <label className="block text-lg font-semibold text-stone-800">
-                            {question}
-                          </label>
+                        {/* Question Header */}
+                        <div className="flex items-start justify-between gap-3 mb-4">
+                          <h4 className="text-lg font-semibold text-stone-800">
+                            {question.number}. {question.text}
+                          </h4>
                           {quizSubmitted && (
-                            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                              quizResults[index]?.correct 
+                            <span className={`px-3 py-1 rounded-full text-sm font-bold whitespace-nowrap ${
+                              quizResults[question.number]?.correct 
                                 ? 'bg-green-200 text-green-800' 
                                 : 'bg-red-200 text-red-800'
                             }`}>
-                              {quizResults[index]?.correct ? '✓ Correta' : '✗ Incorreta'}
+                              {quizResults[question.number]?.correct ? '✓ Correta' : '✗ Incorreta'}
                             </span>
                           )}
                         </div>
                         
-                        {/* Sua resposta */}
-                        <div className="space-y-1">
-                          {quizSubmitted && (
-                            <p className="text-sm font-medium text-stone-600">Sua resposta:</p>
-                          )}
-                          <Textarea
-                            value={quizAnswers[index] || ''}
-                            onChange={(e) => setQuizAnswers(prev => ({
-                              ...prev,
-                              [index]: e.target.value
-                            }))}
-                            placeholder="Digite sua resposta aqui..."
-                            className={`min-h-24 text-base rounded-xl ${
-                              quizSubmitted 
-                                ? quizResults[index]?.correct 
-                                  ? 'border-green-300 bg-white' 
-                                  : 'border-red-300 bg-white'
-                                : ''
-                            }`}
-                            disabled={quizSubmitted}
-                            data-testid={`quiz-answer-${index}`}
-                          />
+                        {/* Options */}
+                        <div className="space-y-2">
+                          {['A', 'B', 'C', 'D'].map((letter) => {
+                            if (!question.options[letter]) return null;
+                            
+                            const isSelected = quizAnswers[question.number] === letter;
+                            const isCorrectAnswer = quizResults[question.number]?.correctAnswer === letter;
+                            const isUserWrongAnswer = quizSubmitted && isSelected && !quizResults[question.number]?.correct;
+                            
+                            return (
+                              <label
+                                key={letter}
+                                className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all ${
+                                  quizSubmitted
+                                    ? isCorrectAnswer
+                                      ? 'bg-green-100 border-2 border-green-400'
+                                      : isUserWrongAnswer
+                                        ? 'bg-red-100 border-2 border-red-400'
+                                        : 'bg-white border border-stone-200'
+                                    : isSelected
+                                      ? 'bg-blue-100 border-2 border-blue-400'
+                                      : 'bg-white border border-stone-200 hover:bg-stone-100'
+                                } ${quizSubmitted ? 'pointer-events-none' : ''}`}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`question-${question.number}`}
+                                  value={letter}
+                                  checked={isSelected}
+                                  onChange={() => setQuizAnswers(prev => ({
+                                    ...prev,
+                                    [question.number]: letter
+                                  }))}
+                                  disabled={quizSubmitted}
+                                  className="w-5 h-5 text-blue-600"
+                                />
+                                <span className={`font-bold ${
+                                  quizSubmitted && isCorrectAnswer ? 'text-green-700' : 
+                                  isUserWrongAnswer ? 'text-red-700' : 'text-stone-700'
+                                }`}>
+                                  {letter})
+                                </span>
+                                <span className={`flex-1 ${
+                                  quizSubmitted && isCorrectAnswer ? 'text-green-800 font-medium' : 
+                                  isUserWrongAnswer ? 'text-red-800' : 'text-stone-700'
+                                }`}>
+                                  {question.options[letter]}
+                                </span>
+                                {quizSubmitted && isCorrectAnswer && (
+                                  <CheckCircle className="h-5 w-5 text-green-600" />
+                                )}
+                                {isUserWrongAnswer && (
+                                  <X className="h-5 w-5 text-red-600" />
+                                )}
+                              </label>
+                            );
+                          })}
                         </div>
                         
-                        {/* Show correct answer after submission */}
-                        {quizSubmitted && study.quiz_answers?.[index] && (
-                          <div className="p-4 bg-blue-100 rounded-xl border border-blue-300">
-                            <p className="text-sm font-bold text-blue-800 mb-1">
-                              📝 Gabarito - Resposta Correta:
-                            </p>
-                            <p className="text-blue-800 font-medium">
-                              {study.quiz_answers[index]}
+                        {/* Show correct answer text after submission */}
+                        {quizSubmitted && !quizResults[question.number]?.correct && (
+                          <div className="mt-3 p-3 bg-blue-100 rounded-lg border border-blue-300">
+                            <p className="text-sm font-semibold text-blue-800">
+                              Resposta correta: {quizResults[question.number]?.correctAnswer}
                             </p>
                           </div>
                         )}
