@@ -1191,7 +1191,7 @@ const AdminPage = () => {
                       <div className="space-y-3">
                         <div className="relative aspect-square max-w-[250px] mx-auto rounded-xl overflow-hidden border-2 border-dashed border-primary/30 bg-white p-4">
                           <img 
-                            src={pixSettings.qr_code_image}
+                            src={getImageUrl(pixSettings.qr_code_image)}
                             alt="QR Code PIX"
                             className="w-full h-full object-contain"
                           />
