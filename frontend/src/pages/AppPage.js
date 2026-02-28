@@ -1,16 +1,63 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { WhatsAppButton } from '../components/WhatsAppButton';
 import { Button } from '../components/ui/button';
-import { BookOpen, Library, User, LogOut, Sparkles } from 'lucide-react';
+import { Textarea } from '../components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { toast } from 'sonner';
+import { 
+  BookOpen, 
+  Library, 
+  User, 
+  LogOut, 
+  Sparkles, 
+  Lightbulb, 
+  Send, 
+  Loader2,
+  CheckCircle
+} from 'lucide-react';
+import axios from 'axios';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const AppPage = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  
+  // Suggestion state
+  const [suggestion, setSuggestion] = useState('');
+  const [sendingSuggestion, setSendingSuggestion] = useState(false);
+  const [suggestionSent, setSuggestionSent] = useState(false);
+  const maxChars = 500;
 
   const handleLogout = () => {
     logout();
     navigate('/');
+  };
+
+  const handleSendSuggestion = async () => {
+    if (suggestion.trim().length < 10) {
+      toast.error('A sugestão deve ter pelo menos 10 caracteres');
+      return;
+    }
+
+    setSendingSuggestion(true);
+    try {
+      await axios.post(`${API}/suggestions`, {
+        content: suggestion.trim()
+      });
+      toast.success('Sugestão enviada com sucesso! Obrigado!');
+      setSuggestion('');
+      setSuggestionSent(true);
+      
+      // Reset after 5 seconds
+      setTimeout(() => setSuggestionSent(false), 5000);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao enviar sugestão');
+    } finally {
+      setSendingSuggestion(false);
+    }
   };
 
   const menuItems = [
@@ -104,6 +151,72 @@ const AppPage = () => {
             </Link>
           ))}
         </div>
+
+        {/* Suggestion Box */}
+        <Card className="mb-12 border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50">
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-3 text-amber-800">
+              <div className="w-10 h-10 rounded-xl bg-amber-200 flex items-center justify-center">
+                <Lightbulb className="h-5 w-5 text-amber-700" />
+              </div>
+              Sugira um Tema de Estudo
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-stone-600">
+              Tem uma sugestão de tema para um novo estudo bíblico? 
+              Compartilhe conosco! Sua opinião é muito importante para nós.
+            </p>
+            
+            {suggestionSent ? (
+              <div className="flex items-center gap-3 p-4 bg-emerald-100 text-emerald-700 rounded-xl">
+                <CheckCircle className="h-6 w-6" />
+                <div>
+                  <p className="font-semibold">Sugestão enviada!</p>
+                  <p className="text-sm">Obrigado por contribuir. Analisaremos sua sugestão.</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="relative">
+                  <Textarea
+                    value={suggestion}
+                    onChange={(e) => {
+                      if (e.target.value.length <= maxChars) {
+                        setSuggestion(e.target.value);
+                      }
+                    }}
+                    placeholder="Ex: Gostaria de um estudo sobre os Provérbios de Salomão..."
+                    className="min-h-24 bg-white border-amber-200 focus:border-amber-400 resize-none"
+                    data-testid="suggestion-input"
+                  />
+                  <div className="absolute bottom-2 right-2 text-xs text-stone-400">
+                    {suggestion.length}/{maxChars}
+                  </div>
+                </div>
+                
+                <Button
+                  onClick={handleSendSuggestion}
+                  disabled={sendingSuggestion || suggestion.trim().length < 10}
+                  className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 rounded-xl h-12 px-6"
+                  data-testid="send-suggestion-btn"
+                >
+                  {sendingSuggestion ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Enviando...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4 mr-2" />
+                      Enviar Sugestão
+                    </>
+                  )}
+                </Button>
+              </>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Logout Button */}
         <div className="flex justify-center">
