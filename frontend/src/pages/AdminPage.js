@@ -771,7 +771,7 @@ const AdminPage = () => {
                     >
                       {study.cover_image ? (
                         <img
-                          src={study.cover_image}
+                          src={getImageUrl(study.cover_image)}
                           alt={study.title}
                           className="w-16 h-16 object-cover rounded-lg"
                         />
