@@ -315,7 +315,34 @@ async def get_studies(include_unpublished: bool = False):
             study["preview_text"] = None
         if "updated_at" not in study:
             study["updated_at"] = study.get("created_at")
+        if "featured_home" not in study:
+            study["featured_home"] = False
     return studies
+
+@api_router.get("/featured-studies")
+async def get_featured_studies():
+    """Get studies to display on homepage - featured ones or last 3 created"""
+    # First try to get manually featured studies
+    featured = await db.studies.find(
+        {"featured_home": True, "$or": [{"is_published": True}, {"is_published": {"$exists": False}}]},
+        {"_id": 0, "id": 1, "slug": 1, "title": 1, "subtitle": 1, "cover_image": 1, "is_free": 1, "price": 1}
+    ).to_list(10)
+    
+    # If no manually featured, get last 3 created
+    if len(featured) == 0:
+        featured = await db.studies.find(
+            {"$or": [{"is_published": True}, {"is_published": {"$exists": False}}]},
+            {"_id": 0, "id": 1, "slug": 1, "title": 1, "subtitle": 1, "cover_image": 1, "is_free": 1, "price": 1}
+        ).sort("created_at", -1).limit(3).to_list(3)
+    
+    # Add default values
+    for study in featured:
+        if "slug" not in study:
+            study["slug"] = generate_slug(study.get("title", ""))
+        if "subtitle" not in study:
+            study["subtitle"] = None
+    
+    return featured
 
 @api_router.get("/studies/{study_id}")
 async def get_study(study_id: str):
