@@ -28,7 +28,10 @@ import {
   X,
   MessageSquarePlus,
   FileText,
-  FileDown
+  FileDown,
+  FileCheck,
+  RotateCcw,
+  Award
 } from 'lucide-react';
 import axios from 'axios';
 
