@@ -735,6 +735,23 @@ const StudyReaderPage = () => {
                   )}
                 </Button>
               )}
+              
+              {canAccessQuiz && (
+                <Button
+                  variant={activeTab === 'quiz' ? 'default' : 'outline'}
+                  onClick={() => setActiveTab('quiz')}
+                  className={`rounded-2xl px-6 h-12 ${activeTab === 'quiz' ? 'bg-blue-700 hover:bg-blue-800' : ''}`}
+                  data-testid="tab-quiz"
+                >
+                  <FileCheck className="h-5 w-5 mr-2" />
+                  Teste
+                  {quizSubmitted && quizScore !== null && (
+                    <Badge className={`ml-2 ${quizScore >= 70 ? 'bg-green-500' : 'bg-amber-500'}`}>
+                      {quizScore}%
+                    </Badge>
+                  )}
+                </Button>
+              )}
             </div>
 
             {/* Content Tab */}
