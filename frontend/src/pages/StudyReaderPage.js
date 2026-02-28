@@ -1058,29 +1058,59 @@ const StudyReaderPage = () => {
                   {/* Questions */}
                   <div className="space-y-6">
                     {study.quiz_questions?.map((question, index) => (
-                      <div key={index} className="space-y-3">
-                        <label className="block text-lg font-semibold text-stone-800">
-                          {question}
-                        </label>
-                        <Textarea
-                          value={quizAnswers[index] || ''}
-                          onChange={(e) => setQuizAnswers(prev => ({
-                            ...prev,
-                            [index]: e.target.value
-                          }))}
-                          placeholder="Digite sua resposta aqui..."
-                          className="min-h-24 text-base rounded-xl"
-                          disabled={quizSubmitted}
-                          data-testid={`quiz-answer-${index}`}
-                        />
+                      <div key={index} className={`space-y-3 p-4 rounded-xl ${
+                        quizSubmitted 
+                          ? quizResults[index]?.correct 
+                            ? 'bg-green-50 border-2 border-green-200' 
+                            : 'bg-red-50 border-2 border-red-200'
+                          : 'bg-stone-50'
+                      }`}>
+                        <div className="flex items-start justify-between gap-3">
+                          <label className="block text-lg font-semibold text-stone-800">
+                            {question}
+                          </label>
+                          {quizSubmitted && (
+                            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                              quizResults[index]?.correct 
+                                ? 'bg-green-200 text-green-800' 
+                                : 'bg-red-200 text-red-800'
+                            }`}>
+                              {quizResults[index]?.correct ? '✓ Correta' : '✗ Incorreta'}
+                            </span>
+                          )}
+                        </div>
+                        
+                        {/* Sua resposta */}
+                        <div className="space-y-1">
+                          {quizSubmitted && (
+                            <p className="text-sm font-medium text-stone-600">Sua resposta:</p>
+                          )}
+                          <Textarea
+                            value={quizAnswers[index] || ''}
+                            onChange={(e) => setQuizAnswers(prev => ({
+                              ...prev,
+                              [index]: e.target.value
+                            }))}
+                            placeholder="Digite sua resposta aqui..."
+                            className={`min-h-24 text-base rounded-xl ${
+                              quizSubmitted 
+                                ? quizResults[index]?.correct 
+                                  ? 'border-green-300 bg-white' 
+                                  : 'border-red-300 bg-white'
+                                : ''
+                            }`}
+                            disabled={quizSubmitted}
+                            data-testid={`quiz-answer-${index}`}
+                          />
+                        </div>
                         
                         {/* Show correct answer after submission */}
                         {quizSubmitted && study.quiz_answers?.[index] && (
-                          <div className="p-4 bg-blue-50 rounded-xl border border-blue-200">
-                            <p className="text-sm font-semibold text-blue-800 mb-1">
-                              Gabarito - Resposta {index + 1}:
+                          <div className="p-4 bg-blue-100 rounded-xl border border-blue-300">
+                            <p className="text-sm font-bold text-blue-800 mb-1">
+                              📝 Gabarito - Resposta Correta:
                             </p>
-                            <p className="text-blue-700">
+                            <p className="text-blue-800 font-medium">
                               {study.quiz_answers[index]}
                             </p>
                           </div>
