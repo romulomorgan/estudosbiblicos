@@ -122,11 +122,23 @@ const AdminPage = () => {
   });
   const [savingCoupon, setSavingCoupon] = useState(false);
 
+  // Campaign Banner state
+  const [bannerSettings, setBannerSettings] = useState({
+    is_active: false,
+    title: '',
+    description: '',
+    image_url: null,
+    link_url: ''
+  });
+  const [savingBanner, setSavingBanner] = useState(false);
+  const [uploadingBannerImage, setUploadingBannerImage] = useState(false);
+
   useEffect(() => {
     fetchData();
     fetchPixSettings();
     fetchWhatsappSettings();
     fetchCoupons();
+    fetchBannerSettings();
   }, []);
 
   const fetchCoupons = async () => {
