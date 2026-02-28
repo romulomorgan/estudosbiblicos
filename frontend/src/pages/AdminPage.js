@@ -222,6 +222,14 @@ const AdminPage = () => {
 
     setSaving(true);
     try {
+      // Parse quiz questions and answers from textarea (one per line)
+      const quizQuestions = studyForm.quiz_questions
+        ? studyForm.quiz_questions.split('\n').filter(q => q.trim())
+        : [];
+      const quizAnswers = studyForm.quiz_answers
+        ? studyForm.quiz_answers.split('\n').filter(a => a.trim())
+        : [];
+
       const data = {
         ...studyForm,
         price: Number(studyForm.price),
@@ -229,6 +237,9 @@ const AdminPage = () => {
         preview_text: studyForm.preview_text || null,
         audio_url: studyForm.audio_url || null,
         audio_enabled: studyForm.audio_enabled || false,
+        quiz_enabled: studyForm.quiz_enabled || false,
+        quiz_questions: quizQuestions.length > 0 ? quizQuestions : null,
+        quiz_answers: quizAnswers.length > 0 ? quizAnswers : null,
         cover_image: studyForm.cover_image || null
       };
 
