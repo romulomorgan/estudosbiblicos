@@ -1756,19 +1756,12 @@ const AdminPage = () => {
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Perguntas (Múltipla Escolha)</Label>
                     <p className="text-xs text-muted-foreground">
-                      Cole as perguntas com as alternativas A, B, C, D. Exemplo:
+                      Cole as perguntas com as alternativas A, B, C, D (uma pergunta por bloco)
                     </p>
-                    <div className="text-xs bg-stone-100 p-2 rounded font-mono text-stone-600">
-                      1. Segundo Efésios 6:12, nossa luta é contra:<br/>
-                      A) Pessoas que nos perseguem<br/>
-                      B) Problemas financeiros<br/>
-                      C) Forças espirituais do mal<br/>
-                      D) Apenas conflitos emocionais
-                    </div>
                     <Textarea
                       value={studyForm.quiz_questions}
                       onChange={(e) => setStudyForm({ ...studyForm, quiz_questions: e.target.value })}
-                      placeholder="1. Segundo Efésios 6:12, nossa luta é contra:&#10;A) Pessoas que nos perseguem&#10;B) Problemas financeiros&#10;C) Forças espirituais do mal&#10;D) Apenas conflitos emocionais&#10;&#10;2. Um possível sinal de ataque espiritual é:&#10;A) Prosperidade financeira&#10;B) Desânimo espiritual intenso e repentino&#10;C) Dormir bem à noite&#10;D) Estabilidade emocional constante"
+                      placeholder="Cole aqui as perguntas..."
                       className="min-h-48 font-mono text-sm"
                       data-testid="quiz-questions"
                     />
@@ -1777,12 +1770,12 @@ const AdminPage = () => {
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Gabarito</Label>
                     <p className="text-xs text-muted-foreground">
-                      Formato: número – letra (ex: 1 – C, 2 – B). Uma resposta por linha.
+                      Formato: 1 – C, 2 – B (uma resposta por linha)
                     </p>
                     <Textarea
                       value={studyForm.quiz_answers}
                       onChange={(e) => setStudyForm({ ...studyForm, quiz_answers: e.target.value })}
-                      placeholder="1 – C&#10;2 – B&#10;3 – D&#10;4 – C&#10;5 – B"
+                      placeholder="Cole aqui o gabarito..."
                       className="min-h-24 font-mono text-sm"
                       data-testid="quiz-answers"
                     />
