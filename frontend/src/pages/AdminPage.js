@@ -79,6 +79,9 @@ const AdminPage = () => {
     is_free: false,
     audio_url: '',
     audio_enabled: false,
+    quiz_enabled: false,
+    quiz_questions: '',
+    quiz_answers: '',
     cover_image: '',
     order: 0
   });
