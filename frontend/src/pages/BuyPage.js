@@ -326,11 +326,11 @@ const BuyPage = () => {
               </div>
 
               {/* QR Code */}
-              {pixInfo?.qr_code_url && (
+              {pixInfo?.qr_code_image && (
                 <div className="flex justify-center mb-6">
                   <div className="p-4 bg-white rounded-2xl border-2 border-stone-200 shadow-sm">
                     <img 
-                      src={pixInfo.qr_code_url}
+                      src={getImageUrl(pixInfo.qr_code_image)}
                       alt="QR Code PIX"
                       className="w-48 h-48 object-contain"
                       data-testid="pix-qr-code"
