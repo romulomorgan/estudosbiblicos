@@ -31,7 +31,9 @@ import {
   FileDown,
   FileCheck,
   RotateCcw,
-  Award
+  Award,
+  Megaphone,
+  ExternalLink
 } from 'lucide-react';
 import axios from 'axios';
 
