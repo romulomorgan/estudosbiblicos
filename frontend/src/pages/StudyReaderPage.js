@@ -573,6 +573,7 @@ const StudyReaderPage = () => {
     setQuizAnswers({});
     setQuizSubmitted(false);
     setQuizScore(null);
+    setQuizResults({});
   };
   
   // Get motivational message based on score
