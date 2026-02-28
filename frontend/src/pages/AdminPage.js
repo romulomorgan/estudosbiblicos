@@ -165,6 +165,38 @@ const AdminPage = () => {
     }
   };
 
+  const fetchSuggestions = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/suggestions`);
+      setSuggestions(response.data);
+    } catch (error) {
+      console.error('Error fetching suggestions:', error);
+    }
+  };
+
+  const handleMarkSuggestionRead = async (suggestionId) => {
+    try {
+      await axios.put(`${API}/admin/suggestions/${suggestionId}/read`);
+      setSuggestions(prev => 
+        prev.map(s => s.id === suggestionId ? { ...s, is_read: true } : s)
+      );
+    } catch (error) {
+      toast.error('Erro ao marcar sugestão');
+    }
+  };
+
+  const handleDeleteSuggestion = async (suggestionId) => {
+    if (!confirm('Tem certeza que deseja excluir esta sugestão?')) return;
+    
+    try {
+      await axios.delete(`${API}/admin/suggestions/${suggestionId}`);
+      setSuggestions(prev => prev.filter(s => s.id !== suggestionId));
+      toast.success('Sugestão removida!');
+    } catch (error) {
+      toast.error('Erro ao excluir sugestão');
+    }
+  };
+
   const fetchWhatsappSettings = async () => {
     try {
       const response = await axios.get(`${API}/admin/whatsapp-settings`);
