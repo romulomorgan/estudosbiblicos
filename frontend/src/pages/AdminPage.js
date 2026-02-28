@@ -187,6 +187,33 @@ const AdminPage = () => {
     }
   };
 
+  const fetchDevotionalSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/devotional`);
+      setDevotionalSettings(response.data);
+    } catch (error) {
+      console.error('Error fetching devotional settings:', error);
+    }
+  };
+
+  const handleSaveDevotional = async () => {
+    setSavingDevotional(true);
+    try {
+      await axios.put(`${API}/admin/devotional`, {
+        is_active: devotionalSettings.is_active,
+        title: devotionalSettings.title,
+        content: devotionalSettings.content,
+        bible_verse: devotionalSettings.bible_verse,
+        bible_reference: devotionalSettings.bible_reference
+      });
+      toast.success('Devocional atualizado!');
+    } catch (error) {
+      toast.error('Erro ao salvar devocional');
+    } finally {
+      setSavingDevotional(false);
+    }
+  };
+
   const handleMarkSuggestionRead = async (suggestionId) => {
     try {
       await axios.put(`${API}/admin/suggestions/${suggestionId}/read`);
