@@ -921,6 +921,56 @@ async def get_public_campaign_banner():
         }
     return banner
 
+# ========== SUGGESTIONS ROUTES ==========
+
+@api_router.post("/suggestions")
+async def create_suggestion(suggestion: SuggestionCreate, user: dict = Depends(get_current_user)):
+    # Validate content length
+    content = suggestion.content.strip()
+    if len(content) < 10:
+        raise HTTPException(status_code=400, detail="A sugestão deve ter pelo menos 10 caracteres")
+    if len(content) > 500:
+        raise HTTPException(status_code=400, detail="A sugestão deve ter no máximo 500 caracteres")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    suggestion_id = str(uuid.uuid4())
+    
+    suggestion_doc = {
+        "id": suggestion_id,
+        "user_id": user["id"],
+        "user_name": user.get("name", "Usuário"),
+        "user_email": user.get("email", ""),
+        "content": content,
+        "created_at": now,
+        "is_read": False
+    }
+    
+    await db.suggestions.insert_one(suggestion_doc)
+    
+    return {"message": "Sugestão enviada com sucesso!", "id": suggestion_id}
+
+@api_router.get("/admin/suggestions")
+async def get_all_suggestions(user: dict = Depends(get_admin_user)):
+    suggestions = await db.suggestions.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return suggestions
+
+@api_router.put("/admin/suggestions/{suggestion_id}/read")
+async def mark_suggestion_as_read(suggestion_id: str, user: dict = Depends(get_admin_user)):
+    result = await db.suggestions.update_one(
+        {"id": suggestion_id},
+        {"$set": {"is_read": True}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Sugestão não encontrada")
+    return {"message": "Sugestão marcada como lida"}
+
+@api_router.delete("/admin/suggestions/{suggestion_id}")
+async def delete_suggestion(suggestion_id: str, user: dict = Depends(get_admin_user)):
+    result = await db.suggestions.delete_one({"id": suggestion_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Sugestão não encontrada")
+    return {"message": "Sugestão removida"}
+
 # ========== COUPONS ROUTES ==========
 
 @api_router.get("/admin/coupons")
