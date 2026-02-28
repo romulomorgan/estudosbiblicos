@@ -1536,12 +1536,13 @@ const AdminPage = () => {
                     <div className="space-y-3">
                       <div className="relative aspect-video rounded-lg overflow-hidden bg-muted">
                         <img 
-                          src={studyForm.cover_image.startsWith('/uploads') 
-                            ? `${process.env.REACT_APP_BACKEND_URL}${studyForm.cover_image}` 
-                            : studyForm.cover_image
-                          } 
+                          src={getImageUrl(studyForm.cover_image)} 
                           alt="Capa do estudo"
                           className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                            e.target.parentNode.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground">Erro ao carregar imagem</div>';
+                          }}
                         />
                         <Button
                           variant="destructive"
