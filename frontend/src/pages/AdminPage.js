@@ -1258,7 +1258,7 @@ const AdminPage = () => {
                     <div className="flex flex-col sm:flex-row gap-4 items-center">
                       {pixSettings.qr_code_image && (
                         <img 
-                          src={pixSettings.qr_code_image}
+                          src={getImageUrl(pixSettings.qr_code_image)}
                           alt="QR Code"
                           className="w-32 h-32 object-contain bg-white rounded-lg p-2"
                         />
