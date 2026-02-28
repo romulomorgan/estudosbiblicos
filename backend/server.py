@@ -982,6 +982,269 @@ async def delete_suggestion(suggestion_id: str, user: dict = Depends(get_admin_u
         raise HTTPException(status_code=404, detail="Sugestão não encontrada")
     return {"message": "Sugestão removida"}
 
+# ========== CERTIFICATES ROUTES ==========
+
+def generate_certificate_pdf(user_name: str, study_title: str, completion_date: str, certificate_code: str) -> BytesIO:
+    """Generate a beautiful certificate PDF"""
+    buffer = BytesIO()
+    
+    # Create PDF in landscape A4
+    width, height = landscape(A4)
+    c = canvas.Canvas(buffer, pagesize=landscape(A4))
+    
+    # Colors
+    gold = HexColor('#B8860B')
+    dark_gold = HexColor('#8B6914')
+    dark_text = HexColor('#2D2D2D')
+    light_bg = HexColor('#FDF8E8')
+    border_color = HexColor('#D4AF37')
+    
+    # Background
+    c.setFillColor(light_bg)
+    c.rect(0, 0, width, height, fill=True, stroke=False)
+    
+    # Decorative border
+    margin = 25
+    c.setStrokeColor(border_color)
+    c.setLineWidth(3)
+    c.rect(margin, margin, width - 2*margin, height - 2*margin, fill=False, stroke=True)
+    
+    # Inner border
+    c.setLineWidth(1)
+    c.rect(margin + 10, margin + 10, width - 2*margin - 20, height - 2*margin - 20, fill=False, stroke=True)
+    
+    # Corner decorations
+    corner_size = 30
+    for x, y in [(margin + 5, margin + 5), (width - margin - 5 - corner_size, margin + 5),
+                  (margin + 5, height - margin - 5 - corner_size), (width - margin - 5 - corner_size, height - margin - 5 - corner_size)]:
+        c.setFillColor(gold)
+        c.rect(x, y, corner_size, corner_size, fill=True, stroke=False)
+    
+    # Title
+    c.setFillColor(gold)
+    c.setFont("Helvetica-Bold", 42)
+    c.drawCentredString(width/2, height - 100, "CERTIFICADO")
+    
+    # Subtitle
+    c.setFillColor(dark_gold)
+    c.setFont("Helvetica", 18)
+    c.drawCentredString(width/2, height - 135, "DE CONCLUSÃO")
+    
+    # Decorative line under title
+    c.setStrokeColor(gold)
+    c.setLineWidth(2)
+    c.line(width/2 - 150, height - 150, width/2 + 150, height - 150)
+    
+    # Main text
+    c.setFillColor(dark_text)
+    c.setFont("Helvetica", 16)
+    c.drawCentredString(width/2, height - 200, "Certificamos que")
+    
+    # User name - big and bold
+    c.setFillColor(dark_gold)
+    c.setFont("Helvetica-Bold", 32)
+    c.drawCentredString(width/2, height - 245, user_name.upper())
+    
+    # Decorative line under name
+    c.setStrokeColor(gold)
+    c.setLineWidth(1)
+    c.line(width/2 - 200, height - 260, width/2 + 200, height - 260)
+    
+    # Completion text
+    c.setFillColor(dark_text)
+    c.setFont("Helvetica", 16)
+    c.drawCentredString(width/2, height - 295, "concluiu com êxito o estudo bíblico")
+    
+    # Study title
+    c.setFillColor(dark_gold)
+    c.setFont("Helvetica-Bold", 26)
+    # Handle long titles
+    if len(study_title) > 40:
+        c.setFont("Helvetica-Bold", 20)
+    c.drawCentredString(width/2, height - 335, f'"{study_title}"')
+    
+    # Achievement text
+    c.setFillColor(dark_text)
+    c.setFont("Helvetica", 16)
+    c.drawCentredString(width/2, height - 380, "com belo aproveitamento no teste de aprendizado.")
+    
+    # Congratulations
+    c.setFillColor(gold)
+    c.setFont("Helvetica-BoldOblique", 18)
+    c.drawCentredString(width/2, height - 420, "Parabéns pela dedicação e empenho!")
+    
+    # Date
+    c.setFillColor(dark_text)
+    c.setFont("Helvetica", 12)
+    c.drawCentredString(width/2, 100, f"Data de conclusão: {completion_date}")
+    
+    # Portal name
+    c.setFillColor(dark_gold)
+    c.setFont("Helvetica-Bold", 14)
+    c.drawCentredString(width/2, 75, "Portal de Estudo Bíblico Interativo")
+    
+    # Certificate code
+    c.setFillColor(HexColor('#888888'))
+    c.setFont("Helvetica", 9)
+    c.drawCentredString(width/2, 50, f"Código de verificação: {certificate_code}")
+    
+    c.save()
+    buffer.seek(0)
+    return buffer
+
+@api_router.post("/certificates/generate/{study_id}")
+async def generate_certificate(study_id: str, user: dict = Depends(get_current_user)):
+    """Generate a certificate for a completed study"""
+    
+    # Find study by ID or slug
+    study = await db.studies.find_one(
+        {"$or": [{"id": study_id}, {"slug": study_id}]},
+        {"_id": 0}
+    )
+    
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    # Check if study is paid (free studies don't get certificates)
+    if study.get("is_free", False):
+        raise HTTPException(status_code=400, detail="Estudos gratuitos não geram certificado")
+    
+    # Check if study has quiz enabled
+    if not study.get("quiz_enabled", False):
+        raise HTTPException(status_code=400, detail="Este estudo não possui quiz para gerar certificado")
+    
+    # Check if user has access to this study
+    user_id = user["id"]
+    is_admin = user.get("is_admin", False)
+    
+    if not is_admin:
+        payment = await db.payments.find_one({
+            "user_id": user_id,
+            "study_id": study["id"],
+            "status": "approved"
+        })
+        if not payment:
+            raise HTTPException(status_code=403, detail="Você não tem acesso a este estudo")
+    
+    # Check if user completed the quiz with at least 60%
+    quiz_result = await db.quiz_results.find_one({
+        "user_id": user_id,
+        "study_id": study["id"]
+    })
+    
+    if not quiz_result:
+        raise HTTPException(status_code=400, detail="Você precisa completar o quiz primeiro")
+    
+    if quiz_result.get("score", 0) < 60:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Você precisa atingir pelo menos 60% no quiz para obter o certificado. Sua nota: {quiz_result.get('score', 0)}%"
+        )
+    
+    # Generate certificate
+    now = datetime.now(timezone.utc)
+    completion_date = now.strftime("%d de %B de %Y").replace(
+        "January", "Janeiro").replace("February", "Fevereiro").replace(
+        "March", "Março").replace("April", "Abril").replace(
+        "May", "Maio").replace("June", "Junho").replace(
+        "July", "Julho").replace("August", "Agosto").replace(
+        "September", "Setembro").replace("October", "Outubro").replace(
+        "November", "Novembro").replace("December", "Dezembro")
+    
+    certificate_code = f"CERT-{uuid.uuid4().hex[:8].upper()}"
+    
+    # Save certificate record
+    certificate_doc = {
+        "id": certificate_code,
+        "user_id": user_id,
+        "user_name": user.get("name", "Usuário"),
+        "user_email": user.get("email", ""),
+        "study_id": study["id"],
+        "study_title": study["title"],
+        "score": quiz_result.get("score", 0),
+        "created_at": now.isoformat()
+    }
+    
+    await db.certificates.update_one(
+        {"user_id": user_id, "study_id": study["id"]},
+        {"$set": certificate_doc},
+        upsert=True
+    )
+    
+    # Generate PDF
+    pdf_buffer = generate_certificate_pdf(
+        user_name=user.get("name", "Usuário"),
+        study_title=study["title"],
+        completion_date=completion_date,
+        certificate_code=certificate_code
+    )
+    
+    # Return PDF as download
+    filename = f"certificado_{study.get('slug', study['id'])}.pdf"
+    
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"'
+        }
+    )
+
+@api_router.post("/quiz-results/{study_id}")
+async def save_quiz_result(study_id: str, score: int = Form(...), user: dict = Depends(get_current_user)):
+    """Save quiz result for a user"""
+    
+    # Find study
+    study = await db.studies.find_one(
+        {"$or": [{"id": study_id}, {"slug": study_id}]},
+        {"_id": 0}
+    )
+    
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    now = datetime.now(timezone.utc).isoformat()
+    
+    # Save or update quiz result
+    await db.quiz_results.update_one(
+        {"user_id": user["id"], "study_id": study["id"]},
+        {"$set": {
+            "user_id": user["id"],
+            "study_id": study["id"],
+            "score": score,
+            "updated_at": now
+        }},
+        upsert=True
+    )
+    
+    return {"message": "Resultado salvo", "score": score}
+
+@api_router.get("/quiz-results/{study_id}")
+async def get_quiz_result(study_id: str, user: dict = Depends(get_current_user)):
+    """Get quiz result for a user"""
+    
+    # Find study
+    study = await db.studies.find_one(
+        {"$or": [{"id": study_id}, {"slug": study_id}]},
+        {"_id": 0}
+    )
+    
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    
+    result = await db.quiz_results.find_one(
+        {"user_id": user["id"], "study_id": study["id"]},
+        {"_id": 0}
+    )
+    
+    return result or {"score": None}
+
+@api_router.get("/admin/certificates")
+async def get_all_certificates(user: dict = Depends(get_admin_user)):
+    """Get all issued certificates"""
+    certificates = await db.certificates.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return certificates
+
 # ========== COUPONS ROUTES ==========
 
 @api_router.get("/admin/coupons")
