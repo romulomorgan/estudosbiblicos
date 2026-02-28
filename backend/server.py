@@ -96,6 +96,7 @@ class StudyCreate(BaseModel):
     is_free: bool = False
     is_published: bool = True
     audio_url: Optional[str] = None
+    audio_enabled: bool = False
     cover_image: Optional[str] = None
     order: int = 0
 
@@ -109,6 +110,7 @@ class StudyUpdate(BaseModel):
     is_free: Optional[bool] = None
     is_published: Optional[bool] = None
     audio_url: Optional[str] = None
+    audio_enabled: Optional[bool] = None
     cover_image: Optional[str] = None
     order: Optional[int] = None
 
@@ -124,6 +126,7 @@ class StudyResponse(BaseModel):
     is_free: bool
     is_published: bool = True
     audio_url: Optional[str] = None
+    audio_enabled: bool = False
     cover_image: Optional[str] = None
     order: int
     created_at: str
