@@ -97,6 +97,9 @@ class StudyCreate(BaseModel):
     is_published: bool = True
     audio_url: Optional[str] = None
     audio_enabled: bool = False
+    quiz_enabled: bool = False
+    quiz_questions: Optional[List[str]] = None
+    quiz_answers: Optional[List[str]] = None
     cover_image: Optional[str] = None
     order: int = 0
 
@@ -111,6 +114,9 @@ class StudyUpdate(BaseModel):
     is_published: Optional[bool] = None
     audio_url: Optional[str] = None
     audio_enabled: Optional[bool] = None
+    quiz_enabled: Optional[bool] = None
+    quiz_questions: Optional[List[str]] = None
+    quiz_answers: Optional[List[str]] = None
     cover_image: Optional[str] = None
     order: Optional[int] = None
 
@@ -127,6 +133,9 @@ class StudyResponse(BaseModel):
     is_published: bool = True
     audio_url: Optional[str] = None
     audio_enabled: bool = False
+    quiz_enabled: bool = False
+    quiz_questions: Optional[List[str]] = None
+    quiz_answers: Optional[List[str]] = None
     cover_image: Optional[str] = None
     order: int
     created_at: str
