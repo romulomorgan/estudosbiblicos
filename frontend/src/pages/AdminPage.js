@@ -2166,6 +2166,29 @@ const AdminPage = () => {
                   </span>
                 </div>
               </div>
+
+              {/* Featured on Home */}
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2">
+                  Destacar na Home
+                  {studyForm.featured_home && (
+                    <Badge className="bg-amber-100 text-amber-700">DESTAQUE</Badge>
+                  )}
+                </Label>
+                <div className="flex items-center gap-3 h-10">
+                  <Switch
+                    checked={studyForm.featured_home || false}
+                    onCheckedChange={(checked) => setStudyForm({ 
+                      ...studyForm, 
+                      featured_home: checked
+                    })}
+                    data-testid="study-form-featured"
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    {studyForm.featured_home ? 'Sim - Aparece na vitrine da homepage' : 'Não - Usa modo automático'}
+                  </span>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-2">
