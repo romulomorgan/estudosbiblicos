@@ -140,6 +140,16 @@ const AdminPage = () => {
   // Suggestions state
   const [suggestions, setSuggestions] = useState([]);
 
+  // Devotional state
+  const [devotionalSettings, setDevotionalSettings] = useState({
+    is_active: false,
+    title: '',
+    content: '',
+    bible_verse: '',
+    bible_reference: ''
+  });
+  const [savingDevotional, setSavingDevotional] = useState(false);
+
   useEffect(() => {
     fetchData();
     fetchPixSettings();
@@ -147,6 +157,7 @@ const AdminPage = () => {
     fetchCoupons();
     fetchBannerSettings();
     fetchSuggestions();
+    fetchDevotionalSettings();
   }, []);
 
   const fetchCoupons = async () => {
