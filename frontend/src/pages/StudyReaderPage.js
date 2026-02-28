@@ -1328,6 +1328,78 @@ const StudyReaderPage = () => {
         </div>
       </footer>
 
+      {/* Campaign Banner - Fixed sidebar */}
+      {campaignBanner && campaignBanner.is_active && (
+        <div className="fixed top-24 right-4 z-40 hidden lg:block">
+          {campaignBanner.link_url ? (
+            <a 
+              href={campaignBanner.link_url}
+              target={campaignBanner.link_url.startsWith('http') ? '_blank' : '_self'}
+              rel="noopener noreferrer"
+              className="block"
+            >
+              <div className="w-64 bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-lg border border-amber-200 overflow-hidden hover:shadow-xl transition-shadow cursor-pointer">
+                {campaignBanner.image_url && (
+                  <img 
+                    src={campaignBanner.image_url}
+                    alt={campaignBanner.title || 'Banner promocional'}
+                    className="w-full h-auto"
+                  />
+                )}
+                {(campaignBanner.title || campaignBanner.description) && (
+                  <div className="p-4">
+                    {campaignBanner.title && (
+                      <div className="flex items-center gap-2 mb-2">
+                        <Megaphone className="h-4 w-4 text-amber-600" />
+                        <h4 className="font-bold text-amber-800">
+                          {campaignBanner.title}
+                        </h4>
+                      </div>
+                    )}
+                    {campaignBanner.description && (
+                      <p className="text-sm text-stone-600 leading-relaxed">
+                        {campaignBanner.description}
+                      </p>
+                    )}
+                    <div className="mt-3 flex items-center text-xs text-amber-600 font-medium">
+                      Saiba mais
+                      <ExternalLink className="h-3 w-3 ml-1" />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </a>
+          ) : (
+            <div className="w-64 bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl shadow-lg border border-amber-200 overflow-hidden">
+              {campaignBanner.image_url && (
+                <img 
+                  src={campaignBanner.image_url}
+                  alt={campaignBanner.title || 'Banner promocional'}
+                  className="w-full h-auto"
+                />
+              )}
+              {(campaignBanner.title || campaignBanner.description) && (
+                <div className="p-4">
+                  {campaignBanner.title && (
+                    <div className="flex items-center gap-2 mb-2">
+                      <Megaphone className="h-4 w-4 text-amber-600" />
+                      <h4 className="font-bold text-amber-800">
+                        {campaignBanner.title}
+                      </h4>
+                    </div>
+                  )}
+                  {campaignBanner.description && (
+                    <p className="text-sm text-stone-600 leading-relaxed">
+                      {campaignBanner.description}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
       <WhatsAppButton message={`Olá! Estou interessado no estudo "${study.title}".`} />
     </div>
   );
