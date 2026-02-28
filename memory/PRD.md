@@ -73,6 +73,11 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 - [x] Corrigido página de compra em branco (auth + race conditions)
 - [x] Adicionado axios interceptor global para autenticação
 - [x] Corrigido slugs faltando no MongoDB
+- [x] Sistema de Quiz de múltipla escolha com correção automática
+- [x] Admin tem acesso gratuito a todos os estudos pagos
+- [x] Toggle de áudio por estudo no painel admin
+- [x] Testes E2E completos (100% aprovados)
+- [x] Badge de preço movido para fora da imagem de capa na biblioteca
 
 ### Anteriormente
 - [x] UI/UX otimizada (tipografia, botões, espaçamento)
