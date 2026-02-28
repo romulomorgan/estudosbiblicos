@@ -63,6 +63,10 @@ const StudyReaderPage = () => {
   const [quizScore, setQuizScore] = useState(null);
   const [quizResults, setQuizResults] = useState({}); // Track which answers are correct
 
+  // Certificate state
+  const [canGetCertificate, setCanGetCertificate] = useState(false);
+  const [downloadingCertificate, setDownloadingCertificate] = useState(false);
+
   // Campaign banner state
   const [campaignBanner, setCampaignBanner] = useState(null);
 
