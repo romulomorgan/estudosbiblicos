@@ -46,6 +46,8 @@ const BuyPage = () => {
   const [copied, setCopied] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
 
+  const [fetchingData, setFetchingData] = useState(false);
+
   useEffect(() => {
     // Wait for auth to finish loading
     if (authLoading) return;
@@ -54,10 +56,17 @@ const BuyPage = () => {
       navigate('/login');
       return;
     }
+    
+    // Prevent multiple fetches
+    if (fetchingData) return;
+    
     fetchData();
   }, [user, studyId, authLoading]);
 
   const fetchData = async () => {
+    if (fetchingData) return;
+    setFetchingData(true);
+    
     try {
       // Fetch study
       const studyResponse = await axios.get(`${API}/studies/${studyId}`);
