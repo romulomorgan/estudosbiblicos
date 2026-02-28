@@ -78,6 +78,7 @@ const AdminPage = () => {
     price: 0,
     is_free: false,
     audio_url: '',
+    audio_enabled: false,
     cover_image: '',
     order: 0
   });
