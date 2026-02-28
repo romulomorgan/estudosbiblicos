@@ -3,16 +3,19 @@ import { Link } from 'react-router-dom';
 import { WhatsAppButton } from '../components/WhatsAppButton';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
-import { BookOpen, UserPlus, LogIn, Headphones, Sparkles, BookHeart } from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { BookOpen, UserPlus, LogIn, Headphones, Sparkles, BookHeart, ChevronRight } from 'lucide-react';
 import axios from 'axios';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const HomePage = () => {
   const [devotional, setDevotional] = useState(null);
+  const [featuredStudies, setFeaturedStudies] = useState([]);
 
   useEffect(() => {
     fetchDevotional();
+    fetchFeaturedStudies();
   }, []);
 
   const fetchDevotional = async () => {
@@ -24,6 +27,22 @@ const HomePage = () => {
     } catch (error) {
       console.error('Error fetching devotional:', error);
     }
+  };
+
+  const fetchFeaturedStudies = async () => {
+    try {
+      const response = await axios.get(`${API}/featured-studies`);
+      setFeaturedStudies(response.data);
+    } catch (error) {
+      console.error('Error fetching featured studies:', error);
+    }
+  };
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(price);
   };
 
   const steps = [
