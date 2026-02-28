@@ -1749,29 +1749,36 @@ const AdminPage = () => {
               {studyForm.quiz_enabled && (
                 <div className="space-y-4 pt-3 border-t">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium">Perguntas</Label>
+                    <Label className="text-sm font-medium">Perguntas (Múltipla Escolha)</Label>
                     <p className="text-xs text-muted-foreground">
-                      Insira uma pergunta por linha. Numere se desejar (ex: 1. Qual é...)
+                      Cole as perguntas com as alternativas A, B, C, D. Exemplo:
                     </p>
+                    <div className="text-xs bg-stone-100 p-2 rounded font-mono text-stone-600">
+                      1. Segundo Efésios 6:12, nossa luta é contra:<br/>
+                      A) Pessoas que nos perseguem<br/>
+                      B) Problemas financeiros<br/>
+                      C) Forças espirituais do mal<br/>
+                      D) Apenas conflitos emocionais
+                    </div>
                     <Textarea
                       value={studyForm.quiz_questions}
                       onChange={(e) => setStudyForm({ ...studyForm, quiz_questions: e.target.value })}
-                      placeholder="1. Qual é o principal tema do estudo?&#10;2. O que significa ser cristão autêntico?&#10;3. Quais são os frutos do Espírito?"
-                      className="min-h-32 font-mono text-sm"
+                      placeholder="1. Segundo Efésios 6:12, nossa luta é contra:&#10;A) Pessoas que nos perseguem&#10;B) Problemas financeiros&#10;C) Forças espirituais do mal&#10;D) Apenas conflitos emocionais&#10;&#10;2. Um possível sinal de ataque espiritual é:&#10;A) Prosperidade financeira&#10;B) Desânimo espiritual intenso e repentino&#10;C) Dormir bem à noite&#10;D) Estabilidade emocional constante"
+                      className="min-h-48 font-mono text-sm"
                       data-testid="quiz-questions"
                     />
                   </div>
                   
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium">Gabarito (Respostas)</Label>
+                    <Label className="text-sm font-medium">Gabarito</Label>
                     <p className="text-xs text-muted-foreground">
-                      Insira uma resposta por linha, na mesma ordem das perguntas
+                      Formato: número – letra (ex: 1 – C, 2 – B). Uma resposta por linha.
                     </p>
                     <Textarea
                       value={studyForm.quiz_answers}
                       onChange={(e) => setStudyForm({ ...studyForm, quiz_answers: e.target.value })}
-                      placeholder="1. O comportamento cristão baseado na doutrina evangélica.&#10;2. Viver de acordo com os ensinamentos de Cristo.&#10;3. Amor, gozo, paz, longanimidade, benignidade..."
-                      className="min-h-32 font-mono text-sm"
+                      placeholder="1 – C&#10;2 – B&#10;3 – D&#10;4 – C&#10;5 – B"
+                      className="min-h-24 font-mono text-sm"
                       data-testid="quiz-answers"
                     />
                   </div>
