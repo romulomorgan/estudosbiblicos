@@ -1,9 +1,31 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { WhatsAppButton } from '../components/WhatsAppButton';
 import { Button } from '../components/ui/button';
-import { BookOpen, UserPlus, LogIn, Headphones, Sparkles } from 'lucide-react';
+import { Card, CardContent } from '../components/ui/card';
+import { BookOpen, UserPlus, LogIn, Headphones, Sparkles, BookHeart } from 'lucide-react';
+import axios from 'axios';
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const HomePage = () => {
+  const [devotional, setDevotional] = useState(null);
+
+  useEffect(() => {
+    fetchDevotional();
+  }, []);
+
+  const fetchDevotional = async () => {
+    try {
+      const response = await axios.get(`${API}/devotional`);
+      if (response.data.is_active) {
+        setDevotional(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching devotional:', error);
+    }
+  };
+
   const steps = [
     {
       number: '1',
@@ -83,6 +105,49 @@ const HomePage = () => {
 
         </div>
       </section>
+
+      {/* Devotional Section */}
+      {devotional && devotional.is_active && (
+        <section className="py-16 px-6 bg-gradient-to-r from-rose-50 to-amber-50">
+          <div className="max-w-3xl mx-auto">
+            <Card className="border-rose-200 bg-white/80 backdrop-blur-sm shadow-xl">
+              <CardContent className="p-8 sm:p-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center">
+                    <BookHeart className="h-6 w-6 text-rose-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-rose-800">Devocional do Dia</h2>
+                  </div>
+                </div>
+
+                {devotional.title && (
+                  <h3 className="text-xl sm:text-2xl font-bold text-stone-800 mb-4">
+                    {devotional.title}
+                  </h3>
+                )}
+
+                {devotional.bible_verse && (
+                  <blockquote className="text-lg italic text-stone-600 border-l-4 border-rose-300 pl-4 mb-4 leading-relaxed">
+                    "{devotional.bible_verse}"
+                    {devotional.bible_reference && (
+                      <span className="block text-base font-semibold text-rose-600 mt-2 not-italic">
+                        — {devotional.bible_reference}
+                      </span>
+                    )}
+                  </blockquote>
+                )}
+
+                {devotional.content && (
+                  <p className="text-stone-700 leading-relaxed whitespace-pre-wrap">
+                    {devotional.content}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      )}
 
       {/* How It Works Section */}
       <section className="py-24 px-6 bg-white/60 backdrop-blur-sm">
