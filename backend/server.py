@@ -673,6 +673,19 @@ class DevotionalUpdate(BaseModel):
     bible_verse: Optional[str] = None
     bible_reference: Optional[str] = None
 
+# ========== SUBSCRIPTION MODELS ==========
+
+class SubscriptionSettingsUpdate(BaseModel):
+    is_active: bool = False
+    price_quarterly: float = 0
+    price_semiannual: float = 0
+    price_annual: float = 0
+    description: Optional[str] = None
+
+class UserSubscriptionCreate(BaseModel):
+    user_id: str
+    plan_type: str  # 'quarterly', 'semiannual', 'annual'
+
 # ========== SUGGESTION MODELS ==========
 
 class SuggestionCreate(BaseModel):
