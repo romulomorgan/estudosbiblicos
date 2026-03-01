@@ -87,6 +87,13 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 - [x] **Sistema de Devocional**: Admin pode criar um devocional com título, versículo bíblico, referência e reflexão. Aparece na homepage pública e na área do usuário quando habilitado
 - [x] **Vitrine de Estudos (Netflix Style)**: Homepage exibe 3 capas de estudos em destaque. Modo automático (últimos 3) ou manual (toggle "Destacar na Home" no estudo)
 - [x] **Dashboard de Relatórios**: Nova aba "Relatórios" no admin com receita total/mensal, quantidade de usuários, estudos mais vendidos, estudos mais concluídos, certificados emitidos, sugestões e pagamentos pendentes
+- [x] **Sistema de Assinatura (PRONTO, DESATIVADO)**: Nova aba "Assinatura" no admin com:
+  - Toggle para ativar/desativar modo assinatura
+  - Preços configuráveis: Trimestral, Semestral, Anual
+  - Lista de assinantes ativos
+  - Botão para adicionar assinante manualmente (após aprovar PIX)
+  - Lógica de acesso: assinante acessa todos os estudos pagos
+  - Estudos gratuitos continuam gratuitos
 
 ### Anteriormente
 - [x] UI/UX otimizada (tipografia, botões, espaçamento)
