@@ -15,7 +15,8 @@ import {
   DialogHeader, 
   DialogTitle, 
   DialogFooter,
-  DialogDescription
+  DialogDescription,
+  DialogTrigger
 } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import { 
