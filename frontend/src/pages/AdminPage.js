@@ -51,7 +51,9 @@ import {
   BarChart3,
   TrendingUp,
   Award,
-  RefreshCw
+  RefreshCw,
+  Crown,
+  UserPlus
 } from 'lucide-react';
 import axios from 'axios';
 
