@@ -67,7 +67,7 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 
 ## Histórico
 
-### 2026-02-28
+### 2026-02-28 / 2026-03-01
 - [x] Corrigido QR Code não aparecendo no admin
 - [x] Corrigido QR Code não aparecendo na página de compra
 - [x] Corrigido página de compra em branco (auth + race conditions)
@@ -85,6 +85,8 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 - [x] **Sistema de Certificados de Conclusão**: Usuários que completam o quiz de um estudo pago com nota >= 60% podem baixar um certificado em PDF personalizado com seu nome, título do estudo, data e código de verificação
 - [x] Corrigido parser de quiz para suportar formato de array sem numeração
 - [x] **Sistema de Devocional**: Admin pode criar um devocional com título, versículo bíblico, referência e reflexão. Aparece na homepage pública e na área do usuário quando habilitado
+- [x] **Vitrine de Estudos (Netflix Style)**: Homepage exibe 3 capas de estudos em destaque. Modo automático (últimos 3) ou manual (toggle "Destacar na Home" no estudo)
+- [x] **Dashboard de Relatórios**: Nova aba "Relatórios" no admin com receita total/mensal, quantidade de usuários, estudos mais vendidos, estudos mais concluídos, certificados emitidos, sugestões e pagamentos pendentes
 
 ### Anteriormente
 - [x] UI/UX otimizada (tipografia, botões, espaçamento)
