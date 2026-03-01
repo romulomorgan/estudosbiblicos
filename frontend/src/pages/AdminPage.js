@@ -160,6 +160,20 @@ const AdminPage = () => {
   const [reports, setReports] = useState(null);
   const [loadingReports, setLoadingReports] = useState(false);
 
+  // Subscription state
+  const [subscriptionSettings, setSubscriptionSettings] = useState({
+    is_active: false,
+    price_quarterly: 0,
+    price_semiannual: 0,
+    price_annual: 0,
+    description: ''
+  });
+  const [savingSubscription, setSavingSubscription] = useState(false);
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [showAddSubscriptionDialog, setShowAddSubscriptionDialog] = useState(false);
+  const [selectedUserForSubscription, setSelectedUserForSubscription] = useState('');
+  const [selectedPlanType, setSelectedPlanType] = useState('quarterly');
+
   useEffect(() => {
     fetchData();
     fetchPixSettings();
@@ -169,7 +183,69 @@ const AdminPage = () => {
     fetchSuggestions();
     fetchDevotionalSettings();
     fetchReports();
+    fetchSubscriptionSettings();
+    fetchSubscriptions();
   }, []);
+
+  const fetchSubscriptionSettings = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/subscription-settings`);
+      setSubscriptionSettings(response.data);
+    } catch (error) {
+      console.error('Error fetching subscription settings:', error);
+    }
+  };
+
+  const fetchSubscriptions = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/subscriptions`);
+      setSubscriptions(response.data);
+    } catch (error) {
+      console.error('Error fetching subscriptions:', error);
+    }
+  };
+
+  const handleSaveSubscriptionSettings = async () => {
+    setSavingSubscription(true);
+    try {
+      await axios.put(`${API}/admin/subscription-settings`, subscriptionSettings);
+      toast.success('Configurações de assinatura salvas!');
+    } catch (error) {
+      toast.error('Erro ao salvar configurações');
+    } finally {
+      setSavingSubscription(false);
+    }
+  };
+
+  const handleCreateSubscription = async () => {
+    if (!selectedUserForSubscription) {
+      toast.error('Selecione um usuário');
+      return;
+    }
+    try {
+      await axios.post(`${API}/admin/subscriptions`, {
+        user_id: selectedUserForSubscription,
+        plan_type: selectedPlanType
+      });
+      toast.success('Assinatura criada com sucesso!');
+      fetchSubscriptions();
+      setShowAddSubscriptionDialog(false);
+      setSelectedUserForSubscription('');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Erro ao criar assinatura');
+    }
+  };
+
+  const handleCancelSubscription = async (subscriptionId) => {
+    if (!confirm('Tem certeza que deseja cancelar esta assinatura?')) return;
+    try {
+      await axios.delete(`${API}/admin/subscriptions/${subscriptionId}`);
+      toast.success('Assinatura cancelada!');
+      fetchSubscriptions();
+    } catch (error) {
+      toast.error('Erro ao cancelar assinatura');
+    }
+  };
 
   const fetchReports = async () => {
     setLoadingReports(true);
