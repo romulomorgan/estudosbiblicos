@@ -1079,6 +1079,131 @@ async def delete_suggestion(suggestion_id: str, user: dict = Depends(get_admin_u
         raise HTTPException(status_code=404, detail="Sugestão não encontrada")
     return {"message": "Sugestão removida"}
 
+# ========== SUBSCRIPTION ROUTES ==========
+
+@api_router.get("/admin/subscription-settings")
+async def get_subscription_settings(user: dict = Depends(get_admin_user)):
+    settings = await db.settings.find_one({"type": "subscription"}, {"_id": 0})
+    if not settings:
+        return {
+            "is_active": False,
+            "price_quarterly": 0,
+            "price_semiannual": 0,
+            "price_annual": 0,
+            "description": ""
+        }
+    return settings
+
+@api_router.put("/admin/subscription-settings")
+async def update_subscription_settings(settings_data: SubscriptionSettingsUpdate, user: dict = Depends(get_admin_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    
+    await db.settings.update_one(
+        {"type": "subscription"},
+        {"$set": {
+            "type": "subscription",
+            "is_active": settings_data.is_active,
+            "price_quarterly": settings_data.price_quarterly,
+            "price_semiannual": settings_data.price_semiannual,
+            "price_annual": settings_data.price_annual,
+            "description": settings_data.description or "",
+            "updated_at": now
+        }},
+        upsert=True
+    )
+    
+    return {"message": "Configurações de assinatura atualizadas"}
+
+@api_router.get("/admin/subscriptions")
+async def get_all_subscriptions(user: dict = Depends(get_admin_user)):
+    """Get all user subscriptions"""
+    subscriptions = await db.subscriptions.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return subscriptions
+
+@api_router.post("/admin/subscriptions")
+async def create_user_subscription(sub_data: UserSubscriptionCreate, user: dict = Depends(get_admin_user)):
+    """Admin creates/approves a subscription for a user"""
+    
+    # Get plan duration
+    plan_days = {
+        "quarterly": 90,
+        "semiannual": 180,
+        "annual": 365
+    }
+    
+    if sub_data.plan_type not in plan_days:
+        raise HTTPException(status_code=400, detail="Tipo de plano inválido")
+    
+    # Get user info
+    target_user = await db.users.find_one({"id": sub_data.user_id}, {"_id": 0})
+    if not target_user:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    
+    now = datetime.now(timezone.utc)
+    end_date = now + timedelta(days=plan_days[sub_data.plan_type])
+    
+    subscription_id = str(uuid.uuid4())
+    
+    # Deactivate any existing active subscription
+    await db.subscriptions.update_many(
+        {"user_id": sub_data.user_id, "status": "active"},
+        {"$set": {"status": "expired"}}
+    )
+    
+    # Create new subscription
+    subscription_doc = {
+        "id": subscription_id,
+        "user_id": sub_data.user_id,
+        "user_name": target_user.get("name", ""),
+        "user_email": target_user.get("email", ""),
+        "plan_type": sub_data.plan_type,
+        "status": "active",
+        "start_date": now.isoformat(),
+        "end_date": end_date.isoformat(),
+        "created_at": now.isoformat()
+    }
+    
+    await db.subscriptions.insert_one(subscription_doc)
+    
+    return {"message": "Assinatura criada com sucesso", "subscription": subscription_doc}
+
+@api_router.delete("/admin/subscriptions/{subscription_id}")
+async def cancel_subscription(subscription_id: str, user: dict = Depends(get_admin_user)):
+    """Admin cancels a subscription"""
+    result = await db.subscriptions.update_one(
+        {"id": subscription_id},
+        {"$set": {"status": "cancelled"}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Assinatura não encontrada")
+    return {"message": "Assinatura cancelada"}
+
+# Public endpoint to get subscription settings
+@api_router.get("/subscription-settings")
+async def get_public_subscription_settings():
+    settings = await db.settings.find_one({"type": "subscription"}, {"_id": 0})
+    if not settings or not settings.get("is_active"):
+        return {"is_active": False}
+    return settings
+
+# Check if user has active subscription
+@api_router.get("/my-subscription")
+async def get_my_subscription(user: dict = Depends(get_current_user)):
+    now = datetime.now(timezone.utc).isoformat()
+    
+    subscription = await db.subscriptions.find_one(
+        {
+            "user_id": user["id"],
+            "status": "active",
+            "end_date": {"$gt": now}
+        },
+        {"_id": 0}
+    )
+    
+    if subscription:
+        return {"has_subscription": True, "subscription": subscription}
+    return {"has_subscription": False}
+
 # ========== REPORTS ROUTES ==========
 
 @api_router.get("/admin/reports")
