@@ -1066,6 +1066,120 @@ async def delete_suggestion(suggestion_id: str, user: dict = Depends(get_admin_u
         raise HTTPException(status_code=404, detail="Sugestão não encontrada")
     return {"message": "Sugestão removida"}
 
+# ========== REPORTS ROUTES ==========
+
+@api_router.get("/admin/reports")
+async def get_admin_reports(user: dict = Depends(get_admin_user)):
+    """Get comprehensive reports for admin dashboard"""
+    
+    now = datetime.now(timezone.utc)
+    first_day_of_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    
+    # Total revenue (all approved payments)
+    all_payments = await db.payments.find({"status": "approved"}, {"_id": 0}).to_list(10000)
+    total_revenue = sum(p.get("amount", 0) for p in all_payments)
+    
+    # Monthly revenue
+    monthly_payments = [p for p in all_payments if p.get("created_at", "") >= first_day_of_month.isoformat()]
+    monthly_revenue = sum(p.get("amount", 0) for p in monthly_payments)
+    
+    # Total users
+    total_users = await db.users.count_documents({})
+    
+    # Users this month
+    users_this_month = await db.users.count_documents({
+        "created_at": {"$gte": first_day_of_month.isoformat()}
+    })
+    
+    # Total studies
+    total_studies = await db.studies.count_documents({})
+    
+    # Studies sold ranking (top 10)
+    study_sales = {}
+    for payment in all_payments:
+        study_id = payment.get("study_id")
+        if study_id:
+            if study_id not in study_sales:
+                study_sales[study_id] = {"count": 0, "revenue": 0}
+            study_sales[study_id]["count"] += 1
+            study_sales[study_id]["revenue"] += payment.get("amount", 0)
+    
+    # Get study titles
+    top_studies = []
+    for study_id, data in sorted(study_sales.items(), key=lambda x: x[1]["count"], reverse=True)[:10]:
+        study = await db.studies.find_one({"id": study_id}, {"_id": 0, "title": 1})
+        if study:
+            top_studies.append({
+                "study_id": study_id,
+                "title": study.get("title", "Estudo removido"),
+                "sales_count": data["count"],
+                "revenue": data["revenue"]
+            })
+    
+    # Quiz completions (proxy for study completion)
+    total_completions = await db.quiz_results.count_documents({})
+    
+    # Completions by study
+    completion_by_study = {}
+    quiz_results = await db.quiz_results.find({}, {"_id": 0}).to_list(10000)
+    for result in quiz_results:
+        study_id = result.get("study_id")
+        if study_id:
+            if study_id not in completion_by_study:
+                completion_by_study[study_id] = 0
+            completion_by_study[study_id] += 1
+    
+    # Get completion ranking
+    completion_ranking = []
+    for study_id, count in sorted(completion_by_study.items(), key=lambda x: x[1], reverse=True)[:10]:
+        study = await db.studies.find_one({"id": study_id}, {"_id": 0, "title": 1})
+        if study:
+            completion_ranking.append({
+                "study_id": study_id,
+                "title": study.get("title", "Estudo removido"),
+                "completions": count
+            })
+    
+    # Pending payments count
+    pending_payments = await db.payments.count_documents({"status": "pending"})
+    
+    # Certificates issued
+    certificates_issued = await db.certificates.count_documents({})
+    
+    # Suggestions count
+    total_suggestions = await db.suggestions.count_documents({})
+    unread_suggestions = await db.suggestions.count_documents({"is_read": False})
+    
+    return {
+        "revenue": {
+            "total": total_revenue,
+            "monthly": monthly_revenue,
+            "month_name": now.strftime("%B").replace("January", "Janeiro").replace("February", "Fevereiro").replace("March", "Março").replace("April", "Abril").replace("May", "Maio").replace("June", "Junho").replace("July", "Julho").replace("August", "Agosto").replace("September", "Setembro").replace("October", "Outubro").replace("November", "Novembro").replace("December", "Dezembro")
+        },
+        "users": {
+            "total": total_users,
+            "this_month": users_this_month
+        },
+        "studies": {
+            "total": total_studies,
+            "top_selling": top_studies
+        },
+        "completions": {
+            "total": total_completions,
+            "ranking": completion_ranking
+        },
+        "payments": {
+            "pending": pending_payments
+        },
+        "certificates": {
+            "issued": certificates_issued
+        },
+        "suggestions": {
+            "total": total_suggestions,
+            "unread": unread_suggestions
+        }
+    }
+
 # ========== CERTIFICATES ROUTES ==========
 
 def generate_certificate_pdf(user_name: str, study_title: str, completion_date: str, certificate_code: str) -> BytesIO:
