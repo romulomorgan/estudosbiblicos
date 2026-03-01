@@ -910,8 +910,11 @@ const AdminPage = () => {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="studies" className="space-y-6">
-          <TabsList className="grid w-full max-w-5xl grid-cols-9 text-xs">
+        <Tabs defaultValue="reports" className="space-y-6">
+          <TabsList className="grid w-full max-w-6xl grid-cols-10 text-xs">
+            <TabsTrigger value="reports" data-testid="admin-tab-reports">
+              Relatórios
+            </TabsTrigger>
             <TabsTrigger value="studies" data-testid="admin-tab-studies">
               Estudos
             </TabsTrigger>
@@ -946,6 +949,225 @@ const AdminPage = () => {
               Usuários
             </TabsTrigger>
           </TabsList>
+
+          {/* Reports Tab */}
+          <TabsContent value="reports">
+            <div className="space-y-6">
+              {/* Header with refresh */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-stone-800">Relatórios</h2>
+                  <p className="text-muted-foreground">Visão geral do seu negócio</p>
+                </div>
+                <Button 
+                  variant="outline" 
+                  onClick={fetchReports}
+                  disabled={loadingReports}
+                  className="rounded-xl"
+                >
+                  <RefreshCw className={`h-4 w-4 mr-2 ${loadingReports ? 'animate-spin' : ''}`} />
+                  Atualizar
+                </Button>
+              </div>
+
+              {loadingReports && !reports ? (
+                <div className="flex items-center justify-center py-20">
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+              ) : reports ? (
+                <>
+                  {/* Stats Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* Revenue Card */}
+                    <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center">
+                            <DollarSign className="h-5 w-5 text-white" />
+                          </div>
+                          <span className="text-sm font-medium text-emerald-700">Receita Total</span>
+                        </div>
+                        <p className="text-3xl font-bold text-emerald-800">
+                          {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(reports.revenue?.total || 0)}
+                        </p>
+                        <p className="text-sm text-emerald-600 mt-2">
+                          {reports.revenue?.month_name}: {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(reports.revenue?.monthly || 0)}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Users Card */}
+                    <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center">
+                            <Users className="h-5 w-5 text-white" />
+                          </div>
+                          <span className="text-sm font-medium text-blue-700">Usuários</span>
+                        </div>
+                        <p className="text-3xl font-bold text-blue-800">
+                          {reports.users?.total || 0}
+                        </p>
+                        <p className="text-sm text-blue-600 mt-2">
+                          +{reports.users?.this_month || 0} este mês
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Completions Card */}
+                    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center">
+                            <CheckCircle className="h-5 w-5 text-white" />
+                          </div>
+                          <span className="text-sm font-medium text-amber-700">Conclusões</span>
+                        </div>
+                        <p className="text-3xl font-bold text-amber-800">
+                          {reports.completions?.total || 0}
+                        </p>
+                        <p className="text-sm text-amber-600 mt-2">
+                          Quizzes completados
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Certificates Card */}
+                    <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 rounded-xl bg-purple-500 flex items-center justify-center">
+                            <Award className="h-5 w-5 text-white" />
+                          </div>
+                          <span className="text-sm font-medium text-purple-700">Certificados</span>
+                        </div>
+                        <p className="text-3xl font-bold text-purple-800">
+                          {reports.certificates?.issued || 0}
+                        </p>
+                        <p className="text-sm text-purple-600 mt-2">
+                          Emitidos
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Rankings */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Top Selling Studies */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <TrendingUp className="h-5 w-5 text-emerald-600" />
+                          Estudos Mais Vendidos
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {reports.studies?.top_selling?.length > 0 ? (
+                          <div className="space-y-3">
+                            {reports.studies.top_selling.map((study, index) => (
+                              <div key={study.study_id} className="flex items-center justify-between p-3 bg-muted/30 rounded-xl">
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-white ${
+                                    index === 0 ? 'bg-amber-500' : index === 1 ? 'bg-stone-400' : index === 2 ? 'bg-amber-700' : 'bg-stone-300'
+                                  }`}>
+                                    {index + 1}
+                                  </div>
+                                  <span className="font-medium text-stone-700">{study.title}</span>
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-bold text-emerald-600">
+                                    {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(study.revenue)}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">{study.sales_count} vendas</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-8 text-muted-foreground">
+                            <BarChart3 className="h-10 w-10 mx-auto mb-2 opacity-50" />
+                            <p>Nenhuma venda ainda</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    {/* Most Completed Studies */}
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <CheckCircle className="h-5 w-5 text-amber-600" />
+                          Estudos Mais Concluídos
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {reports.completions?.ranking?.length > 0 ? (
+                          <div className="space-y-3">
+                            {reports.completions.ranking.map((study, index) => (
+                              <div key={study.study_id} className="flex items-center justify-between p-3 bg-muted/30 rounded-xl">
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-white ${
+                                    index === 0 ? 'bg-amber-500' : index === 1 ? 'bg-stone-400' : index === 2 ? 'bg-amber-700' : 'bg-stone-300'
+                                  }`}>
+                                    {index + 1}
+                                  </div>
+                                  <span className="font-medium text-stone-700">{study.title}</span>
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-bold text-amber-600">{study.completions}</p>
+                                  <p className="text-xs text-muted-foreground">conclusões</p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-8 text-muted-foreground">
+                            <BarChart3 className="h-10 w-10 mx-auto mb-2 opacity-50" />
+                            <p>Nenhuma conclusão ainda</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Quick Stats */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-lg">Resumo Rápido</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div className="p-4 bg-muted/30 rounded-xl text-center">
+                          <p className="text-2xl font-bold text-stone-800">{reports.studies?.total || 0}</p>
+                          <p className="text-sm text-muted-foreground">Estudos cadastrados</p>
+                        </div>
+                        <div className="p-4 bg-muted/30 rounded-xl text-center">
+                          <p className="text-2xl font-bold text-yellow-600">{reports.payments?.pending || 0}</p>
+                          <p className="text-sm text-muted-foreground">Pagamentos pendentes</p>
+                        </div>
+                        <div className="p-4 bg-muted/30 rounded-xl text-center">
+                          <p className="text-2xl font-bold text-stone-800">{reports.suggestions?.total || 0}</p>
+                          <p className="text-sm text-muted-foreground">Sugestões recebidas</p>
+                        </div>
+                        <div className="p-4 bg-muted/30 rounded-xl text-center">
+                          <p className="text-2xl font-bold text-amber-600">{reports.suggestions?.unread || 0}</p>
+                          <p className="text-sm text-muted-foreground">Sugestões não lidas</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </>
+              ) : (
+                <div className="text-center py-20 text-muted-foreground">
+                  <BarChart3 className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                  <p>Erro ao carregar relatórios</p>
+                  <Button variant="outline" onClick={fetchReports} className="mt-4">
+                    Tentar novamente
+                  </Button>
+                </div>
+              )}
+            </div>
+          </TabsContent>
 
           {/* Studies Tab */}
           <TabsContent value="studies">
