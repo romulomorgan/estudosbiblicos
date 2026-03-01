@@ -989,41 +989,47 @@ const AdminPage = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="reports" className="space-y-6">
-          <TabsList className="grid w-full max-w-6xl grid-cols-10 text-xs">
-            <TabsTrigger value="reports" data-testid="admin-tab-reports">
+          <TabsList className="flex flex-wrap justify-start gap-1 w-full max-w-6xl">
+            <TabsTrigger value="reports" data-testid="admin-tab-reports" className="text-xs">
               Relatórios
             </TabsTrigger>
-            <TabsTrigger value="studies" data-testid="admin-tab-studies">
+            <TabsTrigger value="studies" data-testid="admin-tab-studies" className="text-xs">
               Estudos
             </TabsTrigger>
-            <TabsTrigger value="payments" data-testid="admin-tab-payments">
+            <TabsTrigger value="payments" data-testid="admin-tab-payments" className="text-xs">
               Pagamentos
               {pendingPayments.length > 0 && (
                 <Badge className="ml-1 bg-yellow-500 text-xs px-1">{pendingPayments.length}</Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="suggestions" data-testid="admin-tab-suggestions">
+            <TabsTrigger value="subscriptions" data-testid="admin-tab-subscriptions" className="text-xs">
+              Assinatura
+              {subscriptionSettings.is_active && (
+                <Badge className="ml-1 bg-purple-500 text-xs px-1">ON</Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="suggestions" data-testid="admin-tab-suggestions" className="text-xs">
               Sugestões
               {suggestions.filter(s => !s.is_read).length > 0 && (
                 <Badge className="ml-1 bg-amber-500 text-xs px-1">{suggestions.filter(s => !s.is_read).length}</Badge>
               )}
             </TabsTrigger>
-            <TabsTrigger value="devotional" data-testid="admin-tab-devotional">
+            <TabsTrigger value="devotional" data-testid="admin-tab-devotional" className="text-xs">
               Devocional
             </TabsTrigger>
-            <TabsTrigger value="banner" data-testid="admin-tab-banner">
+            <TabsTrigger value="banner" data-testid="admin-tab-banner" className="text-xs">
               Banner
             </TabsTrigger>
-            <TabsTrigger value="coupons" data-testid="admin-tab-coupons">
+            <TabsTrigger value="coupons" data-testid="admin-tab-coupons" className="text-xs">
               Cupons
             </TabsTrigger>
-            <TabsTrigger value="pix" data-testid="admin-tab-pix">
+            <TabsTrigger value="pix" data-testid="admin-tab-pix" className="text-xs">
               PIX
             </TabsTrigger>
-            <TabsTrigger value="whatsapp" data-testid="admin-tab-whatsapp">
+            <TabsTrigger value="whatsapp" data-testid="admin-tab-whatsapp" className="text-xs">
               WhatsApp
             </TabsTrigger>
-            <TabsTrigger value="users" data-testid="admin-tab-users">
+            <TabsTrigger value="users" data-testid="admin-tab-users" className="text-xs">
               Usuários
             </TabsTrigger>
           </TabsList>
