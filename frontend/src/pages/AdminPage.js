@@ -47,7 +47,11 @@ import {
   Link as LinkIcon,
   Lightbulb,
   Mail,
-  BookHeart
+  BookHeart,
+  BarChart3,
+  TrendingUp,
+  Award,
+  RefreshCw
 } from 'lucide-react';
 import axios from 'axios';
 
