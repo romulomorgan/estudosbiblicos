@@ -152,6 +152,10 @@ const AdminPage = () => {
   });
   const [savingDevotional, setSavingDevotional] = useState(false);
 
+  // Reports state
+  const [reports, setReports] = useState(null);
+  const [loadingReports, setLoadingReports] = useState(false);
+
   useEffect(() => {
     fetchData();
     fetchPixSettings();
@@ -160,7 +164,20 @@ const AdminPage = () => {
     fetchBannerSettings();
     fetchSuggestions();
     fetchDevotionalSettings();
+    fetchReports();
   }, []);
+
+  const fetchReports = async () => {
+    setLoadingReports(true);
+    try {
+      const response = await axios.get(`${API}/admin/reports`);
+      setReports(response.data);
+    } catch (error) {
+      console.error('Error fetching reports:', error);
+    } finally {
+      setLoadingReports(false);
+    }
+  };
 
   const fetchCoupons = async () => {
     try {
