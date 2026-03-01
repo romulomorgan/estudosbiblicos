@@ -1490,6 +1490,264 @@ const AdminPage = () => {
             </Card>
           </TabsContent>
 
+          {/* Subscriptions Tab */}
+          <TabsContent value="subscriptions">
+            <div className="space-y-6">
+              {/* Settings Card */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Crown className="h-5 w-5 text-purple-600" />
+                    Modo de Assinatura
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <p className="text-sm text-muted-foreground">
+                    Configure o sistema de assinatura. Quando ativado, os usuários podem pagar uma assinatura 
+                    e ter acesso a todos os estudos pagos. Estudos gratuitos continuam gratuitos.
+                  </p>
+
+                  {/* Enable/Disable Toggle */}
+                  <div className="flex items-center justify-between p-4 border rounded-xl bg-muted/30">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                        subscriptionSettings.is_active ? 'bg-purple-100' : 'bg-stone-100'
+                      }`}>
+                        <Crown className={`h-5 w-5 ${
+                          subscriptionSettings.is_active ? 'text-purple-600' : 'text-stone-400'
+                        }`} />
+                      </div>
+                      <div>
+                        <p className="font-medium">
+                          {subscriptionSettings.is_active ? 'Assinatura ATIVA' : 'Assinatura DESATIVADA'}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {subscriptionSettings.is_active 
+                            ? 'Usuários podem assinar e acessar todos os estudos' 
+                            : 'Sistema de venda por estudo individual está ativo'}
+                        </p>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={subscriptionSettings.is_active}
+                      onCheckedChange={(checked) => setSubscriptionSettings(prev => ({ ...prev, is_active: checked }))}
+                      data-testid="subscription-active-switch"
+                    />
+                  </div>
+
+                  {/* Prices */}
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div className="space-y-2 p-4 border rounded-xl">
+                      <Label className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        Plano Trimestral (3 meses)
+                      </Label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
+                        <Input
+                          type="number"
+                          value={subscriptionSettings.price_quarterly}
+                          onChange={(e) => setSubscriptionSettings(prev => ({ ...prev, price_quarterly: parseFloat(e.target.value) || 0 }))}
+                          className="pl-10"
+                          placeholder="0.00"
+                          data-testid="price-quarterly"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 p-4 border rounded-xl bg-purple-50 border-purple-200">
+                      <Label className="flex items-center gap-2 text-purple-700">
+                        <Calendar className="h-4 w-4" />
+                        Plano Semestral (6 meses)
+                      </Label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
+                        <Input
+                          type="number"
+                          value={subscriptionSettings.price_semiannual}
+                          onChange={(e) => setSubscriptionSettings(prev => ({ ...prev, price_semiannual: parseFloat(e.target.value) || 0 }))}
+                          className="pl-10"
+                          placeholder="0.00"
+                          data-testid="price-semiannual"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 p-4 border rounded-xl">
+                      <Label className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4" />
+                        Plano Anual (12 meses)
+                      </Label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">R$</span>
+                        <Input
+                          type="number"
+                          value={subscriptionSettings.price_annual}
+                          onChange={(e) => setSubscriptionSettings(prev => ({ ...prev, price_annual: parseFloat(e.target.value) || 0 }))}
+                          className="pl-10"
+                          placeholder="0.00"
+                          data-testid="price-annual"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <Button
+                    onClick={handleSaveSubscriptionSettings}
+                    disabled={savingSubscription}
+                    className="w-full"
+                    data-testid="save-subscription-settings-btn"
+                  >
+                    {savingSubscription ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Salvando...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Salvar Configurações
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Active Subscriptions */}
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="h-5 w-5 text-purple-600" />
+                      Assinantes Ativos
+                    </CardTitle>
+                    <Dialog open={showAddSubscriptionDialog} onOpenChange={setShowAddSubscriptionDialog}>
+                      <DialogTrigger asChild>
+                        <Button size="sm" className="bg-purple-600 hover:bg-purple-700">
+                          <UserPlus className="h-4 w-4 mr-2" />
+                          Adicionar Assinante
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Adicionar Assinatura</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                          <div className="space-y-2">
+                            <Label>Selecione o Usuário</Label>
+                            <select
+                              value={selectedUserForSubscription}
+                              onChange={(e) => setSelectedUserForSubscription(e.target.value)}
+                              className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                            >
+                              <option value="">Selecione...</option>
+                              {users.filter(u => !u.is_admin).map(u => (
+                                <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Tipo de Plano</Label>
+                            <select
+                              value={selectedPlanType}
+                              onChange={(e) => setSelectedPlanType(e.target.value)}
+                              className="w-full h-10 px-3 rounded-md border border-input bg-background"
+                            >
+                              <option value="quarterly">Trimestral (3 meses)</option>
+                              <option value="semiannual">Semestral (6 meses)</option>
+                              <option value="annual">Anual (12 meses)</option>
+                            </select>
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button variant="outline" onClick={() => setShowAddSubscriptionDialog(false)}>
+                            Cancelar
+                          </Button>
+                          <Button onClick={handleCreateSubscription} className="bg-purple-600 hover:bg-purple-700">
+                            Criar Assinatura
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {subscriptions.length === 0 ? (
+                    <div className="text-center py-12">
+                      <Crown className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
+                      <p className="text-muted-foreground">Nenhuma assinatura ainda</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Clique em "Adicionar Assinante" após aprovar o pagamento PIX
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {subscriptions.map((sub) => {
+                        const isExpired = new Date(sub.end_date) < new Date();
+                        const isCancelled = sub.status === 'cancelled';
+                        return (
+                          <div 
+                            key={sub.id}
+                            className={`p-4 border rounded-xl ${
+                              isCancelled ? 'bg-red-50 border-red-200' :
+                              isExpired ? 'bg-stone-50 border-stone-200' :
+                              'bg-purple-50 border-purple-200'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                  isCancelled ? 'bg-red-100' :
+                                  isExpired ? 'bg-stone-100' :
+                                  'bg-purple-100'
+                                }`}>
+                                  <Crown className={`h-5 w-5 ${
+                                    isCancelled ? 'text-red-600' :
+                                    isExpired ? 'text-stone-400' :
+                                    'text-purple-600'
+                                  }`} />
+                                </div>
+                                <div>
+                                  <p className="font-medium">{sub.user_name}</p>
+                                  <p className="text-sm text-muted-foreground">{sub.user_email}</p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <Badge className={
+                                  isCancelled ? 'bg-red-500' :
+                                  isExpired ? 'bg-stone-400' :
+                                  'bg-purple-500'
+                                }>
+                                  {isCancelled ? 'Cancelada' :
+                                   isExpired ? 'Expirada' :
+                                   sub.plan_type === 'quarterly' ? 'Trimestral' :
+                                   sub.plan_type === 'semiannual' ? 'Semestral' : 'Anual'}
+                                </Badge>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  {isExpired || isCancelled ? 'Expirou em' : 'Expira em'}: {new Date(sub.end_date).toLocaleDateString('pt-BR')}
+                                </p>
+                              </div>
+                              {!isCancelled && !isExpired && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleCancelSubscription(sub.id)}
+                                  className="ml-4 text-red-600 hover:text-red-700"
+                                >
+                                  <XCircle className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           {/* Suggestions Tab */}
           <TabsContent value="suggestions">
             <Card>
