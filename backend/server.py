@@ -381,14 +381,26 @@ async def check_study_access(study_id: str, user: dict = Depends(get_current_use
     is_purchased = actual_study_id in user.get("purchased_studies", [])
     is_admin = user.get("is_admin", False)
     
+    # Check if user has active subscription
+    now = datetime.now(timezone.utc).isoformat()
+    has_subscription = False
+    subscription = await db.subscriptions.find_one({
+        "user_id": user["id"],
+        "status": "active",
+        "end_date": {"$gt": now}
+    })
+    if subscription:
+        has_subscription = True
+    
     # Admin tem acesso a TODOS os estudos
-    # Usuário comum: acesso se for gratuito OU se comprou
-    has_access = is_admin or is_free or is_purchased
+    # Usuário comum: acesso se for gratuito OU se comprou OU se tem assinatura ativa
+    has_access = is_admin or is_free or is_purchased or has_subscription
     
     return {
         "has_access": has_access,
         "is_free": is_free,
         "is_purchased": is_purchased,
+        "has_subscription": has_subscription,
         "is_admin": user.get("is_admin", False)
     }
 
