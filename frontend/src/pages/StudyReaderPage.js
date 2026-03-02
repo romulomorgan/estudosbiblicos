@@ -531,8 +531,9 @@ const StudyReaderPage = () => {
     lines.forEach(line => {
       // Check if it's a numbered question (starts with number and .)
       const numberedMatch = line.match(/^(\d+)\.\s*(.+)/);
-      // Check if it's an option (starts with A), B), C), D))
-      const optionMatch = line.match(/^([A-D])[\)\.]?\s*(.+)/i);
+      // Check if it's an option - MUST have ) or . after the letter (e.g., "A)" or "A.")
+      // This prevents matching questions that start with "A " like "A Bíblia é..."
+      const optionMatch = line.match(/^([A-D])[\)\.]\s*(.+)/i);
       
       if (numberedMatch) {
         // Numbered question format: "1. Question text"
@@ -545,7 +546,7 @@ const StudyReaderPage = () => {
           options: {}
         };
       } else if (optionMatch) {
-        // It's an option
+        // It's an option (must have ) or . after letter)
         if (currentQuestion) {
           currentQuestion.options[optionMatch[1].toUpperCase()] = optionMatch[2];
         }

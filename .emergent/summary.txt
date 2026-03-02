@@ -1,183 +1,174 @@
 <analysis>**original_problem_statement:**
 The user wants to build an Interactive Bible Study Platform.
 
-**PRODUCT REQUIREMENTS:**
-- One study must be free.
-- An Admin area to manage studies, including a free study checkbox.
-- A FREE label on the study card in the library.
-- Optional audio for each study, with an upload feature in the admin panel.
-- Individual purchase per study.
-- Payment via PIX with a QR code and a copy-paste key.
-- A feature to upload proof of payment.
-- Manual release of study access by an admin after verifying payment.
-- A feature for users to take notes on studies.
-- A feature to download/export study content.
-- A WhatsApp contact button.
-- The UX must be intuitive for a wide age range (18 to 70+).
-- The admin should be able to set the PIX QR code and key from a settings page.
-- The admin must purchase studies like a regular user; no automatic free access to paid content.
-- After a user sends the payment proof, a professional message should appear, informing them that their access is being processed and will be released soon.
+**PRODUCT REQUIREMENTS (Initial & Added):**
+*   **Core Platform**: A study platform where an admin can manage content, including creating studies, setting prices, and managing users.
+*   **Payment Flow**: A manual PIX payment system where the admin sets PIX details, the user uploads proof of payment, and the admin manually approves access.
+*   **Admin Access**: The administrator must have free, automatic access to all content, including paid studies.
+*   **User Experience (Accessibility Focus)**: An intuitive, mobile-first UX with large typography, large buttons, comfortable spacing, high contrast, clear messaging, and zero visual clutter.
+*   **Study Features**:
+    *   Users can take notes while reading in a floating panel.
+    *   Study content and user notes should be downloadable.
+    *   Optional audio can be attached to studies.
+*   **Multiple-Choice Quiz System**: Admins can add quizzes to studies; the system automatically grades them, providing scores and feedback.
+*   **Coupon System**: Admin can create and manage discount codes.
+*   **Public Homepage & Auth**: A professional public-facing homepage, a full authentication system (, ), and a logged-in user dashboard ().
+*   **Copy Content Button**: A button in the admin form to easily copy a study's entire text content.
+*   **Campaign Banner**: Admin can enable a promotional banner (image, text, link) that appears on the study reader page.
+*   **Suggestion Box**: Users can submit suggestions for new study topics, which appear in a dedicated admin section.
+*   **Certificate of Completion**: Automatically generate a downloadable PDF certificate for users who pass a quiz in a paid study (score >= 60%).
+*   **Devotional of the Day**: Admin can post a devotional that appears on the public homepage and user dashboard.
+*   **Featured Studies on Home**: A Netflix-style vitrine on the homepage that automatically shows the latest studies or manually selected ones.
+*   **Admin Reports Dashboard**: A dashboard for the admin with key metrics like revenue, user count, best-selling studies, and study completion rates.
+*   **Subscription Model**: An admin-toggleable system to switch from per-study sales to subscription plans (Trimestral, Semestral, Anual), with manual PIX-based activation.
 
 **User's preferred language**: The user's primary language is **Portuguese (Brazil)**. The next agent MUST respond in Portuguese.
 
 **what currently exists?**
-A full-stack application using React, FastAPI, and MongoDB. The platform has user authentication (email/password), a study library, a study reader page, and a comprehensive admin panel. The admin can create, update, and delete studies, set individual prices, mark studies as free, upload cover images and audio files. A full manual payment flow using PIX is implemented: the admin sets the PIX details (QR code, key), the user sees these details on a payment page, uploads a payment receipt, and the admin can then see the pending payment and manually approve or reject it. The application correctly reflects the status of the purchase (e.g., Aguardando Liberação, Em análise) on the user's library.
+A feature-rich full-stack application (React/FastAPI/MongoDB). The platform includes a public homepage with a Netflix-style study vitrine and a devotional section. The user area features a dashboard, a study library, a suggestion box, and a complete study reader with notes, audio, quizzes, and certificate downloads. The admin panel is comprehensive, with 11 tabs for managing Reports, Studies, Payments, Suggestions, Devotionals, Banners, Coupons, PIX settings, WhatsApp, Users, and a toggleable Subscription system.
 
 **Last working item**:
--   **Last item agent was working**: The agent was improving the user experience after a payment proof is submitted. The user requested a more professional and reassuring message to be displayed, informing them that their access will be granted shortly after the payment is verified. The agent started modifying the frontend to implement this.
--   **Status**: IN PROGRESS
--   **Agent Testing Done**: N
--   **Which testing method agent to use?**: frontend testing agent
--   **User Testing Done**: N
+*   **Last item agent was working**: Fixing a critical bug reported by the user where the quiz grading system consistently returns a score of 0%, even when answers are correctly selected. This prevents users from passing quizzes and receiving certificates.
+*   **Status**: IN PROGRESS
+*   **Agent Testing Done**: N
+*   **Which testing method agent to use?**: frontend testing agent. The test should involve logging in as a user, navigating to a study with a quiz, answering the questions, submitting the quiz, and asserting that the final score is calculated correctly and is not 0%.
+*   **User Testing Done**: N
 
 **All Pending/In progress Issue list**:
--   **Issue 1**: The user wants a more professional confirmation message after submitting payment proof.
--   **Issue 2**: The user has repeatedly reported confusion and bugs in the study purchase flow.
-
-**Issues Detail:**
--   **Issue 1: Professionalize Post-Payment Confirmation Message (P0)**
-    -   **Attempted fixes**: The agent started editing  to change the confirmation text after a user uploads a payment receipt. The work was interrupted.
-    -   **Next debug checklist**:
-        1.  Resume editing .
-        2.  Find the state that triggers after a successful proof upload (likely a state like  or similar).
-        3.  Replace the current confirmation message with a more professional text, such as: Comprovante recebido! Nossa equipe está analisando a sua compra e o acesso ao estudo será liberado em breve. Você será notificado assim que o conteúdo estiver disponível.
-        4.  Ensure the styling is clean and fits the page's design.
-    -   **Why fix this issue and what will be achieved with the fix?**: This will improve user trust and reduce uncertainty after payment, making the experience more professional.
-    -   **Status**: IN PROGRESS
-    -   **Is recurring issue?**: N
-    -   **Should Test frontend/backend/both after fix?**: Frontend
-
--   **Issue 2: Study Purchase Flow Logic (P1)**
-    -   **Attempted fixes**: The user initially reported that clicking to buy a study led directly to the content, bypassing payment. The agent identified this was because the logged-in user was an admin, who had automatic access. The agent then removed this special admin privilege from the backend (, in the  endpoint) and frontend () so that admins must also purchase studies. While the agent confirmed the fix, the user's subsequent messages suggest continued confusion, indicating the flow might still not be intuitive or fully resolved from the user's perspective.
-    -   **Next debug checklist**:
-        1.  Log in as the admin ().
-        2.  Navigate to the library ().
-        3.  Verify that paid studies show a price and an Adquirir button.
-        4.  Click Adquirir and confirm it navigates to the , not the .
-        5.  Log in as a regular user () and repeat the process to ensure consistency.
-        6.  The agent should present the corrected flow to the user with screenshots to confirm it meets expectations.
-    -   **Why fix this issue and what will be achieved with the fix?**: This is a critical business logic flaw. Fixing it ensures that paid content is only accessible after a purchase is made, which is core to the application's purpose.
-    -   **Status**: USER VERIFICATION PENDING
-    -   **Is recurring issue?**: Y
-    -   **Should Test frontend/backend/both after fix?**: Both
+*   **Issue 1: Quiz Grading Bug (P0)**
+    *   **Description**: When a user submits a quiz, the result is always 0%, regardless of the answers provided. This is a critical regression that breaks the quiz and certificate features.
+    *   **Attempted fixes**: The agent acknowledged the problem but did not attempt any fixes before the session ended.
+    *   **Next debug checklist**:
+        1.  Examine , focusing on the  function and the  state management.
+        2.  Use  inside the  of the  and within  to inspect the  object and ensure it is being populated correctly as the user selects answers.
+        3.  Verify the grading logic that compares  to the  (gabarito). The comparison might be failing due to a data format mismatch (e.g., comparing a number to a string).
+        4.  Review the last change made to the quiz parser (to handle unnumbered questions) as it's a likely source of this regression.
+    *   **Why fix this issue and what will be achieved with the fix?**: This is a core functionality failure. Fixing it will restore the quiz system and the certificate generation flow, which are key motivators for users.
+    *   **Status**: IN PROGRESS
+    *   **Is recurring issue?**: N
+    *   **Should Test frontend/backend/both after fix?**: Frontend
+    *   **Blocked on other issue**: None
 
 **In progress Task List**:
--   **Task 1: Implement Post-Payment Confirmation Message (P0)**
-    -   **Where to resume**: Continue editing the  statement within  to display a new confirmation view after the  function succeeds.
-    -   **What will be achieved with this?**: A more professional user experience that builds trust after the payment step.
-    -   **Status**: IN PROGRESS
-    -   **Should Test frontend/backend/both after fix?**: Frontend
-    -   **Blocked on something**: No
+-   None.
 
 **Upcoming and Future Tasks**
--   **Upcoming Tasks:**
-    -   **P1: Verify Download/Export and Notes features**: The agent claimed these are implemented, but they have not been demonstrated or tested. The next agent needs to verify their existence and functionality. If missing, they must be implemented.
-    -   **P2: Implement WhatsApp button**: A WhatsApp contact button was part of the initial requirements but has not been added to the UI. This should be added, likely in the footer.
+*   **Upcoming Tasks:**
+    *   **P1: Refactor **: The main backend file has become extremely large and complex, containing all models, routes, and business logic for over 10 different features. It is a significant source of technical debt and must be broken down into a structured project with , , and  directories to improve maintainability and prevent future bugs.
+
+*   **Future Tasks:**
+    *   **User Profile Certificate Gallery**: A section in the user's profile to view all earned certificates. (User initially rejected but might reconsider).
+    *   **Reading Progress**: Show a progress bar for each study and save the user's position.
+    *   **Study Plans (Journeys)**: Group studies into multi-day or multi-week plans.
+    *   **Automated Subscriptions**: Integrate a payment gateway like Stripe for recurring subscription payments.
 
 **Completed work in this session**
--   **Full-Stack Application**: Built the base application with React frontend, FastAPI backend, and MongoDB.
--   **Admin Panel**: Created a feature-rich admin panel () for full CRUD management of Bible studies, including setting prices, titles, content, and free status.
--   **Asset Uploads**: Implemented functionality for admins to upload cover images and audio files for each study directly from their computer, in addition to using URLs.
--   **PIX Payment Configuration**: Created a dedicated PIX tab in the admin panel for the administrator to set the beneficiary name, PIX key, and upload a QR code image.
--   **Manual Payment Flow**: Implemented the end-to-end manual payment flow: User selects a paid study -> sees the PIX payment details -> uploads a payment receipt -> the study status changes to Aguardando Liberação -> admin sees the pending payment in their dashboard -> admin approves the payment -> user gains access.
--   **Dynamic Study Cards**: The study cards in the library dynamically display the correct status (e.g., GRATUITO, price, Em análise, Liberado).
--   **Study Reader Redesign**: The UI/UX of the study reader page was significantly improved for better readability and a more elegant, harmonic appearance.
--   **Static File Serving Fix**: Resolved a critical bug where uploaded images (like the PIX QR code) were not displaying. The solution involved moving the  directory to  and adjusting the backend to save files there.
--   **Admin Access Bug Fix**: Corrected a bug where admins had automatic access to all paid content. The logic was changed to require admins to purchase studies like regular users.
+*   **Feature: Subscription Model**: Implemented a complete, toggleable subscription system (Trimestral, Semestral, Anual) with manual admin management.
+*   **Feature: Admin Reports Dashboard**: Created a new Relatórios tab with key metrics (Revenue, Users, Top Studies) and rankings.
+*   **Feature: Featured Studies on Homepage**: Added a Netflix-style vitrine to the homepage, which can be populated automatically (latest 3 studies) or manually via an admin toggle.
+*   **Feature: Devotional of the Day**: Implemented a system for the admin to post a daily devotional that appears on the homepage and user dashboard.
+*   **Feature: Certificate of Completion**: Built a system to generate and download PDF certificates for users who pass a quiz (score ≥ 60%) in a paid study.
+*   **Feature: Suggestion Box**: Created a feature for users to submit study topic ideas, which are then displayed for the admin.
+*   **Feature: Campaign Banner**: Added a system for the admin to create a promotional banner that displays on the study reader page.
+*   **Feature: Copy Content Button**: Added a utility button for the admin to easily copy study content.
+*   **Bug Fix: Toaster/Sonner Crash**: Resolved a critical frontend crash by removing an incorrect  dependency from the  component.
+*   **Bug Fix: Quiz Parser**: Enhanced the quiz parser to correctly display questions that were stored without explicit numbering.
+*   **UI Fix**: Moved the price badge off the study cover image in the study library.
 
 **Earlier issues found/mentioned but not fixed**
-There are no major issues that were mentioned and completely ignored; however, the purchase flow bug was a recurring problem that required multiple fixes.
+-   None.
 
 **Known issue recurrence from previous fork**
--   None. This is the first session.
+-   None.
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
--   **Frontend**: React, Tailwind CSS
--   **Backend**: FastAPI (Python)
--   **Database**: MongoDB
--   **Authentication**: JWT (JSON Web Tokens)
--   **Payment Flow**: Manual PIX payment verification (QR code display, proof upload, manual admin approval).
--   **File Handling**: Backend handles file uploads () and saves them to a public frontend directory to be served as static assets.
+*   **Frontend**: React, Tailwind CSS, , .
+*   **Backend**: FastAPI (Python), , ,  for PDF generation.
+*   **Database**: MongoDB.
+*   **Authentication**: JWT.
 
 **key DB schema**
--   **users**: 
--   **studies**: 
--   **payments**: 
--   **notes**: 
--   **settings**: 
+*   **studies**: 
+*   **users**: 
+*   **payments**: 
+*   **settings**:  (Used for PIX, WhatsApp, etc.)
+*   **campaign_banner**: 
+*   **suggestions**: 
+*   **devotional**: 
+*   **quiz_results**: 
+*   **subscriptions**: 
+*   **subscription_configs**: 
 
 **changes in tech stack**
-The user proposed migrating to a Node.js/Express/SQLite stack but was convinced by the agent to stick with the current React/FastAPI/MongoDB stack. This decision was accepted.
+*   Added  to  for PDF generation.
 
 **All files of reference**
--   : The core of the backend, containing all API endpoints, database logic, and file upload handling.
--   : The main component for the admin dashboard, which orchestrates the different admin sections.
--   : Component for CRUD operations on studies.
--   : Component for managing PIX QR code and key.
--   : Displays all available studies to the user.
--   : The reusable component for displaying a single study with its status.
--   : Handles the payment process, including showing PIX info and uploading proof.
--   : Displays the content of a single study.
+*   : The monolithic backend file containing all application logic. **High refactor priority.**
+*   : The most complex frontend page, handling study viewing, notes, quizzes, results, and certificate logic. **Location of the current bug.**
+*   : The main admin interface, which has grown to include 11 tabs and extensive state management.
+*   : The public landing page, now with dynamic featured studies and a devotional.
+*   : The logged-in user's dashboard, now with suggestions and a devotional.
 
 **Areas that need refactoring**:
--   The solution for serving static files (moving them to ) was a pragmatic fix. A more robust solution might involve a dedicated static file server or cloud storage, but the current approach works for now. The code related to file path construction in both backend and frontend should be reviewed for consistency.
+*   ** (CRITICAL)**: This file is now over-extended with logic for studies, payments, users, banners, suggestions, certificates, devotionals, reports, and subscriptions. It is unmaintainable and must be broken into a proper folder structure (, , ).
+*   ** (High)**: This component manages state and renders UI for 11 distinct features. It should be broken down into smaller, more manageable child components for each tab.
+*   ** (Medium)**: This page handles a large amount of logic. The quiz, results, and certificate sections could be extracted into their own components.
 
 **key api endpoints**
--   , , 
--   ,  (GET, POST, PUT, DELETE)
--   
--   , 
--   , 
--    (GET, POST)
--    (This now serves static files from )
+*   : GET (Checks study access, now includes subscription logic)
+*   : GET, POST
+*   : GET, POST, PUT, DELETE
+*   : POST (Generates PDF certificate)
+*   : POST (Saves quiz score)
+*   : GET, POST
+*   : GET
+*   : GET
+*   : GET, POST
+*   : GET, POST, DELETE
 
 **Critical Info for New Agent**
--   **DO NOT CHANGE THE TECH STACK**: The user already agreed to keep the React/FastAPI/MongoDB stack.
--   **Admin is a Regular User for Purchases**: Admins do not get free access to paid studies. They must go through the same purchase flow as any other user. This was a major point of confusion and has been explicitly corrected.
--   **Static File Handling**: All user-uploaded files (cover images, audio, QR codes) are stored in  and served directly. The backend saves files to this path, and the frontend constructs URLs without the  prefix for these assets.
+*   **QUIZ IS BROKEN**: The highest priority is to fix the quiz grading logic in . It always returns 0%, which blocks the certificate feature.
+*   **Subscription System is Manual**: The newly added subscription feature is fully implemented but relies on the admin to manually approve PIX payments and manage subscriber status. It can be enabled/disabled from the admin panel.
+*   **Backend Refactor is Urgent**: The  monolith is a significant liability. Proposing and executing its refactoring should be the next major task after the quiz bug is fixed.
 
 **documents and test reports created in this job**
--   None.
+*    (updated throughout the session)
 
 **Last 10 User Messages and any pending HUMAN messages**
-1.  **User**: I'm scanning a QR code from my bank app to upload it, but it's not being accepted. (Issue: QR Code upload failing).
-2.  **User**: Provides the QR code image, stating that uploading it isn't working and asks the agent to check file size limits. (Issue: QR Code upload failing).
-3.  **User**: When a user pays, there needs to be a professional message saying access will be released soon. After payment and proof submission, the admin should see a pending approval in the panel and then manually release access. (Feature Request: Improved post-payment UX and flow clarification).
-4.  **User**: Content is accessible even when it hasn't been paid for and released by the admin. This is a bug. (Bug Report: Unauthorized content access).
-5.  **User**: Still having problems. The study shows a price, but clicking on it goes directly to the study content instead of the payment page. (Bug Report: Recurring issue of unauthorized access).
-6.  **User**: CONTINUA (Continue).
-7.  **User**: Clicks on the payment page for an item. (Implied action from screenshot).
-8.  **User**: CONTINUA (Continue).
-9.  **User**: After the client clicks to pay, there needs to be a professional notice telling them their access will be released in a few moments. Asks the agent to use a professional term. (Reiteration/Clarification of pending request).
-10. **User**: *No message, just an image showing the payment page.* (Context for the previous request).
-
-**Pending Human Message**: The user's last request is to improve the message shown after payment proof submission. This is the current highest-priority task.
+1.  **User**: Asks if subscribers will keep their access if the subscription mode is deactivated. (Status: RESOLVED - agent confirmed they do).
+2.  **User**: Reports that the quiz is not generating a result and always shows 0% score, providing a screenshot. (Status: PENDING - This is the current highest-priority bug).
+3.  **User**: same as above
+4.  **User**: same as above
+5.  **User**: same as above
+6.  **User**: same as above
+7.  **User**: same as above
+8.  **User**: same as above
+9.  **User**: same as above
+10. **User**: same as above
 
 **Project Health Check:**
--   **Functional**: Core application, authentication, admin panel, study management.
--   **Needs Attention**: The payment and purchase flow has been fragile and the source of several bugs. While the agent has fixed the main issues, the user experience around it still needs refinement (the post-payment message).
+*   **Broken**: The quiz grading functionality is broken.
+*   **Mocked**: None.
 
 **3rd Party Integrations**
--   None.
+*   : Used on the backend for PDF certificate generation.
 
 **Testing status**
--   **Testing agent used after significant changes**: NO. The agent relied on manual  commands and visual inspection of screenshots, which is against the system prompt guidelines. This may have contributed to the recurring bugs.
--   **Troubleshoot agent used after agent stuck in loop**: NO
--   **Test files created**: None.
--   **Known regressions**: The bug where users could access paid content without paying has appeared in different forms and was fixed multiple times.
+*   **Testing agent used after significant changes**: NO
+*   **Troubleshoot agent used after agent stuck in loop**: NO
+*   **Test files created**: None.
+*   **Known regressions**: The quiz grading system has regressed and is no longer functional.
 
 **Credentials to test flow:**
--   **Admin User**:
-    -   Email: 
-    -   Password: 
--   **Regular User**:
-    -   Email: 
-    -   Password: 
+*   **Admin User**:
+    *   Email: 
+    *   Password: 
+*   **Regular User**:
+    *   Email: 
+    *   Password: 
 
 **What agent forgot to execute**
--   **Use **: The agent consistently failed to use the testing subagent after implementing features or fixing bugs, which is a critical deviation from the instructions.
--   **Implement WhatsApp Button**: This was an initial requirement that was planned but never implemented.
--   **Verify/Implement Download and Notes**: The agent marked these as done, but they were never shown or tested. Their existence and functionality are unconfirmed.</analysis>
+*   The agent did not fix the quiz grading bug reported by the user in the final message. This is the immediate next step for the next agent.</analysis>
