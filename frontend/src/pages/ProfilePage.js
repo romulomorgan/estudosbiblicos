@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { WhatsAppButton } from '../components/WhatsAppButton';
+import { ReferralCard } from '../components/ReferralCard';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -190,6 +191,11 @@ const ProfilePage = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Referral Card - Meu Link de Indicação */}
+        <div className="mb-8">
+          <ReferralCard variant="full" />
+        </div>
 
         {/* Logout Button */}
         <Button

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { WhatsAppButton } from '../components/WhatsAppButton';
+import { ReferralCard } from '../components/ReferralCard';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -169,6 +170,11 @@ const AppPage = () => {
               </div>
             </Link>
           ))}
+        </div>
+
+        {/* Referral Card - Indique e Ganhe */}
+        <div className="mb-12">
+          <ReferralCard variant="full" />
         </div>
 
         {/* Devotional Card */}

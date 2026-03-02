@@ -29,9 +29,16 @@ const InvitePage = () => {
   const sharedBy = searchParams.get('by') || 'Um amigo';
   // Get the referrer ID for the discount system
   const referrerId = searchParams.get('ref');
+  
+  // Check if this is a generic invite (no study) or study-specific invite
+  const isGenericInvite = !studySlug;
 
   useEffect(() => {
-    fetchStudy();
+    if (studySlug) {
+      fetchStudy();
+    } else {
+      setLoading(false);
+    }
   }, [studySlug]);
 
   const fetchStudy = async () => {
@@ -52,8 +59,12 @@ const InvitePage = () => {
   };
 
   const handleRegister = () => {
-    // Save the study to redirect after registration
-    localStorage.setItem('redirectAfterRegister', `/estudo/${study?.slug || studySlug}`);
+    // Save the study to redirect after registration (if there's a study)
+    if (study) {
+      localStorage.setItem('redirectAfterRegister', `/estudo/${study?.slug || studySlug}`);
+    } else {
+      localStorage.setItem('redirectAfterRegister', '/app');
+    }
     // Save referrer ID for the referral discount system
     if (referrerId) {
       localStorage.setItem('referrerId', referrerId);
@@ -97,105 +108,179 @@ const InvitePage = () => {
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-6 py-12">
-        {/* Success Badge */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 px-6 py-3 rounded-full border border-green-200 shadow-sm">
-            <Award className="h-6 w-6 text-green-600" />
-            <span className="font-semibold text-lg">Certificado de Conclusão</span>
-            <Sparkles className="h-5 w-5 text-yellow-500" />
-          </div>
-        </div>
-
-        {/* Main Message */}
-        <div className="text-center mb-10">
-          <h2 className="text-3xl sm:text-4xl font-bold text-stone-800 mb-4">
-            🎉 {sharedBy} concluiu este estudo!
-          </h2>
-          <p className="text-xl text-stone-600 max-w-2xl mx-auto">
-            E foi aprovado no teste de conhecimento. Que tal você também conhecer esse conteúdo transformador?
-          </p>
-        </div>
-
-        {/* Study Card */}
-        {study && (
-          <Card className="mb-10 overflow-hidden border-0 shadow-2xl bg-white">
-            <div className="md:flex">
-              {/* Study Cover */}
-              <div className="md:w-2/5 relative">
-                {study.cover_image ? (
-                  <img 
-                    src={study.cover_image.startsWith('http') ? study.cover_image : `${study.cover_image}`}
-                    alt={study.title}
-                    className="w-full h-64 md:h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-64 md:h-full bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center">
-                    <BookOpen className="h-24 w-24 text-amber-300" />
-                  </div>
-                )}
-                
-                {/* Overlay with badge */}
-                <div className="absolute top-4 left-4">
-                  {study.is_free ? (
-                    <Badge className="bg-emerald-500 text-white text-sm px-4 py-1.5 shadow-lg">
-                      <CheckCircle className="h-4 w-4 mr-1" />
-                      GRATUITO
-                    </Badge>
-                  ) : (
-                    <Badge className="bg-amber-500 text-white text-sm px-4 py-1.5 shadow-lg">
-                      Estudo Completo
-                    </Badge>
-                  )}
-                </div>
-
-                {/* Certificate overlay */}
-                <div className="absolute bottom-4 right-4">
-                  <div className="bg-white/90 backdrop-blur-sm rounded-xl px-4 py-2 shadow-lg flex items-center gap-2">
-                    <Award className="h-5 w-5 text-amber-600" />
-                    <span className="text-sm font-semibold text-stone-700">Com Certificado</span>
-                  </div>
-                </div>
+        
+        {/* Generic Invite (no specific study) */}
+        {isGenericInvite ? (
+          <>
+            {/* Welcome Badge */}
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 px-6 py-3 rounded-full border border-amber-200 shadow-sm">
+                <Sparkles className="h-6 w-6 text-amber-600" />
+                <span className="font-semibold text-lg">Convite Especial</span>
               </div>
-
-              {/* Study Info */}
-              <CardContent className="md:w-3/5 p-8">
-                <h3 className="text-2xl sm:text-3xl font-bold text-stone-800 mb-3">
-                  {study.title}
-                </h3>
-                
-                {study.subtitle && (
-                  <p className="text-lg text-stone-500 mb-4">{study.subtitle}</p>
-                )}
-
-                <p className="text-stone-600 mb-6 leading-relaxed">
-                  {study.description || study.preview_text}
-                </p>
-
-                {/* Study Stats */}
-                <div className="flex flex-wrap gap-4 mb-6">
-                  <div className="flex items-center gap-2 text-stone-500">
-                    <Clock className="h-5 w-5" />
-                    <span>{estimateReadingTime(study.content)} min de leitura</span>
-                  </div>
-                  {study.quiz_enabled && (
-                    <div className="flex items-center gap-2 text-stone-500">
-                      <CheckCircle className="h-5 w-5" />
-                      <span>Teste de conhecimento</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Preview text */}
-                {study.preview_text && study.description && (
-                  <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
-                    <p className="text-sm text-amber-800 italic line-clamp-3">
-                      "{study.preview_text}"
-                    </p>
-                  </div>
-                )}
-              </CardContent>
             </div>
-          </Card>
+
+            {/* Main Message */}
+            <div className="text-center mb-10">
+              <h2 className="text-3xl sm:text-4xl font-bold text-stone-800 mb-4">
+                {sharedBy} te convidou!
+              </h2>
+              <p className="text-xl text-stone-600 max-w-2xl mx-auto">
+                Venha conhecer o Portal de Estudo Bíblico Interativo e transforme sua jornada espiritual!
+              </p>
+            </div>
+
+            {/* Features Card */}
+            <Card className="mb-10 overflow-hidden border-0 shadow-2xl bg-white">
+              <CardContent className="p-8">
+                <h3 className="text-2xl font-bold text-stone-800 mb-6 text-center">
+                  O que você vai encontrar:
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                      <BookOpen className="h-6 w-6 text-amber-700" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-stone-800">Estudos Bíblicos</h4>
+                      <p className="text-sm text-stone-600">Conteúdo profundo e acessível para todos os níveis</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
+                      <CheckCircle className="h-6 w-6 text-green-700" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-stone-800">Testes de Conhecimento</h4>
+                      <p className="text-sm text-stone-600">Avalie seu aprendizado com quizzes interativos</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
+                      <Award className="h-6 w-6 text-blue-700" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-stone-800">Certificados</h4>
+                      <p className="text-sm text-stone-600">Receba certificados ao completar os estudos</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
+                      <Users className="h-6 w-6 text-purple-700" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-stone-800">Comunidade</h4>
+                      <p className="text-sm text-stone-600">Faça parte de uma comunidade que busca conhecimento</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </>
+        ) : (
+          <>
+            {/* Study-specific invite content */}
+            {/* Success Badge */}
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 px-6 py-3 rounded-full border border-green-200 shadow-sm">
+                <Award className="h-6 w-6 text-green-600" />
+                <span className="font-semibold text-lg">Certificado de Conclusão</span>
+                <Sparkles className="h-5 w-5 text-yellow-500" />
+              </div>
+            </div>
+
+            {/* Main Message */}
+            <div className="text-center mb-10">
+              <h2 className="text-3xl sm:text-4xl font-bold text-stone-800 mb-4">
+                🎉 {sharedBy} concluiu este estudo!
+              </h2>
+              <p className="text-xl text-stone-600 max-w-2xl mx-auto">
+                E foi aprovado no teste de conhecimento. Que tal você também conhecer esse conteúdo transformador?
+              </p>
+            </div>
+
+            {/* Study Card */}
+            {study && (
+              <Card className="mb-10 overflow-hidden border-0 shadow-2xl bg-white">
+                <div className="md:flex">
+                  {/* Study Cover */}
+                  <div className="md:w-2/5 relative">
+                    {study.cover_image ? (
+                      <img 
+                        src={study.cover_image.startsWith('http') ? study.cover_image : `${study.cover_image}`}
+                        alt={study.title}
+                        className="w-full h-64 md:h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-64 md:h-full bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center">
+                        <BookOpen className="h-24 w-24 text-amber-300" />
+                      </div>
+                    )}
+                    
+                    {/* Overlay with badge */}
+                    <div className="absolute top-4 left-4">
+                      {study.is_free ? (
+                        <Badge className="bg-emerald-500 text-white text-sm px-4 py-1.5 shadow-lg">
+                          <CheckCircle className="h-4 w-4 mr-1" />
+                          GRATUITO
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-amber-500 text-white text-sm px-4 py-1.5 shadow-lg">
+                          Estudo Completo
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Certificate overlay */}
+                    <div className="absolute bottom-4 right-4">
+                      <div className="bg-white/90 backdrop-blur-sm rounded-xl px-4 py-2 shadow-lg flex items-center gap-2">
+                        <Award className="h-5 w-5 text-amber-600" />
+                        <span className="text-sm font-semibold text-stone-700">Com Certificado</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Study Info */}
+                  <CardContent className="md:w-3/5 p-8">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-stone-800 mb-3">
+                      {study.title}
+                    </h3>
+                    
+                    {study.subtitle && (
+                      <p className="text-lg text-stone-500 mb-4">{study.subtitle}</p>
+                    )}
+
+                    <p className="text-stone-600 mb-6 leading-relaxed">
+                      {study.description || study.preview_text}
+                    </p>
+
+                    {/* Study Stats */}
+                    <div className="flex flex-wrap gap-4 mb-6">
+                      <div className="flex items-center gap-2 text-stone-500">
+                        <Clock className="h-5 w-5" />
+                        <span>{estimateReadingTime(study.content)} min de leitura</span>
+                      </div>
+                      {study.quiz_enabled && (
+                        <div className="flex items-center gap-2 text-stone-500">
+                          <CheckCircle className="h-5 w-5" />
+                          <span>Teste de conhecimento</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Preview text */}
+                    {study.preview_text && study.description && (
+                      <div className="bg-amber-50 rounded-xl p-4 border border-amber-100">
+                        <p className="text-sm text-amber-800 italic line-clamp-3">
+                          "{study.preview_text}"
+                        </p>
+                      </div>
+                    )}
+                  </CardContent>
+                </div>
+              </Card>
+            )}
+          </>
         )}
 
         {/* CTA Section */}

@@ -97,6 +97,7 @@ function App() {
           />
           <Route path="/biblioteca" element={<LibraryPage />} />
           <Route path="/convite/:studySlug" element={<InvitePage />} />
+          <Route path="/convite" element={<InvitePage />} />
           <Route 
             path="/estudo/:studyId" 
             element={<StudyReaderPage />} 

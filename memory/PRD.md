@@ -108,7 +108,7 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 
 - [x] **NOVA FUNCIONALIDADE - Sistema de Indicação com Desconto (10%)**
   - **Como funciona:**
-    1. Usuário A compartilha link de conquista (inclui `ref={userId}`)
+    1. Usuário A compartilha link de indicação (inclui `ref={userId}`)
     2. Usuário B clica no link e se cadastra através da página de convite
     3. Usuário A ganha automaticamente 10% de desconto
     4. Desconto pode ser usado na compra de qualquer estudo pago
@@ -129,6 +129,23 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
     - `referral_discounts[]` no usuário (lista de descontos disponíveis)
     - `referred_by` no usuário (ID de quem indicou)
   - Arquivos modificados: `AuthContext.js`, `RegisterPage.js`, `BuyPage.js`, `StudyReaderPage.js`, `InvitePage.js`, `server.py`
+
+- [x] **NOVA FUNCIONALIDADE - Sistema de Indicação Expandido (para todos os usuários)**
+  - **Qualquer usuário cadastrado pode indicar** (não precisa completar quiz)
+  - **Card "Indique e Ganhe 10% de Desconto!"** aparece em:
+    - Dashboard (AppPage) - logo após o menu principal
+    - Perfil do usuário (ProfilePage) - após estatísticas
+  - **Mostra:**
+    - Estatísticas: "X Pessoas indicadas" e "X Descontos disponíveis"
+    - Botões de compartilhamento: WhatsApp, Facebook, Instagram, TikTok, Copiar Link
+    - Link para ver detalhes dos descontos
+  - **Página de convite genérica** (`/convite?by={nome}&ref={userId}`):
+    - Não precisa de estudo específico
+    - Mostra "{Nome} te convidou!"
+    - Lista benefícios da plataforma
+    - CTA para cadastro
+  - **Componente criado:** `/app/frontend/src/components/ReferralCard.js`
+  - **Rota adicionada:** `/convite` (sem studySlug) em `App.js`
 
 ### 2026-02-28 / 2026-03-01
 - [x] Corrigido QR Code não aparecendo no admin
