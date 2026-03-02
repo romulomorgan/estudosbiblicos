@@ -67,6 +67,14 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 
 ## Histórico
 
+### 2026-12-XX (Atual)
+- [x] **BUG FIX CRÍTICO - Sistema de Quiz**: Corrigido bug onde o quiz sempre retornava 0% de pontuação
+  - **Causa**: A regex `/^([A-D])[\)\.]?\s*(.+)/i` era muito permissiva, pois o `?` tornava `)` ou `.` opcionais
+  - **Problema**: Perguntas como "A Bíblia é descrita no estudo como:" eram incorretamente detectadas como opção "A"
+  - **Solução**: Regex corrigida para `/^([A-D])[\)\.]\s*(.+)/i` - agora EXIGE `)` ou `.` após a letra
+  - **Resultado**: Todas as 7 perguntas são corretamente parseadas e a pontuação é calculada corretamente (100%, parcial, etc.)
+  - Arquivo modificado: `/app/frontend/src/pages/StudyReaderPage.js` (linha 536)
+
 ### 2026-02-28 / 2026-03-01
 - [x] Corrigido QR Code não aparecendo no admin
 - [x] Corrigido QR Code não aparecendo na página de compra
