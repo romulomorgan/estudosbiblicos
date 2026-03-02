@@ -143,6 +143,10 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
     - Não precisa de estudo específico
     - Mostra "{Nome} te convidou!"
     - Lista benefícios da plataforma
+    - **NOVO: Prévia dos 3 últimos estudos estilo Netflix mini cards**
+      - Mostra capa, título e badge (Grátis/Preço)
+      - Efeito hover com seta
+      - Ao clicar vai para cadastro
     - CTA para cadastro
   - **Componente criado:** `/app/frontend/src/components/ReferralCard.js`
   - **Rota adicionada:** `/convite` (sem studySlug) em `App.js`

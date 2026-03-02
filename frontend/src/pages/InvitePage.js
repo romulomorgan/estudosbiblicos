@@ -11,7 +11,8 @@ import {
   Users,
   Clock,
   CheckCircle,
-  ArrowRight
+  ArrowRight,
+  Eye
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -23,6 +24,7 @@ const InvitePage = () => {
   const navigate = useNavigate();
   
   const [study, setStudy] = useState(null);
+  const [featuredStudies, setFeaturedStudies] = useState([]);
   const [loading, setLoading] = useState(true);
   
   // Get the name of the person who shared (optional)
@@ -34,12 +36,26 @@ const InvitePage = () => {
   const isGenericInvite = !studySlug;
 
   useEffect(() => {
+    // Always fetch featured studies for the preview
+    fetchFeaturedStudies();
+    
     if (studySlug) {
       fetchStudy();
     } else {
       setLoading(false);
     }
   }, [studySlug]);
+
+  const fetchFeaturedStudies = async () => {
+    try {
+      const response = await axios.get(`${API}/studies`);
+      // Get the 3 most recent studies
+      const studies = response.data.slice(0, 3);
+      setFeaturedStudies(studies);
+    } catch (error) {
+      console.error('Error fetching featured studies:', error);
+    }
+  };
 
   const fetchStudy = async () => {
     try {
@@ -281,6 +297,82 @@ const InvitePage = () => {
               </Card>
             )}
           </>
+        )}
+
+        {/* Featured Studies Preview - Netflix style mini cards */}
+        {featuredStudies.length > 0 && (
+          <div className="mb-10">
+            <div className="text-center mb-6">
+              <div className="inline-flex items-center gap-2 text-stone-600 mb-2">
+                <Eye className="h-5 w-5" />
+                <span className="text-sm font-medium">CONFIRA ALGUNS ESTUDOS</span>
+              </div>
+              <h3 className="text-2xl font-bold text-stone-800">
+                Veja o que você vai encontrar
+              </h3>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              {featuredStudies.map((featuredStudy) => (
+                <div
+                  key={featuredStudy.id}
+                  className="group relative rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer"
+                  onClick={handleRegister}
+                >
+                  {/* Study Cover */}
+                  <div className="aspect-[3/4] relative">
+                    {featuredStudy.cover_image ? (
+                      <img
+                        src={featuredStudy.cover_image.startsWith('http') ? featuredStudy.cover_image : `${featuredStudy.cover_image}`}
+                        alt={featuredStudy.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center">
+                        <BookOpen className="h-8 w-8 sm:h-12 sm:w-12 text-amber-300" />
+                      </div>
+                    )}
+                    
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    
+                    {/* Badge */}
+                    <div className="absolute top-2 left-2">
+                      {featuredStudy.is_free ? (
+                        <Badge className="bg-emerald-500 text-white text-xs px-2 py-0.5 shadow">
+                          Grátis
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-amber-500 text-white text-xs px-2 py-0.5 shadow">
+                          R$ {featuredStudy.price?.toFixed(0) || '0'}
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    {/* Title */}
+                    <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-3">
+                      <h4 className="text-white font-semibold text-xs sm:text-sm line-clamp-2 leading-tight">
+                        {featuredStudy.title}
+                      </h4>
+                    </div>
+                    
+                    {/* Hover Effect */}
+                    <div className="absolute inset-0 bg-amber-600/0 group-hover:bg-amber-600/20 transition-colors flex items-center justify-center">
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="bg-white rounded-full p-2 shadow-lg">
+                          <ArrowRight className="h-5 w-5 text-amber-600" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            <p className="text-center text-sm text-stone-500 mt-4">
+              Cadastre-se para acessar estes e outros estudos!
+            </p>
+          </div>
         )}
 
         {/* CTA Section */}
