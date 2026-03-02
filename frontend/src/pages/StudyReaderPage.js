@@ -519,7 +519,7 @@ const StudyReaderPage = () => {
   
   // Parse quiz questions from text format to structured format
   // Input: "1. Pergunta?\nA) Opção A\nB) Opção B\nC) Opção C\nD) Opção D"
-  // Also supports array format without numbering
+  // Also supports array format without numbering and emoji numbers (1️⃣, 2️⃣, etc.)
   const parseQuizQuestions = () => {
     if (!study?.quiz_questions) return [];
     
@@ -533,9 +533,25 @@ const StudyReaderPage = () => {
     let currentQuestion = null;
     let questionNumber = 0;
     
+    // Map emoji numbers to regular numbers
+    const emojiToNumber = {
+      '1️⃣': 1, '2️⃣': 2, '3️⃣': 3, '4️⃣': 4, '5️⃣': 5,
+      '6️⃣': 6, '7️⃣': 7, '8️⃣': 8, '9️⃣': 9, '🔟': 10
+    };
+    
     lines.forEach(line => {
-      // Check if it's a numbered question (starts with number and .)
+      // Check if it's a numbered question (starts with number and . OR emoji number)
       const numberedMatch = line.match(/^(\d+)\.\s*(.+)/);
+      
+      // Check for emoji numbered questions (e.g., "1️⃣ Question text")
+      let emojiMatch = null;
+      for (const [emoji, num] of Object.entries(emojiToNumber)) {
+        if (line.startsWith(emoji)) {
+          emojiMatch = { number: num, text: line.slice(emoji.length).trim() };
+          break;
+        }
+      }
+      
       // Check if it's an option - MUST have ) or . after the letter (e.g., "A)" or "A.")
       // This prevents matching questions that start with "A " like "A Bíblia é..."
       const optionMatch = line.match(/^([A-D])[\)\.]\s*(.+)/i);
@@ -548,6 +564,16 @@ const StudyReaderPage = () => {
         currentQuestion = {
           number: parseInt(numberedMatch[1]),
           text: numberedMatch[2],
+          options: {}
+        };
+      } else if (emojiMatch) {
+        // Emoji numbered question format: "1️⃣ Question text"
+        if (currentQuestion && Object.keys(currentQuestion.options).length > 0) {
+          questions.push(currentQuestion);
+        }
+        currentQuestion = {
+          number: emojiMatch.number,
+          text: emojiMatch.text,
           options: {}
         };
       } else if (optionMatch) {
@@ -579,7 +605,7 @@ const StudyReaderPage = () => {
   };
   
   // Parse gabarito from text format
-  // Input: "1 – C\n2 – B\n3 – D"
+  // Input: "1 – C\n2 – B\n3 – D" or "1️⃣ C\n2️⃣ B\n3️⃣ D"
   const parseGabarito = () => {
     if (!study?.quiz_answers) return {};
     
@@ -590,11 +616,30 @@ const StudyReaderPage = () => {
     const gabarito = {};
     const lines = answersText.split('\n').map(l => l.trim()).filter(l => l);
     
+    // Map emoji numbers to regular numbers
+    const emojiToNumber = {
+      '1️⃣': 1, '2️⃣': 2, '3️⃣': 3, '4️⃣': 4, '5️⃣': 5,
+      '6️⃣': 6, '7️⃣': 7, '8️⃣': 8, '9️⃣': 9, '🔟': 10
+    };
+    
     lines.forEach(line => {
       // Match format: "1 – C" or "1 - C" or "1-C" or "1. C"
       const match = line.match(/^(\d+)\s*[–\-\.]\s*([A-D])/i);
       if (match) {
         gabarito[parseInt(match[1])] = match[2].toUpperCase();
+      } else {
+        // Check for emoji format: "1️⃣ C" or "1️⃣ – C"
+        for (const [emoji, num] of Object.entries(emojiToNumber)) {
+          if (line.startsWith(emoji)) {
+            // Extract the answer letter after the emoji
+            const afterEmoji = line.slice(emoji.length).trim();
+            const letterMatch = afterEmoji.match(/^[–\-\.]?\s*([A-D])/i);
+            if (letterMatch) {
+              gabarito[num] = letterMatch[1].toUpperCase();
+            }
+            break;
+          }
+        }
       }
     });
     

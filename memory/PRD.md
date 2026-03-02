@@ -69,11 +69,13 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
 
 ### 2026-12-XX (Atual)
 - [x] **BUG FIX CRÍTICO - Sistema de Quiz**: Corrigido bug onde o quiz sempre retornava 0% de pontuação
-  - **Causa**: A regex `/^([A-D])[\)\.]?\s*(.+)/i` era muito permissiva, pois o `?` tornava `)` ou `.` opcionais
-  - **Problema**: Perguntas como "A Bíblia é descrita no estudo como:" eram incorretamente detectadas como opção "A"
-  - **Solução**: Regex corrigida para `/^([A-D])[\)\.]\s*(.+)/i` - agora EXIGE `)` ou `.` após a letra
-  - **Resultado**: Todas as 7 perguntas são corretamente parseadas e a pontuação é calculada corretamente (100%, parcial, etc.)
-  - Arquivo modificado: `/app/frontend/src/pages/StudyReaderPage.js` (linha 536)
+  - **Problema 1**: A regex `/^([A-D])[\)\.]?\s*(.+)/i` era muito permissiva - perguntas como "A Bíblia é..." eram detectadas como opção
+  - **Problema 2**: Estudos com emojis numéricos (1️⃣, 2️⃣, etc.) não eram parseados corretamente
+  - **Solução**: 
+    1. Regex corrigida para EXIGIR `)` ou `.` após a letra da opção
+    2. Adicionado suporte para emojis numéricos no parser de perguntas E no parser de gabarito
+  - **Resultado**: Todos os formatos de quiz agora funcionam corretamente
+  - Arquivo modificado: `/app/frontend/src/pages/StudyReaderPage.js`
 
 - [x] **NOVA FUNCIONALIDADE - Compartilhar Conquista nas Redes Sociais**
   - Após completar o quiz com sucesso (≥60%), aparece botão "Compartilhar Conquista"
