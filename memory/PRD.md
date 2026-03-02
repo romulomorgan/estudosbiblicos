@@ -75,6 +75,19 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
   - **Resultado**: Todas as 7 perguntas são corretamente parseadas e a pontuação é calculada corretamente (100%, parcial, etc.)
   - Arquivo modificado: `/app/frontend/src/pages/StudyReaderPage.js` (linha 536)
 
+- [x] **NOVA FUNCIONALIDADE - Compartilhar Conquista nas Redes Sociais**
+  - Após completar o quiz com sucesso (≥60%), aparece botão "Compartilhar Conquista"
+  - **Redes sociais disponíveis:**
+    - WhatsApp (compartilha mensagem + link)
+    - Facebook (compartilha no feed)
+    - Instagram (copia texto para colar)
+    - TikTok (copia texto para colar)
+    - Copiar Link (copia mensagem completa para qualquer lugar)
+  - **Mensagem de compartilhamento**: "🎓 Parabéns! Concluí o estudo '[Nome]' no Portal de Estudo Bíblico e recebi meu certificado! Venha estudar você também!"
+  - Funciona tanto para estudos GRATUITOS quanto PAGOS
+  - Para estudos pagos, aparece junto com o botão de baixar certificado
+  - Arquivo modificado: `/app/frontend/src/pages/StudyReaderPage.js`
+
 ### 2026-02-28 / 2026-03-01
 - [x] Corrigido QR Code não aparecendo no admin
 - [x] Corrigido QR Code não aparecendo na página de compra
