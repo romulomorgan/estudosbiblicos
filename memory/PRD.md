@@ -90,6 +90,22 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
   - Para estudos pagos, aparece junto com o botão de baixar certificado
   - Arquivo modificado: `/app/frontend/src/pages/StudyReaderPage.js`
 
+- [x] **NOVA FUNCIONALIDADE - Página de Convite para Novos Usuários**
+  - Link compartilhado leva para `/convite/{slug}?by={nome}`
+  - **Página mostra:**
+    - Badge "Certificado de Conclusão"
+    - Mensagem "🎉 [Nome] concluiu este estudo!"
+    - "E foi aprovado no teste de conhecimento..."
+    - Capa do estudo com badge (GRATUITO ou valor)
+    - Título, descrição e informações do estudo
+    - CTA "Venha conhecer a plataforma!" com benefícios
+    - Botão grande "Criar minha conta grátis"
+    - Link para login se já tem conta
+  - **Fluxo**: Visitante clica → Vê prévia → Se cadastra → Acessa plataforma
+  - Arquivos criados: `/app/frontend/src/pages/InvitePage.js`
+  - Rota adicionada: `/convite/:studySlug` em `App.js`
+  - Endpoint criado: `GET /api/studies/by-slug/{slug}` em `server.py`
+
 ### 2026-02-28 / 2026-03-01
 - [x] Corrigido QR Code não aparecendo no admin
 - [x] Corrigido QR Code não aparecendo na página de compra

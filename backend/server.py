@@ -344,6 +344,23 @@ async def get_featured_studies():
     
     return featured
 
+@api_router.get("/studies/by-slug/{slug}")
+async def get_study_by_slug(slug: str):
+    """Get study by slug - for invite page"""
+    study = await db.studies.find_one({"slug": slug}, {"_id": 0})
+    if not study:
+        raise HTTPException(status_code=404, detail="Estudo não encontrado")
+    # Add default values
+    if "slug" not in study:
+        study["slug"] = generate_slug(study.get("title", ""))
+    if "is_published" not in study:
+        study["is_published"] = True
+    if "subtitle" not in study:
+        study["subtitle"] = None
+    if "preview_text" not in study:
+        study["preview_text"] = None
+    return study
+
 @api_router.get("/studies/{study_id}")
 async def get_study(study_id: str):
     # Try to find by ID or slug

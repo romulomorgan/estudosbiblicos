@@ -13,6 +13,7 @@ import StudyReaderPage from "./pages/StudyReaderPage";
 import BuyPage from "./pages/BuyPage";
 import DashboardPage from "./pages/DashboardPage";
 import AdminPage from "./pages/AdminPage";
+import InvitePage from "./pages/InvitePage";
 
 // Protected Route Component
 const ProtectedRoute = ({ children, adminOnly = false }) => {
@@ -95,6 +96,7 @@ function App() {
             } 
           />
           <Route path="/biblioteca" element={<LibraryPage />} />
+          <Route path="/convite/:studySlug" element={<InvitePage />} />
           <Route 
             path="/estudo/:studyId" 
             element={<StudyReaderPage />} 

@@ -727,7 +727,10 @@ const StudyReaderPage = () => {
   };
 
   const getShareUrl = () => {
-    return `${window.location.origin}/estudo/${study?.slug || study?.id}`;
+    // Use the invite page URL so new users can see a preview and register
+    const userName = user?.name ? encodeURIComponent(user.name) : '';
+    const studySlug = study?.slug || study?.id;
+    return `${window.location.origin}/convite/${studySlug}${userName ? `?by=${userName}` : ''}`;
   };
 
   const handleShareWhatsApp = () => {
