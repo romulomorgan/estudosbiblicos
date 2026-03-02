@@ -85,6 +85,7 @@ class UserCreate(BaseModel):
     password: str
     name: str
     whatsapp: Optional[str] = None
+    referrer_id: Optional[str] = None  # ID of user who referred this new user
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -247,10 +248,32 @@ async def register(user_data: UserCreate):
         "whatsapp": user_data.whatsapp,
         "is_admin": False,
         "purchased_studies": [],
+        "referral_discounts": [],  # List of available discount credits
+        "referred_by": user_data.referrer_id,  # Who referred this user
         "created_at": now
     }
     
     await db.users.insert_one(user_doc)
+    
+    # If this user was referred, give the referrer a 10% discount credit
+    if user_data.referrer_id:
+        referrer = await db.users.find_one({"id": user_data.referrer_id})
+        if referrer:
+            discount_credit = {
+                "id": str(uuid.uuid4()),
+                "discount_percent": 10,
+                "referred_user_id": user_id,
+                "referred_user_name": user_data.name,
+                "created_at": now,
+                "used": False,
+                "used_at": None,
+                "used_on_study": None
+            }
+            await db.users.update_one(
+                {"id": user_data.referrer_id},
+                {"$push": {"referral_discounts": discount_credit}}
+            )
+    
     token = create_token(user_id, False)
     
     return {
@@ -262,6 +285,7 @@ async def register(user_data: UserCreate):
             "whatsapp": user_data.whatsapp,
             "is_admin": False,
             "purchased_studies": [],
+            "referral_discounts": [],
             "created_at": now
         }
     }
@@ -280,6 +304,59 @@ async def login(credentials: UserLogin):
 @api_router.get("/auth/me", response_model=UserResponse)
 async def get_me(user: dict = Depends(get_current_user)):
     return {k: v for k, v in user.items() if k != "password"}
+
+# ========== REFERRAL DISCOUNT ROUTES ==========
+
+@api_router.get("/referral/discounts")
+async def get_referral_discounts(user: dict = Depends(get_current_user)):
+    """Get user's available referral discounts"""
+    # Fetch fresh user data to get latest discounts
+    fresh_user = await db.users.find_one({"id": user["id"]}, {"_id": 0})
+    discounts = fresh_user.get("referral_discounts", [])
+    
+    # Filter to only unused discounts
+    available_discounts = [d for d in discounts if not d.get("used", False)]
+    used_discounts = [d for d in discounts if d.get("used", False)]
+    
+    return {
+        "available": available_discounts,
+        "used": used_discounts,
+        "total_available": len(available_discounts),
+        "total_used": len(used_discounts)
+    }
+
+class UseDiscountRequest(BaseModel):
+    discount_id: str
+    study_id: str
+
+@api_router.post("/referral/use-discount")
+async def use_referral_discount(
+    request: UseDiscountRequest,
+    user: dict = Depends(get_current_user)
+):
+    """Mark a referral discount as used when purchasing a study"""
+    now = datetime.now(timezone.utc).isoformat()
+    
+    # Find the discount in user's list
+    result = await db.users.update_one(
+        {
+            "id": user["id"],
+            "referral_discounts.id": request.discount_id,
+            "referral_discounts.used": False
+        },
+        {
+            "$set": {
+                "referral_discounts.$.used": True,
+                "referral_discounts.$.used_at": now,
+                "referral_discounts.$.used_on_study": request.study_id
+            }
+        }
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=400, detail="Desconto não encontrado ou já utilizado")
+    
+    return {"success": True, "message": "Desconto aplicado com sucesso!"}
 
 class ProfileUpdate(BaseModel):
     name: str

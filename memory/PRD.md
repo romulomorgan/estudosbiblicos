@@ -91,7 +91,7 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
   - Arquivo modificado: `/app/frontend/src/pages/StudyReaderPage.js`
 
 - [x] **NOVA FUNCIONALIDADE - Página de Convite para Novos Usuários**
-  - Link compartilhado leva para `/convite/{slug}?by={nome}`
+  - Link compartilhado leva para `/convite/{slug}?by={nome}&ref={userId}`
   - **Página mostra:**
     - Badge "Certificado de Conclusão"
     - Mensagem "🎉 [Nome] concluiu este estudo!"
@@ -105,6 +105,30 @@ Plataforma de estudos bíblicos onde um administrador pode gerenciar conteúdo. 
   - Arquivos criados: `/app/frontend/src/pages/InvitePage.js`
   - Rota adicionada: `/convite/:studySlug` em `App.js`
   - Endpoint criado: `GET /api/studies/by-slug/{slug}` em `server.py`
+
+- [x] **NOVA FUNCIONALIDADE - Sistema de Indicação com Desconto (10%)**
+  - **Como funciona:**
+    1. Usuário A compartilha link de conquista (inclui `ref={userId}`)
+    2. Usuário B clica no link e se cadastra através da página de convite
+    3. Usuário A ganha automaticamente 10% de desconto
+    4. Desconto pode ser usado na compra de qualquer estudo pago
+  - **Na página de compra (BuyPage):**
+    - Mostra "Você tem X desconto(s) de indicação!"
+    - Lista os descontos disponíveis (mostra quem foi indicado)
+    - Ao clicar, aplica o desconto e mostra preço riscado + novo valor
+    - Pode remover desconto se mudar de ideia
+    - Ao enviar comprovante, marca o desconto como usado
+  - **Características:**
+    - 10% de desconto por indicação
+    - Descontos acumulam (5 indicações = 5 descontos de 10%)
+    - Um desconto por compra
+  - **Endpoints criados:**
+    - `GET /api/referral/discounts` - Lista descontos do usuário
+    - `POST /api/referral/use-discount` - Marca desconto como usado
+  - **Banco de dados - novos campos:**
+    - `referral_discounts[]` no usuário (lista de descontos disponíveis)
+    - `referred_by` no usuário (ID de quem indicou)
+  - Arquivos modificados: `AuthContext.js`, `RegisterPage.js`, `BuyPage.js`, `StudyReaderPage.js`, `InvitePage.js`, `server.py`
 
 ### 2026-02-28 / 2026-03-01
 - [x] Corrigido QR Code não aparecendo no admin

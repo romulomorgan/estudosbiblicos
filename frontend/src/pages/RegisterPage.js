@@ -38,9 +38,19 @@ const RegisterPage = () => {
 
     setLoading(true);
     try {
-      await register(email, password, name);
+      // Check if there's a referrer ID from invitation link
+      const referrerId = localStorage.getItem('referrerId');
+      await register(email, password, name, referrerId);
       toast.success('Conta criada com sucesso!');
-      navigate('/app');
+      
+      // Check if there's a redirect URL (from invite page)
+      const redirectUrl = localStorage.getItem('redirectAfterRegister');
+      if (redirectUrl) {
+        localStorage.removeItem('redirectAfterRegister');
+        navigate(redirectUrl);
+      } else {
+        navigate('/app');
+      }
     } catch (error) {
       const message = error.response?.data?.detail || 'Erro ao criar conta';
       toast.error(message);

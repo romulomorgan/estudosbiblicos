@@ -27,6 +27,8 @@ const InvitePage = () => {
   
   // Get the name of the person who shared (optional)
   const sharedBy = searchParams.get('by') || 'Um amigo';
+  // Get the referrer ID for the discount system
+  const referrerId = searchParams.get('ref');
 
   useEffect(() => {
     fetchStudy();
@@ -52,6 +54,10 @@ const InvitePage = () => {
   const handleRegister = () => {
     // Save the study to redirect after registration
     localStorage.setItem('redirectAfterRegister', `/estudo/${study?.slug || studySlug}`);
+    // Save referrer ID for the referral discount system
+    if (referrerId) {
+      localStorage.setItem('referrerId', referrerId);
+    }
     navigate('/cadastro');
   };
 

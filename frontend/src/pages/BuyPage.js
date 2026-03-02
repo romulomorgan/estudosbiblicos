@@ -19,7 +19,9 @@ import {
   Clock,
   Hourglass,
   FileCheck,
-  Image
+  Image,
+  Gift,
+  Percent
 } from 'lucide-react';
 import axios from 'axios';
 
@@ -46,6 +48,11 @@ const BuyPage = () => {
   const [copied, setCopied] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
 
+  // Referral discount state
+  const [availableDiscounts, setAvailableDiscounts] = useState([]);
+  const [selectedDiscount, setSelectedDiscount] = useState(null);
+  const [discountedPrice, setDiscountedPrice] = useState(null);
+
   const [fetchingData, setFetchingData] = useState(false);
 
   useEffect(() => {
@@ -62,6 +69,34 @@ const BuyPage = () => {
     
     fetchData();
   }, [user, studyId, authLoading]);
+
+  // Fetch referral discounts
+  useEffect(() => {
+    if (user) {
+      fetchReferralDiscounts();
+    }
+  }, [user]);
+
+  const fetchReferralDiscounts = async () => {
+    try {
+      const response = await axios.get(`${API}/referral/discounts`);
+      setAvailableDiscounts(response.data.available || []);
+    } catch (error) {
+      console.error('Error fetching discounts:', error);
+    }
+  };
+
+  // Calculate discounted price when discount is selected
+  useEffect(() => {
+    if (selectedDiscount && study) {
+      const originalPrice = study.price;
+      const discountPercent = selectedDiscount.discount_percent;
+      const discounted = originalPrice * (1 - discountPercent / 100);
+      setDiscountedPrice(discounted);
+    } else {
+      setDiscountedPrice(null);
+    }
+  }, [selectedDiscount, study]);
 
   const fetchData = async () => {
     if (fetchingData) return;
@@ -146,9 +181,30 @@ const BuyPage = () => {
       reader.onload = async (event) => {
         try {
           // Upload proof and change status to AGUARDANDO_LIBERACAO
-          await axios.post(`${API}/payments/${payment.id}/upload-receipt`, {
+          const uploadData = {
             receipt_image: event.target.result
-          });
+          };
+          
+          // Include discount info if applied
+          if (selectedDiscount) {
+            uploadData.discount_id = selectedDiscount.id;
+            uploadData.discount_percent = selectedDiscount.discount_percent;
+            uploadData.final_amount = discountedPrice;
+          }
+          
+          await axios.post(`${API}/payments/${payment.id}/upload-receipt`, uploadData);
+
+          // If discount was used, mark it as used
+          if (selectedDiscount) {
+            try {
+              await axios.post(`${API}/referral/use-discount`, {
+                discount_id: selectedDiscount.id,
+                study_id: study.id
+              });
+            } catch (discountError) {
+              console.error('Error marking discount as used:', discountError);
+            }
+          }
 
           // Refresh payment
           const paymentsResponse = await axios.get(`${API}/payments`);
@@ -320,10 +376,83 @@ const BuyPage = () => {
           >
             {study.title}
           </h1>
-          <p className="text-4xl sm:text-5xl font-bold text-amber-700" data-testid="study-price">
-            {formatPrice(payment.amount || study.price)}
-          </p>
+          
+          {/* Price with discount */}
+          {selectedDiscount ? (
+            <div className="space-y-1">
+              <p className="text-xl text-stone-400 line-through">
+                {formatPrice(study.price)}
+              </p>
+              <p className="text-4xl sm:text-5xl font-bold text-green-600" data-testid="study-price">
+                {formatPrice(discountedPrice)}
+              </p>
+              <p className="text-sm text-green-600 font-medium">
+                {selectedDiscount.discount_percent}% de desconto aplicado!
+              </p>
+            </div>
+          ) : (
+            <p className="text-4xl sm:text-5xl font-bold text-amber-700" data-testid="study-price">
+              {formatPrice(payment.amount || study.price)}
+            </p>
+          )}
         </div>
+
+        {/* Referral Discount Section */}
+        {availableDiscounts.length > 0 && !selectedDiscount && (
+          <Card className="border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 shadow-lg rounded-2xl overflow-hidden mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center shrink-0">
+                  <Gift className="h-6 w-6 text-green-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-green-800 text-lg mb-2">
+                    Você tem {availableDiscounts.length} desconto{availableDiscounts.length > 1 ? 's' : ''} de indicação!
+                  </h3>
+                  <p className="text-green-700 text-sm mb-4">
+                    Você ganhou desconto por indicar amigos para a plataforma. Use agora!
+                  </p>
+                  <div className="space-y-2">
+                    {availableDiscounts.slice(0, 3).map((discount) => (
+                      <button
+                        key={discount.id}
+                        onClick={() => setSelectedDiscount(discount)}
+                        className="w-full flex items-center justify-between p-3 bg-white rounded-xl border border-green-200 hover:border-green-400 hover:bg-green-50 transition-all"
+                        data-testid={`discount-${discount.id}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Percent className="h-5 w-5 text-green-600" />
+                          <span className="font-medium text-green-800">
+                            {discount.discount_percent}% de desconto
+                          </span>
+                        </div>
+                        <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                          Indicou: {discount.referred_user_name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Selected Discount Badge */}
+        {selectedDiscount && (
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="bg-green-100 text-green-800 px-4 py-2 rounded-full flex items-center gap-2">
+              <CheckCircle className="h-5 w-5" />
+              <span className="font-medium">Desconto de {selectedDiscount.discount_percent}% aplicado</span>
+            </div>
+            <button
+              onClick={() => setSelectedDiscount(null)}
+              className="text-sm text-stone-500 hover:text-stone-700 underline"
+            >
+              Remover
+            </button>
+          </div>
+        )}
 
         {/* Payment Card */}
         <Card className="border-stone-200 shadow-lg rounded-3xl overflow-hidden mb-8">
@@ -339,6 +468,15 @@ const BuyPage = () => {
                   Pague via PIX
                 </h2>
               </div>
+
+              {/* Important: Show discounted amount */}
+              {selectedDiscount && (
+                <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
+                  <p className="text-green-800 font-medium text-center">
+                    Valor a pagar com desconto: <strong>{formatPrice(discountedPrice)}</strong>
+                  </p>
+                </div>
+              )}
 
               {/* QR Code */}
               {pixInfo?.qr_code_image && (

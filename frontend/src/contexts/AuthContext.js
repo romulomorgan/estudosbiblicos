@@ -51,14 +51,21 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
-  const register = async (email, password, name) => {
-    const response = await axios.post(`${API}/auth/register`, { email, password, name });
+  const register = async (email, password, name, referrerId = null) => {
+    const payload = { email, password, name };
+    if (referrerId) {
+      payload.referrer_id = referrerId;
+    }
+    const response = await axios.post(`${API}/auth/register`, payload);
     const { token: newToken, user: userData } = response.data;
     
     localStorage.setItem('token', newToken);
     axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
     setToken(newToken);
     setUser(userData);
+    
+    // Clear referrer ID from localStorage after successful registration
+    localStorage.removeItem('referrerId');
     
     return userData;
   };

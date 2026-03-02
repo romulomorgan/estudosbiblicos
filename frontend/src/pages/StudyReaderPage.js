@@ -728,9 +728,16 @@ const StudyReaderPage = () => {
 
   const getShareUrl = () => {
     // Use the invite page URL so new users can see a preview and register
+    // Include referrer ID for the referral discount system
     const userName = user?.name ? encodeURIComponent(user.name) : '';
+    const userId = user?.id || '';
     const studySlug = study?.slug || study?.id;
-    return `${window.location.origin}/convite/${studySlug}${userName ? `?by=${userName}` : ''}`;
+    let url = `${window.location.origin}/convite/${studySlug}`;
+    const params = [];
+    if (userName) params.push(`by=${userName}`);
+    if (userId) params.push(`ref=${userId}`);
+    if (params.length > 0) url += `?${params.join('&')}`;
+    return url;
   };
 
   const handleShareWhatsApp = () => {
